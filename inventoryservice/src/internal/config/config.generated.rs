@@ -253,6 +253,7 @@ impl Endpoints {
         ]
     }
 }
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub struct Config {
