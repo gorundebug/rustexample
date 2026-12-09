@@ -30,9 +30,13 @@ impl KeyByFunction<AnalyticsEvent, String, AnalyticsEvent> for KeyPaymentsForMul
         .await;
     }
 }
+#[derive(Default)]
+pub struct KeyPaymentsForMultiJoinDependencies {}
+
 pub async fn make_key_payments_for_multi_join(
     _context: MessageContext,
     _environment: RuntimeEnvironment,
+    _dependencies: Option<KeyPaymentsForMultiJoinDependencies>,
 ) -> RuntimeResult<KeyPaymentsForMultiJoin> {
     Ok(KeyPaymentsForMultiJoin)
 }

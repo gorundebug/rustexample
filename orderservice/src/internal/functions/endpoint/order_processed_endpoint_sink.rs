@@ -53,9 +53,13 @@ impl EndpointHandler<(), OrderProcessed, String, String> for OrderProcessedEndpo
     }
 }
 
+#[derive(Default)]
+pub struct OrderProcessedEndpointSinkDependencies {}
+
 pub async fn make_order_processed_endpoint_sink(
     _context: MessageContext,
     _environment: RuntimeEnvironment,
+    _dependencies: Option<OrderProcessedEndpointSinkDependencies>,
 ) -> RuntimeResult<OrderProcessedEndpointSink> {
     Ok(OrderProcessedEndpointSink)
 }

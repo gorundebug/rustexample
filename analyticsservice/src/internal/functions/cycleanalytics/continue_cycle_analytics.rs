@@ -23,9 +23,13 @@ impl FilterFunction<AnalyticsEvent> for ContinueCycleAnalytics {
     }
 }
 
+#[derive(Default)]
+pub struct ContinueCycleAnalyticsDependencies {}
+
 pub async fn make_continue_cycle_analytics(
     _context: MessageContext,
     _environment: RuntimeEnvironment,
+    _dependencies: Option<ContinueCycleAnalyticsDependencies>,
 ) -> RuntimeResult<ContinueCycleAnalytics> {
     Ok(ContinueCycleAnalytics)
 }

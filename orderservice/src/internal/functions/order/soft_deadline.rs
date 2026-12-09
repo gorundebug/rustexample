@@ -34,9 +34,13 @@ impl DelayFunction<Order> for SoftDeadline {
     }
 }
 
+#[derive(Default)]
+pub struct SoftDeadlineDependencies {}
+
 pub async fn make_soft_deadline(
     _context: MessageContext,
     _environment: RuntimeEnvironment,
+    _dependencies: Option<SoftDeadlineDependencies>,
 ) -> RuntimeResult<SoftDeadline> {
     Ok(SoftDeadline)
 }

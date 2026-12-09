@@ -85,9 +85,13 @@ impl EndpointHandler<(), AnalyticsEvent, (), String> for AnalyticsOrdersSource {
     ) {
     }
 }
+#[derive(Default)]
+pub struct AnalyticsOrdersSourceDependencies {}
+
 pub async fn make_analytics_orders_source(
     _context: MessageContext,
     _environment: RuntimeEnvironment,
+    _dependencies: Option<AnalyticsOrdersSourceDependencies>,
 ) -> RuntimeResult<AnalyticsOrdersSource> {
     Ok(AnalyticsOrdersSource)
 }

@@ -257,9 +257,13 @@ impl
     }
 }
 
+#[derive(Default)]
+pub struct ProcessOrderSourceDependencies {}
+
 pub async fn make_process_order_source(
     _context: MessageContext,
     _environment: RuntimeEnvironment,
+    _dependencies: Option<ProcessOrderSourceDependencies>,
 ) -> RuntimeResult<ProcessOrderSource> {
     Ok(ProcessOrderSource {
         timeout_ms: Arc::new(AtomicU64::new(5_000)),

@@ -32,9 +32,13 @@ impl MapFunction<AnalyticsEvent, AnalyticsResult> for BuildSubstreamAnalyticsRes
     }
 }
 
+#[derive(Default)]
+pub struct BuildSubstreamAnalyticsResultDependencies {}
+
 pub async fn make_build_substream_analytics_result(
     _context: MessageContext,
     _environment: RuntimeEnvironment,
+    _dependencies: Option<BuildSubstreamAnalyticsResultDependencies>,
 ) -> RuntimeResult<BuildSubstreamAnalyticsResult> {
     Ok(BuildSubstreamAnalyticsResult)
 }

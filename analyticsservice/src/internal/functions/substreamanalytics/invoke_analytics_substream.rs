@@ -62,9 +62,13 @@ impl MapFunction<AnalyticsEvent, AnalyticsResult> for InvokeAnalyticsSubstream {
     }
 }
 
+#[derive(Default)]
+pub struct InvokeAnalyticsSubstreamDependencies {}
+
 pub async fn make_invoke_analytics_substream(
     _context: MessageContext,
     _environment: RuntimeEnvironment,
+    _dependencies: Option<InvokeAnalyticsSubstreamDependencies>,
 ) -> RuntimeResult<InvokeAnalyticsSubstream> {
     Err(
         servicelib::runtime::environment::RuntimeError::InvalidConfiguration(

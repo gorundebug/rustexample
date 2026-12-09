@@ -123,9 +123,13 @@ impl
     }
 }
 
+#[derive(Default)]
+pub struct ProcessOrderItemSourceDependencies {}
+
 pub async fn make_process_order_item_source(
     _context: MessageContext,
     _environment: RuntimeEnvironment,
+    _dependencies: Option<ProcessOrderItemSourceDependencies>,
 ) -> RuntimeResult<ProcessOrderItemSource> {
     Ok(ProcessOrderItemSource)
 }

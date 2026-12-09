@@ -30,9 +30,13 @@ impl KeyByFunction<AnalyticsEvent, String, AnalyticsEvent> for KeyOrdersForMulti
         .await;
     }
 }
+#[derive(Default)]
+pub struct KeyOrdersForMultiJoinDependencies {}
+
 pub async fn make_key_orders_for_multi_join(
     _context: MessageContext,
     _environment: RuntimeEnvironment,
+    _dependencies: Option<KeyOrdersForMultiJoinDependencies>,
 ) -> RuntimeResult<KeyOrdersForMultiJoin> {
     Ok(KeyOrdersForMultiJoin)
 }

@@ -84,9 +84,13 @@ impl EndpointHandler<(), AnalyticsEvent, (), String> for SubstreamAnalyticsInput
     }
 }
 
+#[derive(Default)]
+pub struct SubstreamAnalyticsInputSourceDependencies {}
+
 pub async fn make_substream_analytics_input_source(
     _context: MessageContext,
     _environment: RuntimeEnvironment,
+    _dependencies: Option<SubstreamAnalyticsInputSourceDependencies>,
 ) -> RuntimeResult<SubstreamAnalyticsInputSource> {
     Ok(SubstreamAnalyticsInputSource)
 }

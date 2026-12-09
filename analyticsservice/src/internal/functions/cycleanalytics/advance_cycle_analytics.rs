@@ -26,9 +26,13 @@ impl MapFunction<AnalyticsEvent, AnalyticsEvent> for AdvanceCycleAnalytics {
     }
 }
 
+#[derive(Default)]
+pub struct AdvanceCycleAnalyticsDependencies {}
+
 pub async fn make_advance_cycle_analytics(
     _context: MessageContext,
     _environment: RuntimeEnvironment,
+    _dependencies: Option<AdvanceCycleAnalyticsDependencies>,
 ) -> RuntimeResult<AdvanceCycleAnalytics> {
     Ok(AdvanceCycleAnalytics)
 }

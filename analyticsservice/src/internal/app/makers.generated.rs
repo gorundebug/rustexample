@@ -101,82 +101,82 @@ impl Default for ServiceMakers {
         Self {
             substreams: ServiceSubStreams::default(),
             advance_cycle_analytics: Arc::new(|context, environment| {
-                Box::pin(async move { make_advance_cycle_analytics(context, environment).await })
+                Box::pin(async move { make_advance_cycle_analytics(context, environment, None).await })
             }),
             analytics_orders_source: Arc::new(|context, environment| {
-                Box::pin(async move { make_analytics_orders_source(context, environment).await })
+                Box::pin(async move { make_analytics_orders_source(context, environment, None).await })
             }),
             analytics_payments_source: Arc::new(|context, environment| {
-                Box::pin(async move { make_analytics_payments_source(context, environment).await })
+                Box::pin(async move { make_analytics_payments_source(context, environment, None).await })
             }),
             analytics_schedule_source: Arc::new(|context, environment| {
-                Box::pin(async move { make_analytics_schedule_source(context, environment).await })
+                Box::pin(async move { make_analytics_schedule_source(context, environment, None).await })
             }),
             analytics_shipments_source: Arc::new(|context, environment| {
-                Box::pin(async move { make_analytics_shipments_source(context, environment).await })
+                Box::pin(async move { make_analytics_shipments_source(context, environment, None).await })
             }),
             build_substream_analytics_result: Arc::new(|context, environment| {
-                Box::pin(async move { make_build_substream_analytics_result(context, environment).await })
+                Box::pin(async move { make_build_substream_analytics_result(context, environment, None).await })
             }),
             complete_cycle_analytics: Arc::new(|context, environment| {
-                Box::pin(async move { make_complete_cycle_analytics(context, environment).await })
+                Box::pin(async move { make_complete_cycle_analytics(context, environment, None).await })
             }),
             continue_cycle_analytics: Arc::new(|context, environment| {
-                Box::pin(async move { make_continue_cycle_analytics(context, environment).await })
+                Box::pin(async move { make_continue_cycle_analytics(context, environment, None).await })
             }),
             count_order_processed: Arc::new(|context, environment| {
-                Box::pin(async move { make_count_order_processed(context, environment).await })
+                Box::pin(async move { make_count_order_processed(context, environment, None).await })
             }),
             cycle_analytics_input_source: Arc::new(|context, environment| {
-                Box::pin(async move { make_cycle_analytics_input_source(context, environment).await })
+                Box::pin(async move { make_cycle_analytics_input_source(context, environment, None).await })
             }),
             cycle_analytics_result_sink: Arc::new(|context, environment| {
-                Box::pin(async move { make_cycle_analytics_result_sink(context, environment).await })
+                Box::pin(async move { make_cycle_analytics_result_sink(context, environment, None).await })
             }),
             high_value_analytics_sink: Arc::new(|context, environment| {
-                Box::pin(async move { make_high_value_analytics_sink(context, environment).await })
+                Box::pin(async move { make_high_value_analytics_sink(context, environment, None).await })
             }),
             invoke_analytics_substream: Arc::new(|context, environment| {
-                Box::pin(async move { make_invoke_analytics_substream(context, environment).await })
+                Box::pin(async move { make_invoke_analytics_substream(context, environment, None).await })
             }),
             join_order_payment_analytics: Arc::new(|context, environment| {
-                Box::pin(async move { make_join_order_payment_analytics(context, environment).await })
+                Box::pin(async move { make_join_order_payment_analytics(context, environment, None).await })
             }),
             joined_analytics_sink: Arc::new(|context, environment| {
-                Box::pin(async move { make_joined_analytics_sink(context, environment).await })
+                Box::pin(async move { make_joined_analytics_sink(context, environment, None).await })
             }),
             key_orders_for_join: Arc::new(|context, environment| {
-                Box::pin(async move { make_key_orders_for_join(context, environment).await })
+                Box::pin(async move { make_key_orders_for_join(context, environment, None).await })
             }),
             key_orders_for_multi_join: Arc::new(|context, environment| {
-                Box::pin(async move { make_key_orders_for_multi_join(context, environment).await })
+                Box::pin(async move { make_key_orders_for_multi_join(context, environment, None).await })
             }),
             key_payments_for_join: Arc::new(|context, environment| {
-                Box::pin(async move { make_key_payments_for_join(context, environment).await })
+                Box::pin(async move { make_key_payments_for_join(context, environment, None).await })
             }),
             key_payments_for_multi_join: Arc::new(|context, environment| {
-                Box::pin(async move { make_key_payments_for_multi_join(context, environment).await })
+                Box::pin(async move { make_key_payments_for_multi_join(context, environment, None).await })
             }),
             key_shipments_for_multi_join: Arc::new(|context, environment| {
-                Box::pin(async move { make_key_shipments_for_multi_join(context, environment).await })
+                Box::pin(async move { make_key_shipments_for_multi_join(context, environment, None).await })
             }),
             multi_join_analytics_events: Arc::new(|context, environment| {
-                Box::pin(async move { make_multi_join_analytics_events(context, environment).await })
+                Box::pin(async move { make_multi_join_analytics_events(context, environment, None).await })
             }),
             order_processed_endpoint_source: Arc::new(|context, environment| {
-                Box::pin(async move { make_order_processed_endpoint_source(context, environment).await })
+                Box::pin(async move { make_order_processed_endpoint_source(context, environment, None).await })
             }),
             route_analytics_result: Arc::new(|context, environment| {
-                Box::pin(async move { make_route_analytics_result(context, environment).await })
+                Box::pin(async move { make_route_analytics_result(context, environment, None).await })
             }),
             standard_analytics_sink: Arc::new(|context, environment| {
-                Box::pin(async move { make_standard_analytics_sink(context, environment).await })
+                Box::pin(async move { make_standard_analytics_sink(context, environment, None).await })
             }),
             substream_analytics_input_source: Arc::new(|context, environment| {
-                Box::pin(async move { make_substream_analytics_input_source(context, environment).await })
+                Box::pin(async move { make_substream_analytics_input_source(context, environment, None).await })
             }),
             substream_analytics_result_sink: Arc::new(|context, environment| {
-                Box::pin(async move { make_substream_analytics_result_sink(context, environment).await })
+                Box::pin(async move { make_substream_analytics_result_sink(context, environment, None).await })
             }),
             order_events_data_source: Arc::new(|_context, environment, config| {
                 Box::pin(async move { RdkafkaKafkaDataSource::from_config(environment, config) })

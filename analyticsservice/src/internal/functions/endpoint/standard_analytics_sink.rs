@@ -49,9 +49,13 @@ impl EndpointHandler<(), AnalyticsResult, String> for StandardAnalyticsSink {
     ) {
     }
 }
+#[derive(Default)]
+pub struct StandardAnalyticsSinkDependencies {}
+
 pub async fn make_standard_analytics_sink(
     _context: MessageContext,
     _environment: RuntimeEnvironment,
+    _dependencies: Option<StandardAnalyticsSinkDependencies>,
 ) -> RuntimeResult<StandardAnalyticsSink> {
     Ok(StandardAnalyticsSink)
 }

@@ -28,13 +28,13 @@ impl Default for ServiceMakers {
     fn default() -> Self {
         Self {
             get_inventory_item_data: Arc::new(|context, environment| {
-                Box::pin(async move { make_get_inventory_item_data(context, environment).await })
+                Box::pin(async move { make_get_inventory_item_data(context, environment, None).await })
             }),
             get_inventory_item_error: Arc::new(|context, environment| {
-                Box::pin(async move { make_get_inventory_item_error(context, environment).await })
+                Box::pin(async move { make_get_inventory_item_error(context, environment, None).await })
             }),
             process_order_item_source: Arc::new(|context, environment| {
-                Box::pin(async move { make_process_order_item_source(context, environment).await })
+                Box::pin(async move { make_process_order_item_source(context, environment, None).await })
             }),
             inventory_service_api_data_source: Arc::new(|_context, environment, config| {
                 Box::pin(async move { TonicDataSource::from_config(environment, config) })

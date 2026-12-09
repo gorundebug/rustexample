@@ -49,9 +49,13 @@ impl EndpointHandler<(), AnalyticsResult, String> for HighValueAnalyticsSink {
     ) {
     }
 }
+#[derive(Default)]
+pub struct HighValueAnalyticsSinkDependencies {}
+
 pub async fn make_high_value_analytics_sink(
     _context: MessageContext,
     _environment: RuntimeEnvironment,
+    _dependencies: Option<HighValueAnalyticsSinkDependencies>,
 ) -> RuntimeResult<HighValueAnalyticsSink> {
     Ok(HighValueAnalyticsSink)
 }

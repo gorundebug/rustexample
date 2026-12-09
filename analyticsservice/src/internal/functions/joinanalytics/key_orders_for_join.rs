@@ -32,9 +32,13 @@ impl KeyByFunction<AnalyticsEvent, String, AnalyticsEvent> for KeyOrdersForJoin 
     }
 }
 
+#[derive(Default)]
+pub struct KeyOrdersForJoinDependencies {}
+
 pub async fn make_key_orders_for_join(
     _context: MessageContext,
     _environment: RuntimeEnvironment,
+    _dependencies: Option<KeyOrdersForJoinDependencies>,
 ) -> RuntimeResult<KeyOrdersForJoin> {
     Ok(KeyOrdersForJoin)
 }

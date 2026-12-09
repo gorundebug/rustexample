@@ -44,9 +44,13 @@ impl ProcessFunction<OrderProcessed, OrderProcessed, String> for CountOrderProce
     }
 }
 
+#[derive(Default)]
+pub struct CountOrderProcessedDependencies {}
+
 pub async fn make_count_order_processed(
     _context: MessageContext,
     _environment: RuntimeEnvironment,
+    _dependencies: Option<CountOrderProcessedDependencies>,
 ) -> RuntimeResult<CountOrderProcessed> {
     Ok(CountOrderProcessed::default())
 }

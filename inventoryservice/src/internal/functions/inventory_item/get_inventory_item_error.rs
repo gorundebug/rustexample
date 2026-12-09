@@ -34,9 +34,13 @@ impl MapFunction<InventoryFailure, OrderItemResult> for GetInventoryItemError {
     }
 }
 
+#[derive(Default)]
+pub struct GetInventoryItemErrorDependencies {}
+
 pub async fn make_get_inventory_item_error(
     _context: MessageContext,
     _environment: RuntimeEnvironment,
+    _dependencies: Option<GetInventoryItemErrorDependencies>,
 ) -> RuntimeResult<GetInventoryItemError> {
     Ok(GetInventoryItemError)
 }

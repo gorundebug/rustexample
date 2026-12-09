@@ -44,9 +44,13 @@ impl MultiJoinFunction<String, AnalyticsResult> for MultiJoinAnalyticsEvents {
         true
     }
 }
+#[derive(Default)]
+pub struct MultiJoinAnalyticsEventsDependencies {}
+
 pub async fn make_multi_join_analytics_events(
     _context: MessageContext,
     _environment: RuntimeEnvironment,
+    _dependencies: Option<MultiJoinAnalyticsEventsDependencies>,
 ) -> RuntimeResult<MultiJoinAnalyticsEvents> {
     Ok(MultiJoinAnalyticsEvents)
 }

@@ -36,9 +36,13 @@ impl MapFunction<Order, OrderState> for MapToOrderState {
     }
 }
 
+#[derive(Default)]
+pub struct MapToOrderStateDependencies {}
+
 pub async fn make_map_to_order_state(
     _context: MessageContext,
     _environment: RuntimeEnvironment,
+    _dependencies: Option<MapToOrderStateDependencies>,
 ) -> RuntimeResult<MapToOrderState> {
     Ok(MapToOrderState)
 }

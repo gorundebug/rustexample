@@ -100,9 +100,13 @@ impl EndpointHandler<(), OrderProcessed, OrderProcessed, String> for OrderProces
     }
 }
 
+#[derive(Default)]
+pub struct OrderProcessedEndpointSourceDependencies {}
+
 pub async fn make_order_processed_endpoint_source(
     _context: MessageContext,
     _environment: RuntimeEnvironment,
+    _dependencies: Option<OrderProcessedEndpointSourceDependencies>,
 ) -> RuntimeResult<OrderProcessedEndpointSource> {
     Ok(OrderProcessedEndpointSource)
 }

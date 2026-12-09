@@ -40,9 +40,13 @@ impl JoinFunction<String, AnalyticsEvent, AnalyticsEvent, AnalyticsResult>
     }
 }
 
+#[derive(Default)]
+pub struct JoinOrderPaymentAnalyticsDependencies {}
+
 pub async fn make_join_order_payment_analytics(
     _context: MessageContext,
     _environment: RuntimeEnvironment,
+    _dependencies: Option<JoinOrderPaymentAnalyticsDependencies>,
 ) -> RuntimeResult<JoinOrderPaymentAnalytics> {
     Ok(JoinOrderPaymentAnalytics)
 }

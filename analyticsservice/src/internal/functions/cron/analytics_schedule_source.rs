@@ -22,9 +22,13 @@ impl ScheduleEndpointFunction<String> for AnalyticsScheduleSource {
     }
 }
 
+#[derive(Default)]
+pub struct AnalyticsScheduleSourceDependencies {}
+
 pub async fn make_analytics_schedule_source(
     _context: MessageContext,
     _environment: RuntimeEnvironment,
+    _dependencies: Option<AnalyticsScheduleSourceDependencies>,
 ) -> RuntimeResult<AnalyticsScheduleSource> {
     Ok(AnalyticsScheduleSource)
 }

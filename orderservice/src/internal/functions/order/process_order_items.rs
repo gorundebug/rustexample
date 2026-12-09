@@ -29,9 +29,13 @@ impl FlatMapFunction<Order, OrderItem> for ProcessOrderItems {
     }
 }
 
+#[derive(Default)]
+pub struct ProcessOrderItemsDependencies {}
+
 pub async fn make_process_order_items(
     _context: MessageContext,
     _environment: RuntimeEnvironment,
+    _dependencies: Option<ProcessOrderItemsDependencies>,
 ) -> RuntimeResult<ProcessOrderItems> {
     Ok(ProcessOrderItems)
 }

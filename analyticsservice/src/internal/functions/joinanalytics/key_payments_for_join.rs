@@ -32,9 +32,13 @@ impl KeyByFunction<AnalyticsEvent, String, AnalyticsEvent> for KeyPaymentsForJoi
     }
 }
 
+#[derive(Default)]
+pub struct KeyPaymentsForJoinDependencies {}
+
 pub async fn make_key_payments_for_join(
     _context: MessageContext,
     _environment: RuntimeEnvironment,
+    _dependencies: Option<KeyPaymentsForJoinDependencies>,
 ) -> RuntimeResult<KeyPaymentsForJoin> {
     Ok(KeyPaymentsForJoin)
 }

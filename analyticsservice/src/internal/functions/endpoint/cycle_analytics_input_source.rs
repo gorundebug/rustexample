@@ -89,9 +89,13 @@ impl EndpointHandler<(), AnalyticsEvent, (), String> for CycleAnalyticsInputSour
     }
 }
 
+#[derive(Default)]
+pub struct CycleAnalyticsInputSourceDependencies {}
+
 pub async fn make_cycle_analytics_input_source(
     _context: MessageContext,
     _environment: RuntimeEnvironment,
+    _dependencies: Option<CycleAnalyticsInputSourceDependencies>,
 ) -> RuntimeResult<CycleAnalyticsInputSource> {
     Ok(CycleAnalyticsInputSource)
 }

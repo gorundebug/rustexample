@@ -54,9 +54,13 @@ impl EndpointHandler<(), AnalyticsResult, String> for JoinedAnalyticsSink {
     ) {
     }
 }
+#[derive(Default)]
+pub struct JoinedAnalyticsSinkDependencies {}
+
 pub async fn make_joined_analytics_sink(
     _context: MessageContext,
     _environment: RuntimeEnvironment,
+    _dependencies: Option<JoinedAnalyticsSinkDependencies>,
 ) -> RuntimeResult<JoinedAnalyticsSink> {
     Ok(JoinedAnalyticsSink)
 }

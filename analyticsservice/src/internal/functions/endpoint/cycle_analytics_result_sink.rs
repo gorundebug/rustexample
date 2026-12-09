@@ -55,9 +55,13 @@ impl EndpointHandler<(), AnalyticsEvent, String> for CycleAnalyticsResultSink {
     }
 }
 
+#[derive(Default)]
+pub struct CycleAnalyticsResultSinkDependencies {}
+
 pub async fn make_cycle_analytics_result_sink(
     _context: MessageContext,
     _environment: RuntimeEnvironment,
+    _dependencies: Option<CycleAnalyticsResultSinkDependencies>,
 ) -> RuntimeResult<CycleAnalyticsResultSink> {
     Ok(CycleAnalyticsResultSink)
 }

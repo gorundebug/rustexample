@@ -85,9 +85,13 @@ impl EndpointHandler<(), AnalyticsEvent, (), String> for AnalyticsPaymentsSource
     ) {
     }
 }
+#[derive(Default)]
+pub struct AnalyticsPaymentsSourceDependencies {}
+
 pub async fn make_analytics_payments_source(
     _context: MessageContext,
     _environment: RuntimeEnvironment,
+    _dependencies: Option<AnalyticsPaymentsSourceDependencies>,
 ) -> RuntimeResult<AnalyticsPaymentsSource> {
     Ok(AnalyticsPaymentsSource)
 }
