@@ -101,82 +101,342 @@ impl Default for ServiceMakers {
         Self {
             substreams: ServiceSubStreams::default(),
             advance_cycle_analytics: Arc::new(|context, environment| {
-                Box::pin(async move { make_advance_cycle_analytics(context, environment, None).await })
+                Box::pin(async move {
+                    // A generated default injects no dependencies. The size is a
+                    // constant, so an empty declaration costs nothing here.
+                    if std::mem::size_of::<AdvanceCycleAnalyticsDependencies>() != 0 {
+                        return Err(RuntimeError::InvalidConfiguration(
+                            "advance_cycle_analytics uses the generated default, but AdvanceCycleAnalyticsDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
+                                .to_string(),
+                        ));
+                    }
+                    make_advance_cycle_analytics(context, environment, None).await
+                })
             }),
             analytics_orders_source: Arc::new(|context, environment| {
-                Box::pin(async move { make_analytics_orders_source(context, environment, None).await })
+                Box::pin(async move {
+                    // A generated default injects no dependencies. The size is a
+                    // constant, so an empty declaration costs nothing here.
+                    if std::mem::size_of::<AnalyticsOrdersSourceDependencies>() != 0 {
+                        return Err(RuntimeError::InvalidConfiguration(
+                            "analytics_orders_source uses the generated default, but AnalyticsOrdersSourceDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
+                                .to_string(),
+                        ));
+                    }
+                    make_analytics_orders_source(context, environment, None).await
+                })
             }),
             analytics_payments_source: Arc::new(|context, environment| {
-                Box::pin(async move { make_analytics_payments_source(context, environment, None).await })
+                Box::pin(async move {
+                    // A generated default injects no dependencies. The size is a
+                    // constant, so an empty declaration costs nothing here.
+                    if std::mem::size_of::<AnalyticsPaymentsSourceDependencies>() != 0 {
+                        return Err(RuntimeError::InvalidConfiguration(
+                            "analytics_payments_source uses the generated default, but AnalyticsPaymentsSourceDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
+                                .to_string(),
+                        ));
+                    }
+                    make_analytics_payments_source(context, environment, None).await
+                })
             }),
             analytics_schedule_source: Arc::new(|context, environment| {
-                Box::pin(async move { make_analytics_schedule_source(context, environment, None).await })
+                Box::pin(async move {
+                    // A generated default injects no dependencies. The size is a
+                    // constant, so an empty declaration costs nothing here.
+                    if std::mem::size_of::<AnalyticsScheduleSourceDependencies>() != 0 {
+                        return Err(RuntimeError::InvalidConfiguration(
+                            "analytics_schedule_source uses the generated default, but AnalyticsScheduleSourceDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
+                                .to_string(),
+                        ));
+                    }
+                    make_analytics_schedule_source(context, environment, None).await
+                })
             }),
             analytics_shipments_source: Arc::new(|context, environment| {
-                Box::pin(async move { make_analytics_shipments_source(context, environment, None).await })
+                Box::pin(async move {
+                    // A generated default injects no dependencies. The size is a
+                    // constant, so an empty declaration costs nothing here.
+                    if std::mem::size_of::<AnalyticsShipmentsSourceDependencies>() != 0 {
+                        return Err(RuntimeError::InvalidConfiguration(
+                            "analytics_shipments_source uses the generated default, but AnalyticsShipmentsSourceDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
+                                .to_string(),
+                        ));
+                    }
+                    make_analytics_shipments_source(context, environment, None).await
+                })
             }),
             build_substream_analytics_result: Arc::new(|context, environment| {
-                Box::pin(async move { make_build_substream_analytics_result(context, environment, None).await })
+                Box::pin(async move {
+                    // A generated default injects no dependencies. The size is a
+                    // constant, so an empty declaration costs nothing here.
+                    if std::mem::size_of::<BuildSubstreamAnalyticsResultDependencies>() != 0 {
+                        return Err(RuntimeError::InvalidConfiguration(
+                            "build_substream_analytics_result uses the generated default, but BuildSubstreamAnalyticsResultDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
+                                .to_string(),
+                        ));
+                    }
+                    make_build_substream_analytics_result(context, environment, None).await
+                })
             }),
             complete_cycle_analytics: Arc::new(|context, environment| {
-                Box::pin(async move { make_complete_cycle_analytics(context, environment, None).await })
+                Box::pin(async move {
+                    // A generated default injects no dependencies. The size is a
+                    // constant, so an empty declaration costs nothing here.
+                    if std::mem::size_of::<CompleteCycleAnalyticsDependencies>() != 0 {
+                        return Err(RuntimeError::InvalidConfiguration(
+                            "complete_cycle_analytics uses the generated default, but CompleteCycleAnalyticsDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
+                                .to_string(),
+                        ));
+                    }
+                    make_complete_cycle_analytics(context, environment, None).await
+                })
             }),
             continue_cycle_analytics: Arc::new(|context, environment| {
-                Box::pin(async move { make_continue_cycle_analytics(context, environment, None).await })
+                Box::pin(async move {
+                    // A generated default injects no dependencies. The size is a
+                    // constant, so an empty declaration costs nothing here.
+                    if std::mem::size_of::<ContinueCycleAnalyticsDependencies>() != 0 {
+                        return Err(RuntimeError::InvalidConfiguration(
+                            "continue_cycle_analytics uses the generated default, but ContinueCycleAnalyticsDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
+                                .to_string(),
+                        ));
+                    }
+                    make_continue_cycle_analytics(context, environment, None).await
+                })
             }),
             count_order_processed: Arc::new(|context, environment| {
-                Box::pin(async move { make_count_order_processed(context, environment, None).await })
+                Box::pin(async move {
+                    // A generated default injects no dependencies. The size is a
+                    // constant, so an empty declaration costs nothing here.
+                    if std::mem::size_of::<CountOrderProcessedDependencies>() != 0 {
+                        return Err(RuntimeError::InvalidConfiguration(
+                            "count_order_processed uses the generated default, but CountOrderProcessedDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
+                                .to_string(),
+                        ));
+                    }
+                    make_count_order_processed(context, environment, None).await
+                })
             }),
             cycle_analytics_input_source: Arc::new(|context, environment| {
-                Box::pin(async move { make_cycle_analytics_input_source(context, environment, None).await })
+                Box::pin(async move {
+                    // A generated default injects no dependencies. The size is a
+                    // constant, so an empty declaration costs nothing here.
+                    if std::mem::size_of::<CycleAnalyticsInputSourceDependencies>() != 0 {
+                        return Err(RuntimeError::InvalidConfiguration(
+                            "cycle_analytics_input_source uses the generated default, but CycleAnalyticsInputSourceDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
+                                .to_string(),
+                        ));
+                    }
+                    make_cycle_analytics_input_source(context, environment, None).await
+                })
             }),
             cycle_analytics_result_sink: Arc::new(|context, environment| {
-                Box::pin(async move { make_cycle_analytics_result_sink(context, environment, None).await })
+                Box::pin(async move {
+                    // A generated default injects no dependencies. The size is a
+                    // constant, so an empty declaration costs nothing here.
+                    if std::mem::size_of::<CycleAnalyticsResultSinkDependencies>() != 0 {
+                        return Err(RuntimeError::InvalidConfiguration(
+                            "cycle_analytics_result_sink uses the generated default, but CycleAnalyticsResultSinkDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
+                                .to_string(),
+                        ));
+                    }
+                    make_cycle_analytics_result_sink(context, environment, None).await
+                })
             }),
             high_value_analytics_sink: Arc::new(|context, environment| {
-                Box::pin(async move { make_high_value_analytics_sink(context, environment, None).await })
+                Box::pin(async move {
+                    // A generated default injects no dependencies. The size is a
+                    // constant, so an empty declaration costs nothing here.
+                    if std::mem::size_of::<HighValueAnalyticsSinkDependencies>() != 0 {
+                        return Err(RuntimeError::InvalidConfiguration(
+                            "high_value_analytics_sink uses the generated default, but HighValueAnalyticsSinkDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
+                                .to_string(),
+                        ));
+                    }
+                    make_high_value_analytics_sink(context, environment, None).await
+                })
             }),
             invoke_analytics_substream: Arc::new(|context, environment| {
-                Box::pin(async move { make_invoke_analytics_substream(context, environment, None).await })
+                Box::pin(async move {
+                    // A generated default injects no dependencies. The size is a
+                    // constant, so an empty declaration costs nothing here.
+                    if std::mem::size_of::<InvokeAnalyticsSubstreamDependencies>() != 0 {
+                        return Err(RuntimeError::InvalidConfiguration(
+                            "invoke_analytics_substream uses the generated default, but InvokeAnalyticsSubstreamDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
+                                .to_string(),
+                        ));
+                    }
+                    make_invoke_analytics_substream(context, environment, None).await
+                })
             }),
             join_order_payment_analytics: Arc::new(|context, environment| {
-                Box::pin(async move { make_join_order_payment_analytics(context, environment, None).await })
+                Box::pin(async move {
+                    // A generated default injects no dependencies. The size is a
+                    // constant, so an empty declaration costs nothing here.
+                    if std::mem::size_of::<JoinOrderPaymentAnalyticsDependencies>() != 0 {
+                        return Err(RuntimeError::InvalidConfiguration(
+                            "join_order_payment_analytics uses the generated default, but JoinOrderPaymentAnalyticsDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
+                                .to_string(),
+                        ));
+                    }
+                    make_join_order_payment_analytics(context, environment, None).await
+                })
             }),
             joined_analytics_sink: Arc::new(|context, environment| {
-                Box::pin(async move { make_joined_analytics_sink(context, environment, None).await })
+                Box::pin(async move {
+                    // A generated default injects no dependencies. The size is a
+                    // constant, so an empty declaration costs nothing here.
+                    if std::mem::size_of::<JoinedAnalyticsSinkDependencies>() != 0 {
+                        return Err(RuntimeError::InvalidConfiguration(
+                            "joined_analytics_sink uses the generated default, but JoinedAnalyticsSinkDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
+                                .to_string(),
+                        ));
+                    }
+                    make_joined_analytics_sink(context, environment, None).await
+                })
             }),
             key_orders_for_join: Arc::new(|context, environment| {
-                Box::pin(async move { make_key_orders_for_join(context, environment, None).await })
+                Box::pin(async move {
+                    // A generated default injects no dependencies. The size is a
+                    // constant, so an empty declaration costs nothing here.
+                    if std::mem::size_of::<KeyOrdersForJoinDependencies>() != 0 {
+                        return Err(RuntimeError::InvalidConfiguration(
+                            "key_orders_for_join uses the generated default, but KeyOrdersForJoinDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
+                                .to_string(),
+                        ));
+                    }
+                    make_key_orders_for_join(context, environment, None).await
+                })
             }),
             key_orders_for_multi_join: Arc::new(|context, environment| {
-                Box::pin(async move { make_key_orders_for_multi_join(context, environment, None).await })
+                Box::pin(async move {
+                    // A generated default injects no dependencies. The size is a
+                    // constant, so an empty declaration costs nothing here.
+                    if std::mem::size_of::<KeyOrdersForMultiJoinDependencies>() != 0 {
+                        return Err(RuntimeError::InvalidConfiguration(
+                            "key_orders_for_multi_join uses the generated default, but KeyOrdersForMultiJoinDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
+                                .to_string(),
+                        ));
+                    }
+                    make_key_orders_for_multi_join(context, environment, None).await
+                })
             }),
             key_payments_for_join: Arc::new(|context, environment| {
-                Box::pin(async move { make_key_payments_for_join(context, environment, None).await })
+                Box::pin(async move {
+                    // A generated default injects no dependencies. The size is a
+                    // constant, so an empty declaration costs nothing here.
+                    if std::mem::size_of::<KeyPaymentsForJoinDependencies>() != 0 {
+                        return Err(RuntimeError::InvalidConfiguration(
+                            "key_payments_for_join uses the generated default, but KeyPaymentsForJoinDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
+                                .to_string(),
+                        ));
+                    }
+                    make_key_payments_for_join(context, environment, None).await
+                })
             }),
             key_payments_for_multi_join: Arc::new(|context, environment| {
-                Box::pin(async move { make_key_payments_for_multi_join(context, environment, None).await })
+                Box::pin(async move {
+                    // A generated default injects no dependencies. The size is a
+                    // constant, so an empty declaration costs nothing here.
+                    if std::mem::size_of::<KeyPaymentsForMultiJoinDependencies>() != 0 {
+                        return Err(RuntimeError::InvalidConfiguration(
+                            "key_payments_for_multi_join uses the generated default, but KeyPaymentsForMultiJoinDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
+                                .to_string(),
+                        ));
+                    }
+                    make_key_payments_for_multi_join(context, environment, None).await
+                })
             }),
             key_shipments_for_multi_join: Arc::new(|context, environment| {
-                Box::pin(async move { make_key_shipments_for_multi_join(context, environment, None).await })
+                Box::pin(async move {
+                    // A generated default injects no dependencies. The size is a
+                    // constant, so an empty declaration costs nothing here.
+                    if std::mem::size_of::<KeyShipmentsForMultiJoinDependencies>() != 0 {
+                        return Err(RuntimeError::InvalidConfiguration(
+                            "key_shipments_for_multi_join uses the generated default, but KeyShipmentsForMultiJoinDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
+                                .to_string(),
+                        ));
+                    }
+                    make_key_shipments_for_multi_join(context, environment, None).await
+                })
             }),
             multi_join_analytics_events: Arc::new(|context, environment| {
-                Box::pin(async move { make_multi_join_analytics_events(context, environment, None).await })
+                Box::pin(async move {
+                    // A generated default injects no dependencies. The size is a
+                    // constant, so an empty declaration costs nothing here.
+                    if std::mem::size_of::<MultiJoinAnalyticsEventsDependencies>() != 0 {
+                        return Err(RuntimeError::InvalidConfiguration(
+                            "multi_join_analytics_events uses the generated default, but MultiJoinAnalyticsEventsDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
+                                .to_string(),
+                        ));
+                    }
+                    make_multi_join_analytics_events(context, environment, None).await
+                })
             }),
             order_processed_endpoint_source: Arc::new(|context, environment| {
-                Box::pin(async move { make_order_processed_endpoint_source(context, environment, None).await })
+                Box::pin(async move {
+                    // A generated default injects no dependencies. The size is a
+                    // constant, so an empty declaration costs nothing here.
+                    if std::mem::size_of::<OrderProcessedEndpointSourceDependencies>() != 0 {
+                        return Err(RuntimeError::InvalidConfiguration(
+                            "order_processed_endpoint_source uses the generated default, but OrderProcessedEndpointSourceDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
+                                .to_string(),
+                        ));
+                    }
+                    make_order_processed_endpoint_source(context, environment, None).await
+                })
             }),
             route_analytics_result: Arc::new(|context, environment| {
-                Box::pin(async move { make_route_analytics_result(context, environment, None).await })
+                Box::pin(async move {
+                    // A generated default injects no dependencies. The size is a
+                    // constant, so an empty declaration costs nothing here.
+                    if std::mem::size_of::<RouteAnalyticsResultDependencies>() != 0 {
+                        return Err(RuntimeError::InvalidConfiguration(
+                            "route_analytics_result uses the generated default, but RouteAnalyticsResultDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
+                                .to_string(),
+                        ));
+                    }
+                    make_route_analytics_result(context, environment, None).await
+                })
             }),
             standard_analytics_sink: Arc::new(|context, environment| {
-                Box::pin(async move { make_standard_analytics_sink(context, environment, None).await })
+                Box::pin(async move {
+                    // A generated default injects no dependencies. The size is a
+                    // constant, so an empty declaration costs nothing here.
+                    if std::mem::size_of::<StandardAnalyticsSinkDependencies>() != 0 {
+                        return Err(RuntimeError::InvalidConfiguration(
+                            "standard_analytics_sink uses the generated default, but StandardAnalyticsSinkDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
+                                .to_string(),
+                        ));
+                    }
+                    make_standard_analytics_sink(context, environment, None).await
+                })
             }),
             substream_analytics_input_source: Arc::new(|context, environment| {
-                Box::pin(async move { make_substream_analytics_input_source(context, environment, None).await })
+                Box::pin(async move {
+                    // A generated default injects no dependencies. The size is a
+                    // constant, so an empty declaration costs nothing here.
+                    if std::mem::size_of::<SubstreamAnalyticsInputSourceDependencies>() != 0 {
+                        return Err(RuntimeError::InvalidConfiguration(
+                            "substream_analytics_input_source uses the generated default, but SubstreamAnalyticsInputSourceDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
+                                .to_string(),
+                        ));
+                    }
+                    make_substream_analytics_input_source(context, environment, None).await
+                })
             }),
             substream_analytics_result_sink: Arc::new(|context, environment| {
-                Box::pin(async move { make_substream_analytics_result_sink(context, environment, None).await })
+                Box::pin(async move {
+                    // A generated default injects no dependencies. The size is a
+                    // constant, so an empty declaration costs nothing here.
+                    if std::mem::size_of::<SubstreamAnalyticsResultSinkDependencies>() != 0 {
+                        return Err(RuntimeError::InvalidConfiguration(
+                            "substream_analytics_result_sink uses the generated default, but SubstreamAnalyticsResultSinkDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
+                                .to_string(),
+                        ));
+                    }
+                    make_substream_analytics_result_sink(context, environment, None).await
+                })
             }),
             order_events_data_source: Arc::new(|_context, environment, config| {
                 Box::pin(async move { RdkafkaKafkaDataSource::from_config(environment, config) })

@@ -45,28 +45,108 @@ impl Default for ServiceMakers {
     fn default() -> Self {
         Self {
             map_order_item_result_to_order_state: Arc::new(|context, environment| {
-                Box::pin(async move { make_map_order_item_result_to_order_state(context, environment, None).await })
+                Box::pin(async move {
+                    // A generated default injects no dependencies. The size is a
+                    // constant, so an empty declaration costs nothing here.
+                    if std::mem::size_of::<MapOrderItemResultToOrderStateDependencies>() != 0 {
+                        return Err(RuntimeError::InvalidConfiguration(
+                            "map_order_item_result_to_order_state uses the generated default, but MapOrderItemResultToOrderStateDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
+                                .to_string(),
+                        ));
+                    }
+                    make_map_order_item_result_to_order_state(context, environment, None).await
+                })
             }),
             map_to_order_processed: Arc::new(|context, environment| {
-                Box::pin(async move { make_map_to_order_processed(context, environment, None).await })
+                Box::pin(async move {
+                    // A generated default injects no dependencies. The size is a
+                    // constant, so an empty declaration costs nothing here.
+                    if std::mem::size_of::<MapToOrderProcessedDependencies>() != 0 {
+                        return Err(RuntimeError::InvalidConfiguration(
+                            "map_to_order_processed uses the generated default, but MapToOrderProcessedDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
+                                .to_string(),
+                        ));
+                    }
+                    make_map_to_order_processed(context, environment, None).await
+                })
             }),
             map_to_order_state: Arc::new(|context, environment| {
-                Box::pin(async move { make_map_to_order_state(context, environment, None).await })
+                Box::pin(async move {
+                    // A generated default injects no dependencies. The size is a
+                    // constant, so an empty declaration costs nothing here.
+                    if std::mem::size_of::<MapToOrderStateDependencies>() != 0 {
+                        return Err(RuntimeError::InvalidConfiguration(
+                            "map_to_order_state uses the generated default, but MapToOrderStateDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
+                                .to_string(),
+                        ));
+                    }
+                    make_map_to_order_state(context, environment, None).await
+                })
             }),
             order_processed_endpoint_sink: Arc::new(|context, environment| {
-                Box::pin(async move { make_order_processed_endpoint_sink(context, environment, None).await })
+                Box::pin(async move {
+                    // A generated default injects no dependencies. The size is a
+                    // constant, so an empty declaration costs nothing here.
+                    if std::mem::size_of::<OrderProcessedEndpointSinkDependencies>() != 0 {
+                        return Err(RuntimeError::InvalidConfiguration(
+                            "order_processed_endpoint_sink uses the generated default, but OrderProcessedEndpointSinkDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
+                                .to_string(),
+                        ));
+                    }
+                    make_order_processed_endpoint_sink(context, environment, None).await
+                })
             }),
             process_order_item_sink: Arc::new(|context, environment| {
-                Box::pin(async move { make_process_order_item_sink(context, environment, None).await })
+                Box::pin(async move {
+                    // A generated default injects no dependencies. The size is a
+                    // constant, so an empty declaration costs nothing here.
+                    if std::mem::size_of::<ProcessOrderItemSinkDependencies>() != 0 {
+                        return Err(RuntimeError::InvalidConfiguration(
+                            "process_order_item_sink uses the generated default, but ProcessOrderItemSinkDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
+                                .to_string(),
+                        ));
+                    }
+                    make_process_order_item_sink(context, environment, None).await
+                })
             }),
             process_order_items: Arc::new(|context, environment| {
-                Box::pin(async move { make_process_order_items(context, environment, None).await })
+                Box::pin(async move {
+                    // A generated default injects no dependencies. The size is a
+                    // constant, so an empty declaration costs nothing here.
+                    if std::mem::size_of::<ProcessOrderItemsDependencies>() != 0 {
+                        return Err(RuntimeError::InvalidConfiguration(
+                            "process_order_items uses the generated default, but ProcessOrderItemsDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
+                                .to_string(),
+                        ));
+                    }
+                    make_process_order_items(context, environment, None).await
+                })
             }),
             process_order_source: Arc::new(|context, environment| {
-                Box::pin(async move { make_process_order_source(context, environment, None).await })
+                Box::pin(async move {
+                    // A generated default injects no dependencies. The size is a
+                    // constant, so an empty declaration costs nothing here.
+                    if std::mem::size_of::<ProcessOrderSourceDependencies>() != 0 {
+                        return Err(RuntimeError::InvalidConfiguration(
+                            "process_order_source uses the generated default, but ProcessOrderSourceDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
+                                .to_string(),
+                        ));
+                    }
+                    make_process_order_source(context, environment, None).await
+                })
             }),
             soft_deadline: Arc::new(|context, environment| {
-                Box::pin(async move { make_soft_deadline(context, environment, None).await })
+                Box::pin(async move {
+                    // A generated default injects no dependencies. The size is a
+                    // constant, so an empty declaration costs nothing here.
+                    if std::mem::size_of::<SoftDeadlineDependencies>() != 0 {
+                        return Err(RuntimeError::InvalidConfiguration(
+                            "soft_deadline uses the generated default, but SoftDeadlineDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
+                                .to_string(),
+                        ));
+                    }
+                    make_soft_deadline(context, environment, None).await
+                })
             }),
             order_service_api_data_source: Arc::new(|_context, environment, config| {
                 Box::pin(async move { Ok(AxumDataSource::new(environment, config)) })

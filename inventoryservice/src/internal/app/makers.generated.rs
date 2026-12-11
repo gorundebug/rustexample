@@ -28,13 +28,43 @@ impl Default for ServiceMakers {
     fn default() -> Self {
         Self {
             get_inventory_item_data: Arc::new(|context, environment| {
-                Box::pin(async move { make_get_inventory_item_data(context, environment, None).await })
+                Box::pin(async move {
+                    // A generated default injects no dependencies. The size is a
+                    // constant, so an empty declaration costs nothing here.
+                    if std::mem::size_of::<GetInventoryItemDataDependencies>() != 0 {
+                        return Err(RuntimeError::InvalidConfiguration(
+                            "get_inventory_item_data uses the generated default, but GetInventoryItemDataDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
+                                .to_string(),
+                        ));
+                    }
+                    make_get_inventory_item_data(context, environment, None).await
+                })
             }),
             get_inventory_item_error: Arc::new(|context, environment| {
-                Box::pin(async move { make_get_inventory_item_error(context, environment, None).await })
+                Box::pin(async move {
+                    // A generated default injects no dependencies. The size is a
+                    // constant, so an empty declaration costs nothing here.
+                    if std::mem::size_of::<GetInventoryItemErrorDependencies>() != 0 {
+                        return Err(RuntimeError::InvalidConfiguration(
+                            "get_inventory_item_error uses the generated default, but GetInventoryItemErrorDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
+                                .to_string(),
+                        ));
+                    }
+                    make_get_inventory_item_error(context, environment, None).await
+                })
             }),
             process_order_item_source: Arc::new(|context, environment| {
-                Box::pin(async move { make_process_order_item_source(context, environment, None).await })
+                Box::pin(async move {
+                    // A generated default injects no dependencies. The size is a
+                    // constant, so an empty declaration costs nothing here.
+                    if std::mem::size_of::<ProcessOrderItemSourceDependencies>() != 0 {
+                        return Err(RuntimeError::InvalidConfiguration(
+                            "process_order_item_source uses the generated default, but ProcessOrderItemSourceDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
+                                .to_string(),
+                        ));
+                    }
+                    make_process_order_item_source(context, environment, None).await
+                })
             }),
             inventory_service_api_data_source: Arc::new(|_context, environment, config| {
                 Box::pin(async move { TonicDataSource::from_config(environment, config) })
