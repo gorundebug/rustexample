@@ -31,7 +31,7 @@ dependencies = [
 
 [[package]]
 name = "analytics_service"
-version = "0.2.187"
+version = "0.2.188"
 dependencies = [
  "async-trait",
  "croner",
@@ -356,9 +356,9 @@ dependencies = [
 
 [[package]]
 name = "aws-smithy-http-client"
-version = "1.6.0"
+version = "1.6.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0e8d58c3b0b6428d32677f044970515b266fe2785a818ac0f1923d63a603fe9a"
+checksum = "3a7b46c5fa96f88f139d254e2a9f9c5c335761964b62a5c05fc6b004fc333632"
 dependencies = [
  "aws-smithy-async",
  "aws-smithy-runtime-api",
@@ -408,9 +408,9 @@ dependencies = [
 
 [[package]]
 name = "aws-smithy-runtime"
-version = "1.17.0"
+version = "1.17.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cf738cff98d05f8f26714c6a42d09e44ff60b9c050cedcf2150c5039263474ea"
+checksum = "9a0aa448e497e9ca19e484e9625861669e3ab69b783d74e6899948f8cecf3936"
 dependencies = [
  "aws-smithy-async",
  "aws-smithy-http",
@@ -431,9 +431,9 @@ dependencies = [
 
 [[package]]
 name = "aws-smithy-runtime-api"
-version = "1.22.3"
+version = "1.23.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "66d0dc6ba8fc5ca371d32aad38f77f2affef1577c1eaf9c6af56cd350b26036d"
+checksum = "621798e52e307bd2496e53042ef6958fa58889dccb4486288159b1d0fa85e8e8"
 dependencies = [
  "aws-smithy-async",
  "aws-smithy-runtime-api-macros",
@@ -496,9 +496,9 @@ dependencies = [
 
 [[package]]
 name = "aws-smithy-xml"
-version = "0.64.2"
+version = "0.64.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a7509b4ab7eb1f0e900a03e4acc04f65b2a421be0fc186c1986abfcd7b0f91b4"
+checksum = "a97153c9ebe40f020074311af7e71dbab8e80a0450630e3f4bdaa7d5af76eb99"
 dependencies = [
  "aws-smithy-runtime-api",
  "aws-smithy-schema",
@@ -1393,7 +1393,7 @@ dependencies = [
 
 [[package]]
 name = "example-model"
-version = "0.2.187"
+version = "0.2.188"
 dependencies = [
  "serde",
  "servicelib-gorundebug",
@@ -2161,7 +2161,7 @@ dependencies = [
 
 [[package]]
 name = "inventory-service-api"
-version = "0.2.187"
+version = "0.2.188"
 dependencies = [
  "prost 0.13.5",
  "protoc-bin-vendored",
@@ -2172,7 +2172,7 @@ dependencies = [
 
 [[package]]
 name = "inventory_service"
-version = "0.2.187"
+version = "0.2.188"
 dependencies = [
  "async-trait",
  "example-model",
@@ -2822,7 +2822,7 @@ dependencies = [
 
 [[package]]
 name = "order-service-api"
-version = "0.2.187"
+version = "0.2.188"
 dependencies = [
  "ammonia",
  "async-trait",
@@ -2847,7 +2847,7 @@ dependencies = [
 
 [[package]]
 name = "order_service"
-version = "0.2.187"
+version = "0.2.188"
 dependencies = [
  "async-trait",
  "axum 0.8.9",
@@ -4008,7 +4008,7 @@ dependencies = [
 
 [[package]]
 name = "servicelib-gorundebug"
-version = "0.2.187"
+version = "0.2.188"
 dependencies = [
  "arc-swap",
  "async-nats",
