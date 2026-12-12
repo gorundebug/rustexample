@@ -23,8 +23,8 @@ impl EndpointHandler<(), OrderProcessed, String, String> for OrderProcessedEndpo
         &self,
         context: MessageContext,
         _stream: StreamContext<OrderProcessed, String, String>,
-    ) -> (MessageContext, ()) {
-        (context, ())
+    ) -> Result<(MessageContext, ()), Box<dyn std::error::Error + Send + Sync>> {
+        Ok((context, ()))
     }
 
     async fn consume_message(

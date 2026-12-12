@@ -23,8 +23,8 @@ impl EndpointHandler<(), AnalyticsResult, String> for StandardAnalyticsSink {
         &self,
         context: MessageContext,
         _stream: &dyn RuntimeStream,
-    ) -> (MessageContext, ()) {
-        (context, ())
+    ) -> Result<(MessageContext, ()), Box<dyn std::error::Error + Send + Sync>> {
+        Ok((context, ()))
     }
     async fn consume_message(
         &self,

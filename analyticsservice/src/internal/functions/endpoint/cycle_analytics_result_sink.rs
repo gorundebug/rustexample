@@ -25,8 +25,8 @@ impl EndpointHandler<(), AnalyticsEvent, String> for CycleAnalyticsResultSink {
         &self,
         context: MessageContext,
         _stream: &dyn RuntimeStream,
-    ) -> (MessageContext, ()) {
-        (context, ())
+    ) -> Result<(MessageContext, ()), Box<dyn std::error::Error + Send + Sync>> {
+        Ok((context, ()))
     }
 
     async fn consume_message(
