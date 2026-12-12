@@ -10,7 +10,8 @@ PROJECT_DIR := $(abspath .)
 BIN_DIR := $(PROJECT_DIR)/bin
 TOOLS_DIR := $(PROJECT_DIR)/tools
 GOPRIVATE := github.com
-MODULE_VERSION := v0.2.188
+MODULE_VERSION := v0.2.189
+PUBLISH_SKIP_CI ?= 0
 USE_LOCAL_MODULES ?= 1
 OS := $(shell uname -s)
 ARCH := $(shell uname -m)
@@ -54,8 +55,8 @@ DEPENDENCY_HOST_TARGETS := $(LANG_HOST_PREP_TARGETS)
 include dependency-proxy.generated.mk
 
 ifneq ($(strip $(DEPENDENCY_PROXY_DIR)),)
-export GOSERVICELIB_SOURCE_CONTEXT ?= $(DEPENDENCY_GIT_MIRROR_DOCKER_BASE)/github.com/gorundebug/servicelib.git\#v0.2.188
-export RUSTSERVICELIB_SOURCE_CONTEXT ?= $(DEPENDENCY_GIT_MIRROR_DOCKER_BASE)/github.com/gorundebug/rustservicelib.git\#v0.2.188
+export GOSERVICELIB_SOURCE_CONTEXT ?= $(DEPENDENCY_GIT_MIRROR_DOCKER_BASE)/github.com/gorundebug/servicelib.git\#v0.2.189
+export RUSTSERVICELIB_SOURCE_CONTEXT ?= $(DEPENDENCY_GIT_MIRROR_DOCKER_BASE)/github.com/gorundebug/rustservicelib.git\#v0.2.189
 endif
 
 export DOCKER_TARGET := runtime
@@ -279,6 +280,10 @@ common-tools: $(call make_escape_path,$(ACT)) $(call make_escape_path,$(GH)) $(c
 define git-push-dir
 	@set -eu; \
 	. ./scripts/git-retry.generated.sh; \
+	skip_ci="$(PUBLISH_SKIP_CI)"; \
+	case "$$skip_ci" in 0|1) ;; *) echo "PUBLISH_SKIP_CI must be 0 or 1" >&2; exit 2 ;; esac; \
+	message="release $(2)"; \
+	if [ "$$skip_ci" = 1 ]; then message="$$message [skip ci]"; fi; \
 	host="$(3)"; \
 	repo="$(4)"; \
 	if [ "$$host" = "gitlab.com" ]; then \
@@ -307,8 +312,8 @@ define git-push-dir
 	git -C "$$work" rm -rq --ignore-unmatch .; \
 	cp -r "$$stage/." "$$work/"; \
 	git -C "$$work" add -A; \
-	if ! git -C "$$work" diff --cached --quiet; then \
-	  git -C "$$work" -c user.email="local@dev" -c user.name="local" commit -q -m "release $(2)"; \
+	if ! git -C "$$work" diff --cached --quiet || { [ "$$skip_ci" = 1 ] && ! git -C "$$work" log -1 --format=%B | grep -Fq '[skip ci]'; }; then \
+	  git -C "$$work" -c user.email="local@dev" -c user.name="local" commit --allow-empty -q -m "$$message"; \
 	fi; \
 	git -C "$$work" tag $(2); \
 	git_retry git -C "$$work" push --atomic origin HEAD:main refs/tags/$(2)
