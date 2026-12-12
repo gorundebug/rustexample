@@ -1,9 +1,11 @@
 use async_trait::async_trait;
 
 use servicelib::{
-    Collector, MessageContext, ScheduleEndpointFunction, ScheduleTrigger,
+    MessageContext, ScheduleEndpointFunction, ScheduleTrigger,
     runtime::{
         environment::{RuntimeEnvironment, RuntimeResult},
+        datasource::StreamContext,
+        schedule::HandlerResult,
     },
 };
 
@@ -11,14 +13,29 @@ use servicelib::{
 pub struct AnalyticsScheduleSource;
 
 #[async_trait]
-impl ScheduleEndpointFunction<String> for AnalyticsScheduleSource {
-    async fn on_trigger(
+impl ScheduleEndpointFunction<(), String, (), String> for AnalyticsScheduleSource {
+    async fn begin_request(
+        &self, context: MessageContext, _stream: StreamContext<String, (), String>,
+    ) -> HandlerResult<(MessageContext, ())> {
+        Ok((context, ()))
+    }
+
+    async fn consume_message(
         &self,
         context: MessageContext,
+        stream: StreamContext<String, (), String>,
+        _state: &mut (),
         trigger: ScheduleTrigger,
-        out: &Collector<String>,
-    ) {
-        out.collect(context, trigger.trigger_id).await;
+    ) -> HandlerResult {
+        stream.collect(context, trigger.trigger_id).await;
+        Ok(())
+    }
+
+    async fn end_request(
+        &self, _context: MessageContext, _stream: StreamContext<String, (), String>,
+        _result: &HandlerResult, _state: &mut (),
+    ) -> HandlerResult {
+        Ok(())
     }
 }
 
