@@ -28,6 +28,7 @@ pub struct CompleteCycleAnalyticsDependencies {}
 
 pub async fn make_complete_cycle_analytics(
     _context: MessageContext,
+    _config: servicelib::runtime::config::FilterStreamConfig,
     _environment: RuntimeEnvironment,
     _dependencies: Option<CompleteCycleAnalyticsDependencies>,
 ) -> RuntimeResult<CompleteCycleAnalytics> {

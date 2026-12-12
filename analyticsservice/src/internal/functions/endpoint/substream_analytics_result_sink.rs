@@ -57,6 +57,7 @@ pub struct SubstreamAnalyticsResultSinkDependencies {}
 
 pub async fn make_substream_analytics_result_sink(
     _context: MessageContext,
+    _config: servicelib::runtime::config::CustomEndpointConfig,
     _environment: RuntimeEnvironment,
     _dependencies: Option<SubstreamAnalyticsResultSinkDependencies>,
 ) -> RuntimeResult<SubstreamAnalyticsResultSink> {

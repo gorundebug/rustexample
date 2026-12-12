@@ -20,6 +20,7 @@ pub struct RouteAnalyticsResultDependencies {}
 
 pub async fn make_route_analytics_result(
     _context: MessageContext,
+    _config: servicelib::runtime::config::CaseStreamConfig,
     _environment: RuntimeEnvironment,
     _dependencies: Option<RouteAnalyticsResultDependencies>,
 ) -> RuntimeResult<RouteAnalyticsResult> {

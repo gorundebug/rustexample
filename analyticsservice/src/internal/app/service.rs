@@ -32,7 +32,7 @@ impl Service {
             .substreams
             .get_analyze_analytics_substream_substream();
         makers.invoke_analytics_substream =
-            std::sync::Arc::new(move |_context, _environment| {
+            std::sync::Arc::new(move |_context, _config, _environment| {
                 let substream = substream.clone();
                 Box::pin(async move { Ok(InvokeAnalyticsSubstream::new(substream)) })
             });

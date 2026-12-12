@@ -41,6 +41,7 @@ pub struct MapToOrderStateDependencies {}
 
 pub async fn make_map_to_order_state(
     _context: MessageContext,
+    _config: servicelib::runtime::config::MapStreamConfig,
     _environment: RuntimeEnvironment,
     _dependencies: Option<MapToOrderStateDependencies>,
 ) -> RuntimeResult<MapToOrderState> {

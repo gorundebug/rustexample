@@ -31,6 +31,7 @@ pub struct AdvanceCycleAnalyticsDependencies {}
 
 pub async fn make_advance_cycle_analytics(
     _context: MessageContext,
+    _config: servicelib::runtime::config::MapStreamConfig,
     _environment: RuntimeEnvironment,
     _dependencies: Option<AdvanceCycleAnalyticsDependencies>,
 ) -> RuntimeResult<AdvanceCycleAnalytics> {

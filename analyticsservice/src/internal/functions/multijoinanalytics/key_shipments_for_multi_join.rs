@@ -35,6 +35,7 @@ pub struct KeyShipmentsForMultiJoinDependencies {}
 
 pub async fn make_key_shipments_for_multi_join(
     _context: MessageContext,
+    _config: servicelib::runtime::config::KeyByStreamConfig,
     _environment: RuntimeEnvironment,
     _dependencies: Option<KeyShipmentsForMultiJoinDependencies>,
 ) -> RuntimeResult<KeyShipmentsForMultiJoin> {

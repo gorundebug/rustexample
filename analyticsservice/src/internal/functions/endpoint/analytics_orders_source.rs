@@ -90,6 +90,7 @@ pub struct AnalyticsOrdersSourceDependencies {}
 
 pub async fn make_analytics_orders_source(
     _context: MessageContext,
+    _config: servicelib::runtime::config::CustomEndpointConfig,
     _environment: RuntimeEnvironment,
     _dependencies: Option<AnalyticsOrdersSourceDependencies>,
 ) -> RuntimeResult<AnalyticsOrdersSource> {

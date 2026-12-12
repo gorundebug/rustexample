@@ -7,13 +7,13 @@ use super::imports::*;
 #[derive(Clone)]
 pub struct ServiceMakers {
     pub get_inventory_item_data: Arc<dyn Fn(
-        MessageContext, RuntimeEnvironment,
+        MessageContext, servicelib::runtime::config::ProcessStreamConfig, RuntimeEnvironment,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<GetInventoryItemData>> + Send>> + Send + Sync>,
-    pub get_inventory_item_error: Arc<dyn Fn(
-        MessageContext, RuntimeEnvironment,
+    pub map_inventory_item_error: Arc<dyn Fn(
+        MessageContext, servicelib::runtime::config::MapStreamConfig, RuntimeEnvironment,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<GetInventoryItemError>> + Send>> + Send + Sync>,
-    pub process_order_item_source: Arc<dyn Fn(
-        MessageContext, RuntimeEnvironment,
+    pub process_inventory_item: Arc<dyn Fn(
+        MessageContext, servicelib::runtime::config::GrpcEndpointConfig, RuntimeEnvironment,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<ProcessOrderItemSource>> + Send>> + Send + Sync>,
     pub inventory_service_api_data_source: ServiceInfrastructureMaker<GrpcDataConnectorConfig, Arc<TonicDataSource>>,
 }
@@ -27,7 +27,7 @@ pub type ServiceInfrastructureMaker<C, T> = Arc<dyn for<'a> Fn(
 impl Default for ServiceMakers {
     fn default() -> Self {
         Self {
-            get_inventory_item_data: Arc::new(|context, environment| {
+            get_inventory_item_data: Arc::new(|context, config, environment| {
                 Box::pin(async move {
                     // A generated default injects no dependencies. The size is a
                     // constant, so an empty declaration costs nothing here.
@@ -37,33 +37,33 @@ impl Default for ServiceMakers {
                                 .to_string(),
                         ));
                     }
-                    make_get_inventory_item_data(context, environment, None).await
+                    make_get_inventory_item_data(context, config, environment, None).await
                 })
             }),
-            get_inventory_item_error: Arc::new(|context, environment| {
+            map_inventory_item_error: Arc::new(|context, config, environment| {
                 Box::pin(async move {
                     // A generated default injects no dependencies. The size is a
                     // constant, so an empty declaration costs nothing here.
                     if std::mem::size_of::<GetInventoryItemErrorDependencies>() != 0 {
                         return Err(RuntimeError::InvalidConfiguration(
-                            "get_inventory_item_error uses the generated default, but GetInventoryItemErrorDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
+                            "map_inventory_item_error uses the generated default, but GetInventoryItemErrorDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
                                 .to_string(),
                         ));
                     }
-                    make_get_inventory_item_error(context, environment, None).await
+                    make_get_inventory_item_error(context, config, environment, None).await
                 })
             }),
-            process_order_item_source: Arc::new(|context, environment| {
+            process_inventory_item: Arc::new(|context, config, environment| {
                 Box::pin(async move {
                     // A generated default injects no dependencies. The size is a
                     // constant, so an empty declaration costs nothing here.
                     if std::mem::size_of::<ProcessOrderItemSourceDependencies>() != 0 {
                         return Err(RuntimeError::InvalidConfiguration(
-                            "process_order_item_source uses the generated default, but ProcessOrderItemSourceDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
+                            "process_inventory_item uses the generated default, but ProcessOrderItemSourceDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
                                 .to_string(),
                         ));
                     }
-                    make_process_order_item_source(context, environment, None).await
+                    make_process_order_item_source(context, config, environment, None).await
                 })
             }),
             inventory_service_api_data_source: Arc::new(|_context, environment, config| {

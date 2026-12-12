@@ -138,6 +138,7 @@ pub struct ProcessOrderItemSinkDependencies {}
 
 pub async fn make_process_order_item_sink(
     _context: MessageContext,
+    _config: servicelib::runtime::config::GrpcEndpointConfig,
     _environment: RuntimeEnvironment,
     _dependencies: Option<ProcessOrderItemSinkDependencies>,
 ) -> RuntimeResult<ProcessOrderItemSink> {

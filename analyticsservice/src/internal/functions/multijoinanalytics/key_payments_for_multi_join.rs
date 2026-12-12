@@ -35,6 +35,7 @@ pub struct KeyPaymentsForMultiJoinDependencies {}
 
 pub async fn make_key_payments_for_multi_join(
     _context: MessageContext,
+    _config: servicelib::runtime::config::KeyByStreamConfig,
     _environment: RuntimeEnvironment,
     _dependencies: Option<KeyPaymentsForMultiJoinDependencies>,
 ) -> RuntimeResult<KeyPaymentsForMultiJoin> {

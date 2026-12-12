@@ -73,45 +73,45 @@ impl ServiceBindings {
         } = streams;
     infrastructure.order_events_data_source.add_endpoint(
         consume_order_processed.as_ref().clone(),
-        functions.order_processed_endpoint_source,
+        functions.consume_order_processed,
     )?;
     make_croner_endpoint_consumer(
-        &infrastructure.local_cron_data_source, &analytics_schedule, functions.analytics_schedule_source,
+        &infrastructure.local_cron_data_source, &analytics_schedule, functions.analytics_schedule,
     )?;
     let analytics_orders_data_source = make_custom_source_endpoint_consumer(
         analytics_orders.as_ref().clone(), &config.endpoints.analytics_orders,
-        functions.analytics_orders_source.clone(), functions.analytics_orders_source,
+        functions.analytics_orders.clone(), functions.analytics_orders,
     )?;
     let analytics_payments_data_source = make_custom_source_endpoint_consumer(
         analytics_payments.as_ref().clone(), &config.endpoints.analytics_payments,
-        functions.analytics_payments_source.clone(), functions.analytics_payments_source,
+        functions.analytics_payments.clone(), functions.analytics_payments,
     )?;
     let analytics_shipments_data_source = make_custom_source_endpoint_consumer(
         analytics_shipments.as_ref().clone(), &config.endpoints.analytics_shipments,
-        functions.analytics_shipments_source.clone(), functions.analytics_shipments_source,
+        functions.analytics_shipments.clone(), functions.analytics_shipments,
     )?;
     let cycle_analytics_input_data_source = make_custom_source_endpoint_consumer(
         cycle_analytics_input.as_ref().clone(), &config.endpoints.cycle_analytics_input,
-        functions.cycle_analytics_input_source.clone(), functions.cycle_analytics_input_source,
+        functions.cycle_analytics_input.clone(), functions.cycle_analytics_input,
     )?;
     let substream_analytics_input_data_source = make_custom_source_endpoint_consumer(
         substream_analytics_input.as_ref().clone(), &config.endpoints.substream_analytics_input,
-        functions.substream_analytics_input_source.clone(), functions.substream_analytics_input_source,
+        functions.substream_analytics_input.clone(), functions.substream_analytics_input,
     )?;
     make_custom_sink_endpoint_consumer(
-        &write_cycle_analytics, &config.endpoints.cycle_analytics_result, functions.cycle_analytics_result_sink,
+        &write_cycle_analytics, &config.endpoints.cycle_analytics_result, functions.write_cycle_analytics,
     )?;
     make_custom_sink_endpoint_consumer(
-        &write_joined_analytics, &config.endpoints.joined_analytics, functions.joined_analytics_sink,
+        &write_joined_analytics, &config.endpoints.joined_analytics, functions.write_joined_analytics,
     )?;
     make_custom_sink_endpoint_consumer(
-        &write_high_value_analytics, &config.endpoints.high_value_analytics, functions.high_value_analytics_sink,
+        &write_high_value_analytics, &config.endpoints.high_value_analytics, functions.write_high_value_analytics,
     )?;
     make_custom_sink_endpoint_consumer(
-        &write_standard_analytics, &config.endpoints.standard_analytics, functions.standard_analytics_sink,
+        &write_standard_analytics, &config.endpoints.standard_analytics, functions.write_standard_analytics,
     )?;
     make_custom_sink_endpoint_consumer(
-        &write_substream_analytics, &config.endpoints.substream_analytics_result, functions.substream_analytics_result_sink,
+        &write_substream_analytics, &config.endpoints.substream_analytics_result, functions.write_substream_analytics,
     )?;
 
         Ok(ServiceRuntime {

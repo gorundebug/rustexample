@@ -35,6 +35,7 @@ pub struct KeyOrdersForMultiJoinDependencies {}
 
 pub async fn make_key_orders_for_multi_join(
     _context: MessageContext,
+    _config: servicelib::runtime::config::KeyByStreamConfig,
     _environment: RuntimeEnvironment,
     _dependencies: Option<KeyOrdersForMultiJoinDependencies>,
 ) -> RuntimeResult<KeyOrdersForMultiJoin> {

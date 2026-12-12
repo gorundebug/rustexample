@@ -105,6 +105,7 @@ pub struct OrderProcessedEndpointSourceDependencies {}
 
 pub async fn make_order_processed_endpoint_source(
     _context: MessageContext,
+    _config: servicelib::runtime::config::KafkaEndpointConfig,
     _environment: RuntimeEnvironment,
     _dependencies: Option<OrderProcessedEndpointSourceDependencies>,
 ) -> RuntimeResult<OrderProcessedEndpointSource> {

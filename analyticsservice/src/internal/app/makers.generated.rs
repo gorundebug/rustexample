@@ -9,82 +9,82 @@ use super::substreams_generated::ServiceSubStreams;
 pub struct ServiceMakers {
     pub substreams: ServiceSubStreams,
     pub advance_cycle_analytics: Arc<dyn Fn(
-        MessageContext, RuntimeEnvironment,
+        MessageContext, servicelib::runtime::config::MapStreamConfig, RuntimeEnvironment,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<AdvanceCycleAnalytics>> + Send>> + Send + Sync>,
-    pub analytics_orders_source: Arc<dyn Fn(
-        MessageContext, RuntimeEnvironment,
+    pub analytics_orders: Arc<dyn Fn(
+        MessageContext, servicelib::runtime::config::CustomEndpointConfig, RuntimeEnvironment,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<AnalyticsOrdersSource>> + Send>> + Send + Sync>,
-    pub analytics_payments_source: Arc<dyn Fn(
-        MessageContext, RuntimeEnvironment,
+    pub analytics_payments: Arc<dyn Fn(
+        MessageContext, servicelib::runtime::config::CustomEndpointConfig, RuntimeEnvironment,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<AnalyticsPaymentsSource>> + Send>> + Send + Sync>,
-    pub analytics_schedule_source: Arc<dyn Fn(
-        MessageContext, RuntimeEnvironment,
+    pub analytics_schedule: Arc<dyn Fn(
+        MessageContext, servicelib::runtime::config::CronEndpointConfig, RuntimeEnvironment,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<AnalyticsScheduleSource>> + Send>> + Send + Sync>,
-    pub analytics_shipments_source: Arc<dyn Fn(
-        MessageContext, RuntimeEnvironment,
+    pub analytics_shipments: Arc<dyn Fn(
+        MessageContext, servicelib::runtime::config::CustomEndpointConfig, RuntimeEnvironment,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<AnalyticsShipmentsSource>> + Send>> + Send + Sync>,
     pub build_substream_analytics_result: Arc<dyn Fn(
-        MessageContext, RuntimeEnvironment,
+        MessageContext, servicelib::runtime::config::MapStreamConfig, RuntimeEnvironment,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<BuildSubstreamAnalyticsResult>> + Send>> + Send + Sync>,
     pub complete_cycle_analytics: Arc<dyn Fn(
-        MessageContext, RuntimeEnvironment,
+        MessageContext, servicelib::runtime::config::FilterStreamConfig, RuntimeEnvironment,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<CompleteCycleAnalytics>> + Send>> + Send + Sync>,
+    pub consume_order_processed: Arc<dyn Fn(
+        MessageContext, servicelib::runtime::config::KafkaEndpointConfig, RuntimeEnvironment,
+    ) -> Pin<Box<dyn Future<Output = RuntimeResult<OrderProcessedEndpointSource>> + Send>> + Send + Sync>,
     pub continue_cycle_analytics: Arc<dyn Fn(
-        MessageContext, RuntimeEnvironment,
+        MessageContext, servicelib::runtime::config::FilterStreamConfig, RuntimeEnvironment,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<ContinueCycleAnalytics>> + Send>> + Send + Sync>,
     pub count_order_processed: Arc<dyn Fn(
-        MessageContext, RuntimeEnvironment,
+        MessageContext, servicelib::runtime::config::ProcessStreamConfig, RuntimeEnvironment,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<CountOrderProcessed>> + Send>> + Send + Sync>,
-    pub cycle_analytics_input_source: Arc<dyn Fn(
-        MessageContext, RuntimeEnvironment,
+    pub cycle_analytics_input: Arc<dyn Fn(
+        MessageContext, servicelib::runtime::config::CustomEndpointConfig, RuntimeEnvironment,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<CycleAnalyticsInputSource>> + Send>> + Send + Sync>,
-    pub cycle_analytics_result_sink: Arc<dyn Fn(
-        MessageContext, RuntimeEnvironment,
-    ) -> Pin<Box<dyn Future<Output = RuntimeResult<CycleAnalyticsResultSink>> + Send>> + Send + Sync>,
-    pub high_value_analytics_sink: Arc<dyn Fn(
-        MessageContext, RuntimeEnvironment,
-    ) -> Pin<Box<dyn Future<Output = RuntimeResult<HighValueAnalyticsSink>> + Send>> + Send + Sync>,
     pub invoke_analytics_substream: Arc<dyn Fn(
-        MessageContext, RuntimeEnvironment,
+        MessageContext, servicelib::runtime::config::MapStreamConfig, RuntimeEnvironment,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<InvokeAnalyticsSubstream>> + Send>> + Send + Sync>,
     pub join_order_payment_analytics: Arc<dyn Fn(
-        MessageContext, RuntimeEnvironment,
+        MessageContext, servicelib::runtime::config::JoinStreamConfig, RuntimeEnvironment,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<JoinOrderPaymentAnalytics>> + Send>> + Send + Sync>,
-    pub joined_analytics_sink: Arc<dyn Fn(
-        MessageContext, RuntimeEnvironment,
-    ) -> Pin<Box<dyn Future<Output = RuntimeResult<JoinedAnalyticsSink>> + Send>> + Send + Sync>,
     pub key_orders_for_join: Arc<dyn Fn(
-        MessageContext, RuntimeEnvironment,
+        MessageContext, servicelib::runtime::config::KeyByStreamConfig, RuntimeEnvironment,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<KeyOrdersForJoin>> + Send>> + Send + Sync>,
     pub key_orders_for_multi_join: Arc<dyn Fn(
-        MessageContext, RuntimeEnvironment,
+        MessageContext, servicelib::runtime::config::KeyByStreamConfig, RuntimeEnvironment,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<KeyOrdersForMultiJoin>> + Send>> + Send + Sync>,
     pub key_payments_for_join: Arc<dyn Fn(
-        MessageContext, RuntimeEnvironment,
+        MessageContext, servicelib::runtime::config::KeyByStreamConfig, RuntimeEnvironment,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<KeyPaymentsForJoin>> + Send>> + Send + Sync>,
     pub key_payments_for_multi_join: Arc<dyn Fn(
-        MessageContext, RuntimeEnvironment,
+        MessageContext, servicelib::runtime::config::KeyByStreamConfig, RuntimeEnvironment,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<KeyPaymentsForMultiJoin>> + Send>> + Send + Sync>,
     pub key_shipments_for_multi_join: Arc<dyn Fn(
-        MessageContext, RuntimeEnvironment,
+        MessageContext, servicelib::runtime::config::KeyByStreamConfig, RuntimeEnvironment,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<KeyShipmentsForMultiJoin>> + Send>> + Send + Sync>,
     pub multi_join_analytics_events: Arc<dyn Fn(
-        MessageContext, RuntimeEnvironment,
+        MessageContext, servicelib::runtime::config::MultiJoinStreamConfig, RuntimeEnvironment,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<MultiJoinAnalyticsEvents>> + Send>> + Send + Sync>,
-    pub order_processed_endpoint_source: Arc<dyn Fn(
-        MessageContext, RuntimeEnvironment,
-    ) -> Pin<Box<dyn Future<Output = RuntimeResult<OrderProcessedEndpointSource>> + Send>> + Send + Sync>,
     pub route_analytics_result: Arc<dyn Fn(
-        MessageContext, RuntimeEnvironment,
+        MessageContext, servicelib::runtime::config::CaseStreamConfig, RuntimeEnvironment,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<RouteAnalyticsResult>> + Send>> + Send + Sync>,
-    pub standard_analytics_sink: Arc<dyn Fn(
-        MessageContext, RuntimeEnvironment,
-    ) -> Pin<Box<dyn Future<Output = RuntimeResult<StandardAnalyticsSink>> + Send>> + Send + Sync>,
-    pub substream_analytics_input_source: Arc<dyn Fn(
-        MessageContext, RuntimeEnvironment,
+    pub substream_analytics_input: Arc<dyn Fn(
+        MessageContext, servicelib::runtime::config::CustomEndpointConfig, RuntimeEnvironment,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<SubstreamAnalyticsInputSource>> + Send>> + Send + Sync>,
-    pub substream_analytics_result_sink: Arc<dyn Fn(
-        MessageContext, RuntimeEnvironment,
+    pub write_cycle_analytics: Arc<dyn Fn(
+        MessageContext, servicelib::runtime::config::CustomEndpointConfig, RuntimeEnvironment,
+    ) -> Pin<Box<dyn Future<Output = RuntimeResult<CycleAnalyticsResultSink>> + Send>> + Send + Sync>,
+    pub write_high_value_analytics: Arc<dyn Fn(
+        MessageContext, servicelib::runtime::config::CustomEndpointConfig, RuntimeEnvironment,
+    ) -> Pin<Box<dyn Future<Output = RuntimeResult<HighValueAnalyticsSink>> + Send>> + Send + Sync>,
+    pub write_joined_analytics: Arc<dyn Fn(
+        MessageContext, servicelib::runtime::config::CustomEndpointConfig, RuntimeEnvironment,
+    ) -> Pin<Box<dyn Future<Output = RuntimeResult<JoinedAnalyticsSink>> + Send>> + Send + Sync>,
+    pub write_standard_analytics: Arc<dyn Fn(
+        MessageContext, servicelib::runtime::config::CustomEndpointConfig, RuntimeEnvironment,
+    ) -> Pin<Box<dyn Future<Output = RuntimeResult<StandardAnalyticsSink>> + Send>> + Send + Sync>,
+    pub write_substream_analytics: Arc<dyn Fn(
+        MessageContext, servicelib::runtime::config::CustomEndpointConfig, RuntimeEnvironment,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<SubstreamAnalyticsResultSink>> + Send>> + Send + Sync>,
     pub order_events_data_source: ServiceInfrastructureMaker<KafkaDataConnectorConfig, Arc<RdkafkaKafkaDataSource>>,
     pub local_cron_data_source: ServiceInfrastructureMaker<CronDataConnectorConfig, Arc<CronDataSource>>,
@@ -100,7 +100,7 @@ impl Default for ServiceMakers {
     fn default() -> Self {
         Self {
             substreams: ServiceSubStreams::default(),
-            advance_cycle_analytics: Arc::new(|context, environment| {
+            advance_cycle_analytics: Arc::new(|context, config, environment| {
                 Box::pin(async move {
                     // A generated default injects no dependencies. The size is a
                     // constant, so an empty declaration costs nothing here.
@@ -110,62 +110,62 @@ impl Default for ServiceMakers {
                                 .to_string(),
                         ));
                     }
-                    make_advance_cycle_analytics(context, environment, None).await
+                    make_advance_cycle_analytics(context, config, environment, None).await
                 })
             }),
-            analytics_orders_source: Arc::new(|context, environment| {
+            analytics_orders: Arc::new(|context, config, environment| {
                 Box::pin(async move {
                     // A generated default injects no dependencies. The size is a
                     // constant, so an empty declaration costs nothing here.
                     if std::mem::size_of::<AnalyticsOrdersSourceDependencies>() != 0 {
                         return Err(RuntimeError::InvalidConfiguration(
-                            "analytics_orders_source uses the generated default, but AnalyticsOrdersSourceDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
+                            "analytics_orders uses the generated default, but AnalyticsOrdersSourceDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
                                 .to_string(),
                         ));
                     }
-                    make_analytics_orders_source(context, environment, None).await
+                    make_analytics_orders_source(context, config, environment, None).await
                 })
             }),
-            analytics_payments_source: Arc::new(|context, environment| {
+            analytics_payments: Arc::new(|context, config, environment| {
                 Box::pin(async move {
                     // A generated default injects no dependencies. The size is a
                     // constant, so an empty declaration costs nothing here.
                     if std::mem::size_of::<AnalyticsPaymentsSourceDependencies>() != 0 {
                         return Err(RuntimeError::InvalidConfiguration(
-                            "analytics_payments_source uses the generated default, but AnalyticsPaymentsSourceDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
+                            "analytics_payments uses the generated default, but AnalyticsPaymentsSourceDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
                                 .to_string(),
                         ));
                     }
-                    make_analytics_payments_source(context, environment, None).await
+                    make_analytics_payments_source(context, config, environment, None).await
                 })
             }),
-            analytics_schedule_source: Arc::new(|context, environment| {
+            analytics_schedule: Arc::new(|context, config, environment| {
                 Box::pin(async move {
                     // A generated default injects no dependencies. The size is a
                     // constant, so an empty declaration costs nothing here.
                     if std::mem::size_of::<AnalyticsScheduleSourceDependencies>() != 0 {
                         return Err(RuntimeError::InvalidConfiguration(
-                            "analytics_schedule_source uses the generated default, but AnalyticsScheduleSourceDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
+                            "analytics_schedule uses the generated default, but AnalyticsScheduleSourceDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
                                 .to_string(),
                         ));
                     }
-                    make_analytics_schedule_source(context, environment, None).await
+                    make_analytics_schedule_source(context, config, environment, None).await
                 })
             }),
-            analytics_shipments_source: Arc::new(|context, environment| {
+            analytics_shipments: Arc::new(|context, config, environment| {
                 Box::pin(async move {
                     // A generated default injects no dependencies. The size is a
                     // constant, so an empty declaration costs nothing here.
                     if std::mem::size_of::<AnalyticsShipmentsSourceDependencies>() != 0 {
                         return Err(RuntimeError::InvalidConfiguration(
-                            "analytics_shipments_source uses the generated default, but AnalyticsShipmentsSourceDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
+                            "analytics_shipments uses the generated default, but AnalyticsShipmentsSourceDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
                                 .to_string(),
                         ));
                     }
-                    make_analytics_shipments_source(context, environment, None).await
+                    make_analytics_shipments_source(context, config, environment, None).await
                 })
             }),
-            build_substream_analytics_result: Arc::new(|context, environment| {
+            build_substream_analytics_result: Arc::new(|context, config, environment| {
                 Box::pin(async move {
                     // A generated default injects no dependencies. The size is a
                     // constant, so an empty declaration costs nothing here.
@@ -175,10 +175,10 @@ impl Default for ServiceMakers {
                                 .to_string(),
                         ));
                     }
-                    make_build_substream_analytics_result(context, environment, None).await
+                    make_build_substream_analytics_result(context, config, environment, None).await
                 })
             }),
-            complete_cycle_analytics: Arc::new(|context, environment| {
+            complete_cycle_analytics: Arc::new(|context, config, environment| {
                 Box::pin(async move {
                     // A generated default injects no dependencies. The size is a
                     // constant, so an empty declaration costs nothing here.
@@ -188,10 +188,23 @@ impl Default for ServiceMakers {
                                 .to_string(),
                         ));
                     }
-                    make_complete_cycle_analytics(context, environment, None).await
+                    make_complete_cycle_analytics(context, config, environment, None).await
                 })
             }),
-            continue_cycle_analytics: Arc::new(|context, environment| {
+            consume_order_processed: Arc::new(|context, config, environment| {
+                Box::pin(async move {
+                    // A generated default injects no dependencies. The size is a
+                    // constant, so an empty declaration costs nothing here.
+                    if std::mem::size_of::<OrderProcessedEndpointSourceDependencies>() != 0 {
+                        return Err(RuntimeError::InvalidConfiguration(
+                            "consume_order_processed uses the generated default, but OrderProcessedEndpointSourceDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
+                                .to_string(),
+                        ));
+                    }
+                    make_order_processed_endpoint_source(context, config, environment, None).await
+                })
+            }),
+            continue_cycle_analytics: Arc::new(|context, config, environment| {
                 Box::pin(async move {
                     // A generated default injects no dependencies. The size is a
                     // constant, so an empty declaration costs nothing here.
@@ -201,10 +214,10 @@ impl Default for ServiceMakers {
                                 .to_string(),
                         ));
                     }
-                    make_continue_cycle_analytics(context, environment, None).await
+                    make_continue_cycle_analytics(context, config, environment, None).await
                 })
             }),
-            count_order_processed: Arc::new(|context, environment| {
+            count_order_processed: Arc::new(|context, config, environment| {
                 Box::pin(async move {
                     // A generated default injects no dependencies. The size is a
                     // constant, so an empty declaration costs nothing here.
@@ -214,49 +227,23 @@ impl Default for ServiceMakers {
                                 .to_string(),
                         ));
                     }
-                    make_count_order_processed(context, environment, None).await
+                    make_count_order_processed(context, config, environment, None).await
                 })
             }),
-            cycle_analytics_input_source: Arc::new(|context, environment| {
+            cycle_analytics_input: Arc::new(|context, config, environment| {
                 Box::pin(async move {
                     // A generated default injects no dependencies. The size is a
                     // constant, so an empty declaration costs nothing here.
                     if std::mem::size_of::<CycleAnalyticsInputSourceDependencies>() != 0 {
                         return Err(RuntimeError::InvalidConfiguration(
-                            "cycle_analytics_input_source uses the generated default, but CycleAnalyticsInputSourceDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
+                            "cycle_analytics_input uses the generated default, but CycleAnalyticsInputSourceDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
                                 .to_string(),
                         ));
                     }
-                    make_cycle_analytics_input_source(context, environment, None).await
+                    make_cycle_analytics_input_source(context, config, environment, None).await
                 })
             }),
-            cycle_analytics_result_sink: Arc::new(|context, environment| {
-                Box::pin(async move {
-                    // A generated default injects no dependencies. The size is a
-                    // constant, so an empty declaration costs nothing here.
-                    if std::mem::size_of::<CycleAnalyticsResultSinkDependencies>() != 0 {
-                        return Err(RuntimeError::InvalidConfiguration(
-                            "cycle_analytics_result_sink uses the generated default, but CycleAnalyticsResultSinkDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
-                                .to_string(),
-                        ));
-                    }
-                    make_cycle_analytics_result_sink(context, environment, None).await
-                })
-            }),
-            high_value_analytics_sink: Arc::new(|context, environment| {
-                Box::pin(async move {
-                    // A generated default injects no dependencies. The size is a
-                    // constant, so an empty declaration costs nothing here.
-                    if std::mem::size_of::<HighValueAnalyticsSinkDependencies>() != 0 {
-                        return Err(RuntimeError::InvalidConfiguration(
-                            "high_value_analytics_sink uses the generated default, but HighValueAnalyticsSinkDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
-                                .to_string(),
-                        ));
-                    }
-                    make_high_value_analytics_sink(context, environment, None).await
-                })
-            }),
-            invoke_analytics_substream: Arc::new(|context, environment| {
+            invoke_analytics_substream: Arc::new(|context, config, environment| {
                 Box::pin(async move {
                     // A generated default injects no dependencies. The size is a
                     // constant, so an empty declaration costs nothing here.
@@ -266,10 +253,10 @@ impl Default for ServiceMakers {
                                 .to_string(),
                         ));
                     }
-                    make_invoke_analytics_substream(context, environment, None).await
+                    make_invoke_analytics_substream(context, config, environment, None).await
                 })
             }),
-            join_order_payment_analytics: Arc::new(|context, environment| {
+            join_order_payment_analytics: Arc::new(|context, config, environment| {
                 Box::pin(async move {
                     // A generated default injects no dependencies. The size is a
                     // constant, so an empty declaration costs nothing here.
@@ -279,23 +266,10 @@ impl Default for ServiceMakers {
                                 .to_string(),
                         ));
                     }
-                    make_join_order_payment_analytics(context, environment, None).await
+                    make_join_order_payment_analytics(context, config, environment, None).await
                 })
             }),
-            joined_analytics_sink: Arc::new(|context, environment| {
-                Box::pin(async move {
-                    // A generated default injects no dependencies. The size is a
-                    // constant, so an empty declaration costs nothing here.
-                    if std::mem::size_of::<JoinedAnalyticsSinkDependencies>() != 0 {
-                        return Err(RuntimeError::InvalidConfiguration(
-                            "joined_analytics_sink uses the generated default, but JoinedAnalyticsSinkDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
-                                .to_string(),
-                        ));
-                    }
-                    make_joined_analytics_sink(context, environment, None).await
-                })
-            }),
-            key_orders_for_join: Arc::new(|context, environment| {
+            key_orders_for_join: Arc::new(|context, config, environment| {
                 Box::pin(async move {
                     // A generated default injects no dependencies. The size is a
                     // constant, so an empty declaration costs nothing here.
@@ -305,10 +279,10 @@ impl Default for ServiceMakers {
                                 .to_string(),
                         ));
                     }
-                    make_key_orders_for_join(context, environment, None).await
+                    make_key_orders_for_join(context, config, environment, None).await
                 })
             }),
-            key_orders_for_multi_join: Arc::new(|context, environment| {
+            key_orders_for_multi_join: Arc::new(|context, config, environment| {
                 Box::pin(async move {
                     // A generated default injects no dependencies. The size is a
                     // constant, so an empty declaration costs nothing here.
@@ -318,10 +292,10 @@ impl Default for ServiceMakers {
                                 .to_string(),
                         ));
                     }
-                    make_key_orders_for_multi_join(context, environment, None).await
+                    make_key_orders_for_multi_join(context, config, environment, None).await
                 })
             }),
-            key_payments_for_join: Arc::new(|context, environment| {
+            key_payments_for_join: Arc::new(|context, config, environment| {
                 Box::pin(async move {
                     // A generated default injects no dependencies. The size is a
                     // constant, so an empty declaration costs nothing here.
@@ -331,10 +305,10 @@ impl Default for ServiceMakers {
                                 .to_string(),
                         ));
                     }
-                    make_key_payments_for_join(context, environment, None).await
+                    make_key_payments_for_join(context, config, environment, None).await
                 })
             }),
-            key_payments_for_multi_join: Arc::new(|context, environment| {
+            key_payments_for_multi_join: Arc::new(|context, config, environment| {
                 Box::pin(async move {
                     // A generated default injects no dependencies. The size is a
                     // constant, so an empty declaration costs nothing here.
@@ -344,10 +318,10 @@ impl Default for ServiceMakers {
                                 .to_string(),
                         ));
                     }
-                    make_key_payments_for_multi_join(context, environment, None).await
+                    make_key_payments_for_multi_join(context, config, environment, None).await
                 })
             }),
-            key_shipments_for_multi_join: Arc::new(|context, environment| {
+            key_shipments_for_multi_join: Arc::new(|context, config, environment| {
                 Box::pin(async move {
                     // A generated default injects no dependencies. The size is a
                     // constant, so an empty declaration costs nothing here.
@@ -357,10 +331,10 @@ impl Default for ServiceMakers {
                                 .to_string(),
                         ));
                     }
-                    make_key_shipments_for_multi_join(context, environment, None).await
+                    make_key_shipments_for_multi_join(context, config, environment, None).await
                 })
             }),
-            multi_join_analytics_events: Arc::new(|context, environment| {
+            multi_join_analytics_events: Arc::new(|context, config, environment| {
                 Box::pin(async move {
                     // A generated default injects no dependencies. The size is a
                     // constant, so an empty declaration costs nothing here.
@@ -370,23 +344,10 @@ impl Default for ServiceMakers {
                                 .to_string(),
                         ));
                     }
-                    make_multi_join_analytics_events(context, environment, None).await
+                    make_multi_join_analytics_events(context, config, environment, None).await
                 })
             }),
-            order_processed_endpoint_source: Arc::new(|context, environment| {
-                Box::pin(async move {
-                    // A generated default injects no dependencies. The size is a
-                    // constant, so an empty declaration costs nothing here.
-                    if std::mem::size_of::<OrderProcessedEndpointSourceDependencies>() != 0 {
-                        return Err(RuntimeError::InvalidConfiguration(
-                            "order_processed_endpoint_source uses the generated default, but OrderProcessedEndpointSourceDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
-                                .to_string(),
-                        ));
-                    }
-                    make_order_processed_endpoint_source(context, environment, None).await
-                })
-            }),
-            route_analytics_result: Arc::new(|context, environment| {
+            route_analytics_result: Arc::new(|context, config, environment| {
                 Box::pin(async move {
                     // A generated default injects no dependencies. The size is a
                     // constant, so an empty declaration costs nothing here.
@@ -396,46 +357,85 @@ impl Default for ServiceMakers {
                                 .to_string(),
                         ));
                     }
-                    make_route_analytics_result(context, environment, None).await
+                    make_route_analytics_result(context, config, environment, None).await
                 })
             }),
-            standard_analytics_sink: Arc::new(|context, environment| {
-                Box::pin(async move {
-                    // A generated default injects no dependencies. The size is a
-                    // constant, so an empty declaration costs nothing here.
-                    if std::mem::size_of::<StandardAnalyticsSinkDependencies>() != 0 {
-                        return Err(RuntimeError::InvalidConfiguration(
-                            "standard_analytics_sink uses the generated default, but StandardAnalyticsSinkDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
-                                .to_string(),
-                        ));
-                    }
-                    make_standard_analytics_sink(context, environment, None).await
-                })
-            }),
-            substream_analytics_input_source: Arc::new(|context, environment| {
+            substream_analytics_input: Arc::new(|context, config, environment| {
                 Box::pin(async move {
                     // A generated default injects no dependencies. The size is a
                     // constant, so an empty declaration costs nothing here.
                     if std::mem::size_of::<SubstreamAnalyticsInputSourceDependencies>() != 0 {
                         return Err(RuntimeError::InvalidConfiguration(
-                            "substream_analytics_input_source uses the generated default, but SubstreamAnalyticsInputSourceDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
+                            "substream_analytics_input uses the generated default, but SubstreamAnalyticsInputSourceDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
                                 .to_string(),
                         ));
                     }
-                    make_substream_analytics_input_source(context, environment, None).await
+                    make_substream_analytics_input_source(context, config, environment, None).await
                 })
             }),
-            substream_analytics_result_sink: Arc::new(|context, environment| {
+            write_cycle_analytics: Arc::new(|context, config, environment| {
+                Box::pin(async move {
+                    // A generated default injects no dependencies. The size is a
+                    // constant, so an empty declaration costs nothing here.
+                    if std::mem::size_of::<CycleAnalyticsResultSinkDependencies>() != 0 {
+                        return Err(RuntimeError::InvalidConfiguration(
+                            "write_cycle_analytics uses the generated default, but CycleAnalyticsResultSinkDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
+                                .to_string(),
+                        ));
+                    }
+                    make_cycle_analytics_result_sink(context, config, environment, None).await
+                })
+            }),
+            write_high_value_analytics: Arc::new(|context, config, environment| {
+                Box::pin(async move {
+                    // A generated default injects no dependencies. The size is a
+                    // constant, so an empty declaration costs nothing here.
+                    if std::mem::size_of::<HighValueAnalyticsSinkDependencies>() != 0 {
+                        return Err(RuntimeError::InvalidConfiguration(
+                            "write_high_value_analytics uses the generated default, but HighValueAnalyticsSinkDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
+                                .to_string(),
+                        ));
+                    }
+                    make_high_value_analytics_sink(context, config, environment, None).await
+                })
+            }),
+            write_joined_analytics: Arc::new(|context, config, environment| {
+                Box::pin(async move {
+                    // A generated default injects no dependencies. The size is a
+                    // constant, so an empty declaration costs nothing here.
+                    if std::mem::size_of::<JoinedAnalyticsSinkDependencies>() != 0 {
+                        return Err(RuntimeError::InvalidConfiguration(
+                            "write_joined_analytics uses the generated default, but JoinedAnalyticsSinkDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
+                                .to_string(),
+                        ));
+                    }
+                    make_joined_analytics_sink(context, config, environment, None).await
+                })
+            }),
+            write_standard_analytics: Arc::new(|context, config, environment| {
+                Box::pin(async move {
+                    // A generated default injects no dependencies. The size is a
+                    // constant, so an empty declaration costs nothing here.
+                    if std::mem::size_of::<StandardAnalyticsSinkDependencies>() != 0 {
+                        return Err(RuntimeError::InvalidConfiguration(
+                            "write_standard_analytics uses the generated default, but StandardAnalyticsSinkDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
+                                .to_string(),
+                        ));
+                    }
+                    make_standard_analytics_sink(context, config, environment, None).await
+                })
+            }),
+            write_substream_analytics: Arc::new(|context, config, environment| {
                 Box::pin(async move {
                     // A generated default injects no dependencies. The size is a
                     // constant, so an empty declaration costs nothing here.
                     if std::mem::size_of::<SubstreamAnalyticsResultSinkDependencies>() != 0 {
                         return Err(RuntimeError::InvalidConfiguration(
-                            "substream_analytics_result_sink uses the generated default, but SubstreamAnalyticsResultSinkDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
+                            "write_substream_analytics uses the generated default, but SubstreamAnalyticsResultSinkDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
                                 .to_string(),
                         ));
                     }
-                    make_substream_analytics_result_sink(context, environment, None).await
+                    make_substream_analytics_result_sink(context, config, environment, None).await
                 })
             }),
             order_events_data_source: Arc::new(|_context, environment, config| {

@@ -7,20 +7,20 @@ use super::makers_generated::ServiceMakers;
 
 pub struct ServiceFunctions {
     pub get_inventory_item_data: Arc<GetInventoryItemData>,
-    pub get_inventory_item_error: Arc<GetInventoryItemError>,
-    pub process_order_item_source: ProcessOrderItemSource,
+    pub map_inventory_item_error: Arc<GetInventoryItemError>,
+    pub process_inventory_item: ProcessOrderItemSource,
 }
 
 // Keep fallible field extraction out of the async initialization state machine.
 struct ServiceFunctionsBuilder {
     get_inventory_item_data: Option<Arc<GetInventoryItemData>>,
-    get_inventory_item_error: Option<Arc<GetInventoryItemError>>,
-    process_order_item_source: Option<ProcessOrderItemSource>,
+    map_inventory_item_error: Option<Arc<GetInventoryItemError>>,
+    process_inventory_item: Option<ProcessOrderItemSource>,
 }
 struct FunctionCompletionPart0 {
     get_inventory_item_data: Arc<GetInventoryItemData>,
-    get_inventory_item_error: Arc<GetInventoryItemError>,
-    process_order_item_source: ProcessOrderItemSource,
+    map_inventory_item_error: Arc<GetInventoryItemError>,
+    process_inventory_item: ProcessOrderItemSource,
 }
 
 impl ServiceFunctionsBuilder {
@@ -28,8 +28,8 @@ impl ServiceFunctionsBuilder {
     fn new() -> Box<Self> {
         Box::new(Self {
             get_inventory_item_data: None,
-            get_inventory_item_error: None,
-            process_order_item_source: None,
+            map_inventory_item_error: None,
+            process_inventory_item: None,
         })
     }
     #[inline(never)]
@@ -39,8 +39,8 @@ impl ServiceFunctionsBuilder {
     #[inline(never)]
     fn store_default_group_part_0(&mut self, results: &mut DefaultFunctionGroupResults) {
         self.get_inventory_item_data = results.get_inventory_item_data.take();
-        self.get_inventory_item_error = results.get_inventory_item_error.take();
-        self.process_order_item_source = results.process_order_item_source.take();
+        self.map_inventory_item_error = results.map_inventory_item_error.take();
+        self.process_inventory_item = results.process_inventory_item.take();
     }
     #[inline(never)]
     fn complete_part_0(&mut self) -> RuntimeResult<FunctionCompletionPart0> {
@@ -48,11 +48,11 @@ impl ServiceFunctionsBuilder {
             get_inventory_item_data: self.get_inventory_item_data.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
                 "function maker get_inventory_item_data failed without an error".to_owned(),
             ))?,
-            get_inventory_item_error: self.get_inventory_item_error.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
-                "function maker get_inventory_item_error failed without an error".to_owned(),
+            map_inventory_item_error: self.map_inventory_item_error.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
+                "function maker map_inventory_item_error failed without an error".to_owned(),
             ))?,
-            process_order_item_source: self.process_order_item_source.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
-                "function maker process_order_item_source failed without an error".to_owned(),
+            process_inventory_item: self.process_inventory_item.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
+                "function maker process_inventory_item failed without an error".to_owned(),
             ))?,
         })
     }
@@ -62,27 +62,31 @@ impl ServiceFunctionsBuilder {
         let part_0 = self.complete_part_0()?;
         Ok(ServiceFunctions {
             get_inventory_item_data: part_0.get_inventory_item_data,
-            get_inventory_item_error: part_0.get_inventory_item_error,
-            process_order_item_source: part_0.process_order_item_source,
+            map_inventory_item_error: part_0.map_inventory_item_error,
+            process_inventory_item: part_0.process_inventory_item,
         })
     }
 }
 struct DefaultFunctionGroupResults {
     get_inventory_item_data: Option<Arc<GetInventoryItemData>>,
-    get_inventory_item_error: Option<Arc<GetInventoryItemError>>,
-    process_order_item_source: Option<ProcessOrderItemSource>,
+    map_inventory_item_error: Option<Arc<GetInventoryItemError>>,
+    process_inventory_item: Option<ProcessOrderItemSource>,
 }
 
 #[inline(never)]
 fn init_default_group(
     maker_group_context: MessageContext,
+    config: &Config,
     environment: RuntimeEnvironment,
     makers: &ServiceMakers,
     maker_error_sender: mpsc::Sender<RuntimeError>,
 ) -> Pin<Box<dyn Future<Output = Box<DefaultFunctionGroupResults>> + Send>> {
     let get_inventory_item_data_maker = makers.get_inventory_item_data.clone();
-    let get_inventory_item_error_maker = makers.get_inventory_item_error.clone();
-    let process_order_item_source_maker = makers.process_order_item_source.clone();
+    let get_inventory_item_data_config = config.streams.get_inventory_item_data.clone();
+    let map_inventory_item_error_maker = makers.map_inventory_item_error.clone();
+    let map_inventory_item_error_config = config.streams.map_inventory_item_error.clone();
+    let process_inventory_item_maker = makers.process_inventory_item.clone();
+    let process_inventory_item_config = config.endpoints.process_order_item.clone();
     Box::pin(async move {
         let get_inventory_item_data_context = maker_group_context.clone();
         let get_inventory_item_data_group_context = maker_group_context.clone();
@@ -91,6 +95,7 @@ fn init_default_group(
         let get_inventory_item_data_future = async move {
             let result = (get_inventory_item_data_maker)(
                 get_inventory_item_data_context,
+                get_inventory_item_data_config,
                 get_inventory_item_data_environment,
             ).await;
             match result {
@@ -104,56 +109,58 @@ fn init_default_group(
             }
         };
         let mut get_inventory_item_data = None;
-        let get_inventory_item_error_context = maker_group_context.clone();
-        let get_inventory_item_error_group_context = maker_group_context.clone();
-        let get_inventory_item_error_environment = environment.clone();
-        let get_inventory_item_error_error_sender = maker_error_sender.clone();
-        let get_inventory_item_error_future = async move {
-            let result = (get_inventory_item_error_maker)(
-                get_inventory_item_error_context,
-                get_inventory_item_error_environment,
+        let map_inventory_item_error_context = maker_group_context.clone();
+        let map_inventory_item_error_group_context = maker_group_context.clone();
+        let map_inventory_item_error_environment = environment.clone();
+        let map_inventory_item_error_error_sender = maker_error_sender.clone();
+        let map_inventory_item_error_future = async move {
+            let result = (map_inventory_item_error_maker)(
+                map_inventory_item_error_context,
+                map_inventory_item_error_config,
+                map_inventory_item_error_environment,
             ).await;
             match result {
                 Ok(value) => Some(Arc::new(value)),
                 Err(error) => {
-                    get_inventory_item_error_group_context.cancel();
-                    get_inventory_item_error_error_sender.send(error)
+                    map_inventory_item_error_group_context.cancel();
+                    map_inventory_item_error_error_sender.send(error)
                         .expect("function maker error receiver was dropped");
                     None
                 }
             }
         };
-        let mut get_inventory_item_error = None;
-        let process_order_item_source_context = maker_group_context.clone();
-        let process_order_item_source_group_context = maker_group_context.clone();
-        let process_order_item_source_environment = environment.clone();
-        let process_order_item_source_error_sender = maker_error_sender.clone();
-        let process_order_item_source_future = async move {
-            let result = (process_order_item_source_maker)(
-                process_order_item_source_context,
-                process_order_item_source_environment,
+        let mut map_inventory_item_error = None;
+        let process_inventory_item_context = maker_group_context.clone();
+        let process_inventory_item_group_context = maker_group_context.clone();
+        let process_inventory_item_environment = environment.clone();
+        let process_inventory_item_error_sender = maker_error_sender.clone();
+        let process_inventory_item_future = async move {
+            let result = (process_inventory_item_maker)(
+                process_inventory_item_context,
+                process_inventory_item_config,
+                process_inventory_item_environment,
             ).await;
             match result {
                 Ok(value) => Some(value),
                 Err(error) => {
-                    process_order_item_source_group_context.cancel();
-                    process_order_item_source_error_sender.send(error)
+                    process_inventory_item_group_context.cancel();
+                    process_inventory_item_error_sender.send(error)
                         .expect("function maker error receiver was dropped");
                     None
                 }
             }
         };
-        let mut process_order_item_source = None;
+        let mut process_inventory_item = None;
         let maker_futures: Vec<Pin<Box<dyn Future<Output = ()> + Send + '_>>> = vec![
             Box::pin(async { get_inventory_item_data = get_inventory_item_data_future.await; }),
-            Box::pin(async { get_inventory_item_error = get_inventory_item_error_future.await; }),
-            Box::pin(async { process_order_item_source = process_order_item_source_future.await; }),
+            Box::pin(async { map_inventory_item_error = map_inventory_item_error_future.await; }),
+            Box::pin(async { process_inventory_item = process_inventory_item_future.await; }),
         ];
         futures_util::future::join_all(maker_futures).await;
         Box::new(DefaultFunctionGroupResults {
             get_inventory_item_data,
-            get_inventory_item_error,
-            process_order_item_source,
+            map_inventory_item_error,
+            process_inventory_item,
         })
     })
 }
@@ -161,15 +168,16 @@ fn init_default_group(
 impl ServiceFunctions {
     pub async fn init_functions(
         context: MessageContext,
+        config: &Config,
         environment: RuntimeEnvironment,
         makers: &ServiceMakers,
     ) -> RuntimeResult<Self> {
-        let _ = (&context, &environment, makers);
+        let _ = (&context, config, &environment, makers);
         let mut builder = ServiceFunctionsBuilder::new();
         let maker_group_context = context.child();
         let (maker_error_sender, maker_error_receiver) = mpsc::channel::<RuntimeError>();
         let default_group = init_default_group(
-            maker_group_context.clone(), environment.clone(), makers, maker_error_sender.clone(),
+            maker_group_context.clone(), config, environment.clone(), makers, maker_error_sender.clone(),
         ).await;
         // Keep successful maker contexts alive with their service owner.
         drop(maker_error_sender);
@@ -182,5 +190,5 @@ impl ServiceFunctions {
 }
 
 pub struct ServiceHandlers {
-    pub process_order_item_source: ProcessOrderItemSource,
+    pub process_inventory_item: ProcessOrderItemSource,
 }

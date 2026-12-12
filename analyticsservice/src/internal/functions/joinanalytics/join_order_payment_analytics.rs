@@ -45,6 +45,7 @@ pub struct JoinOrderPaymentAnalyticsDependencies {}
 
 pub async fn make_join_order_payment_analytics(
     _context: MessageContext,
+    _config: servicelib::runtime::config::JoinStreamConfig,
     _environment: RuntimeEnvironment,
     _dependencies: Option<JoinOrderPaymentAnalyticsDependencies>,
 ) -> RuntimeResult<JoinOrderPaymentAnalytics> {

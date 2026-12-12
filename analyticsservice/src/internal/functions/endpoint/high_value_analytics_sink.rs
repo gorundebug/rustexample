@@ -54,6 +54,7 @@ pub struct HighValueAnalyticsSinkDependencies {}
 
 pub async fn make_high_value_analytics_sink(
     _context: MessageContext,
+    _config: servicelib::runtime::config::CustomEndpointConfig,
     _environment: RuntimeEnvironment,
     _dependencies: Option<HighValueAnalyticsSinkDependencies>,
 ) -> RuntimeResult<HighValueAnalyticsSink> {

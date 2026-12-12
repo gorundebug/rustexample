@@ -44,6 +44,7 @@ pub struct AnalyticsScheduleSourceDependencies {}
 
 pub async fn make_analytics_schedule_source(
     _context: MessageContext,
+    _config: servicelib::runtime::config::CronEndpointConfig,
     _environment: RuntimeEnvironment,
     _dependencies: Option<AnalyticsScheduleSourceDependencies>,
 ) -> RuntimeResult<AnalyticsScheduleSource> {

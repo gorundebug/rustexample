@@ -18,7 +18,7 @@ impl ServiceEndpoints {
         let _ = (config, runtime);
         let process_order_item_endpoint = make_grpc_source_endpoint_consumer(
             runtime.streams.process_inventory_item.as_ref().clone(),
-            runtime.handlers.process_order_item_source.clone(),
+            runtime.handlers.process_inventory_item.clone(),
         )?;
 
 

@@ -90,6 +90,7 @@ pub struct AnalyticsPaymentsSourceDependencies {}
 
 pub async fn make_analytics_payments_source(
     _context: MessageContext,
+    _config: servicelib::runtime::config::CustomEndpointConfig,
     _environment: RuntimeEnvironment,
     _dependencies: Option<AnalyticsPaymentsSourceDependencies>,
 ) -> RuntimeResult<AnalyticsPaymentsSource> {

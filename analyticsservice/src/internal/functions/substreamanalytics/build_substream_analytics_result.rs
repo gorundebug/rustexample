@@ -37,6 +37,7 @@ pub struct BuildSubstreamAnalyticsResultDependencies {}
 
 pub async fn make_build_substream_analytics_result(
     _context: MessageContext,
+    _config: servicelib::runtime::config::MapStreamConfig,
     _environment: RuntimeEnvironment,
     _dependencies: Option<BuildSubstreamAnalyticsResultDependencies>,
 ) -> RuntimeResult<BuildSubstreamAnalyticsResult> {

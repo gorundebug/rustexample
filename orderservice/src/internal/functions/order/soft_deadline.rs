@@ -39,6 +39,7 @@ pub struct SoftDeadlineDependencies {}
 
 pub async fn make_soft_deadline(
     _context: MessageContext,
+    _config: servicelib::runtime::config::DelayStreamConfig,
     _environment: RuntimeEnvironment,
     _dependencies: Option<SoftDeadlineDependencies>,
 ) -> RuntimeResult<SoftDeadline> {

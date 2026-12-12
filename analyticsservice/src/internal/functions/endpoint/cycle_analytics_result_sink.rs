@@ -60,6 +60,7 @@ pub struct CycleAnalyticsResultSinkDependencies {}
 
 pub async fn make_cycle_analytics_result_sink(
     _context: MessageContext,
+    _config: servicelib::runtime::config::CustomEndpointConfig,
     _environment: RuntimeEnvironment,
     _dependencies: Option<CycleAnalyticsResultSinkDependencies>,
 ) -> RuntimeResult<CycleAnalyticsResultSink> {

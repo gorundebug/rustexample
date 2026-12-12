@@ -89,6 +89,7 @@ pub struct SubstreamAnalyticsInputSourceDependencies {}
 
 pub async fn make_substream_analytics_input_source(
     _context: MessageContext,
+    _config: servicelib::runtime::config::CustomEndpointConfig,
     _environment: RuntimeEnvironment,
     _dependencies: Option<SubstreamAnalyticsInputSourceDependencies>,
 ) -> RuntimeResult<SubstreamAnalyticsInputSource> {

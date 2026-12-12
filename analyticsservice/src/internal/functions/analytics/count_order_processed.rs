@@ -49,6 +49,7 @@ pub struct CountOrderProcessedDependencies {}
 
 pub async fn make_count_order_processed(
     _context: MessageContext,
+    _config: servicelib::runtime::config::ProcessStreamConfig,
     _environment: RuntimeEnvironment,
     _dependencies: Option<CountOrderProcessedDependencies>,
 ) -> RuntimeResult<CountOrderProcessed> {

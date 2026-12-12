@@ -58,6 +58,7 @@ pub struct OrderProcessedEndpointSinkDependencies {}
 
 pub async fn make_order_processed_endpoint_sink(
     _context: MessageContext,
+    _config: servicelib::runtime::config::KafkaEndpointConfig,
     _environment: RuntimeEnvironment,
     _dependencies: Option<OrderProcessedEndpointSinkDependencies>,
 ) -> RuntimeResult<OrderProcessedEndpointSink> {

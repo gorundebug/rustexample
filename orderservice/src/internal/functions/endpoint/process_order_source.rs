@@ -262,6 +262,7 @@ pub struct ProcessOrderSourceDependencies {}
 
 pub async fn make_process_order_source(
     _context: MessageContext,
+    _config: servicelib::runtime::config::HttpEndpointConfig,
     _environment: RuntimeEnvironment,
     _dependencies: Option<ProcessOrderSourceDependencies>,
 ) -> RuntimeResult<ProcessOrderSource> {

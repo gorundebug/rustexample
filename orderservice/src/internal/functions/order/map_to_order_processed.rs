@@ -50,6 +50,7 @@ pub struct MapToOrderProcessedDependencies {}
 
 pub async fn make_map_to_order_processed(
     _context: MessageContext,
+    _config: servicelib::runtime::config::MapStreamConfig,
     _environment: RuntimeEnvironment,
     _dependencies: Option<MapToOrderProcessedDependencies>,
 ) -> RuntimeResult<MapToOrderProcessed> {

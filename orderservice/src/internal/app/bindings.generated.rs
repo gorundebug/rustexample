@@ -51,12 +51,12 @@ impl ServiceBindings {
         } = streams;
     make_grpc_no_streaming_endpoint_consumer(
         &process_order_item,
-        Arc::clone(&functions.process_order_item_sink),
+        Arc::clone(&functions.process_order_item),
         clients.process_order_item.clone(),
     )?;
     make_rdkafka_kafka_endpoint_consumer(
         &publish_order_processed, Arc::clone(&infrastructure.order_events_data_sink), None,
-        Arc::clone(&functions.order_processed_endpoint_sink),
+        Arc::clone(&functions.publish_order_processed),
     )?;
 
         Ok(ServiceRuntime {
@@ -76,7 +76,7 @@ impl ServiceBindings {
             publish_order_processed,
             },
             handlers: ServiceHandlers {
-                process_order_source: functions.process_order_source,
+                process_order: functions.process_order,
             },
       data_connectors: ServiceDataConnectors {
         order_service_api_data_source: infrastructure.order_service_api_data_source,

@@ -47,6 +47,7 @@ pub struct MapOrderItemResultToOrderStateDependencies {}
 
 pub async fn make_map_order_item_result_to_order_state(
     _context: MessageContext,
+    _config: servicelib::runtime::config::MapStreamConfig,
     _environment: RuntimeEnvironment,
     _dependencies: Option<MapOrderItemResultToOrderStateDependencies>,
 ) -> RuntimeResult<MapOrderItemResultToOrderState> {

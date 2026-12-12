@@ -34,6 +34,7 @@ pub struct ProcessOrderItemsDependencies {}
 
 pub async fn make_process_order_items(
     _context: MessageContext,
+    _config: servicelib::runtime::config::FlatMapStreamConfig,
     _environment: RuntimeEnvironment,
     _dependencies: Option<ProcessOrderItemsDependencies>,
 ) -> RuntimeResult<ProcessOrderItems> {

@@ -48,7 +48,7 @@ impl GeneratedService {
         let mut makers = ServiceMakers::init_makers();
         custom_makers_init(context.clone(), &mut makers)?;
         let mut functions = ServiceFunctions::init_functions(
-            context.clone(), app.environment().clone(), &makers,
+            context.clone(), config, app.environment().clone(), &makers,
         ).await?;
         custom_functions_init(context.clone(), &mut functions)?;
         let infrastructure = ServiceInfrastructure::init_infrastructure(

@@ -15,7 +15,7 @@ impl ServiceEndpoints {
         runtime.data_connectors.order_service_api_data_source.add_endpoint(
             runtime.streams.process_order.as_ref().clone(),
             config.endpoints.process_order.clone(),
-            runtime.handlers.process_order_source.clone(),
+            runtime.handlers.process_order.clone(),
         )?;
 
 

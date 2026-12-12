@@ -59,6 +59,7 @@ pub struct JoinedAnalyticsSinkDependencies {}
 
 pub async fn make_joined_analytics_sink(
     _context: MessageContext,
+    _config: servicelib::runtime::config::CustomEndpointConfig,
     _environment: RuntimeEnvironment,
     _dependencies: Option<JoinedAnalyticsSinkDependencies>,
 ) -> RuntimeResult<JoinedAnalyticsSink> {

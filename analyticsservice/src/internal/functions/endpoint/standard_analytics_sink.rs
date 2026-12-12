@@ -54,6 +54,7 @@ pub struct StandardAnalyticsSinkDependencies {}
 
 pub async fn make_standard_analytics_sink(
     _context: MessageContext,
+    _config: servicelib::runtime::config::CustomEndpointConfig,
     _environment: RuntimeEnvironment,
     _dependencies: Option<StandardAnalyticsSinkDependencies>,
 ) -> RuntimeResult<StandardAnalyticsSink> {

@@ -39,6 +39,7 @@ pub struct GetInventoryItemErrorDependencies {}
 
 pub async fn make_get_inventory_item_error(
     _context: MessageContext,
+    _config: servicelib::runtime::config::MapStreamConfig,
     _environment: RuntimeEnvironment,
     _dependencies: Option<GetInventoryItemErrorDependencies>,
 ) -> RuntimeResult<GetInventoryItemError> {

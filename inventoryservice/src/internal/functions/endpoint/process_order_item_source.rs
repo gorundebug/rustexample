@@ -128,6 +128,7 @@ pub struct ProcessOrderItemSourceDependencies {}
 
 pub async fn make_process_order_item_source(
     _context: MessageContext,
+    _config: servicelib::runtime::config::GrpcEndpointConfig,
     _environment: RuntimeEnvironment,
     _dependencies: Option<ProcessOrderItemSourceDependencies>,
 ) -> RuntimeResult<ProcessOrderItemSource> {

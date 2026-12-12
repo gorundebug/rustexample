@@ -49,6 +49,7 @@ pub struct MultiJoinAnalyticsEventsDependencies {}
 
 pub async fn make_multi_join_analytics_events(
     _context: MessageContext,
+    _config: servicelib::runtime::config::MultiJoinStreamConfig,
     _environment: RuntimeEnvironment,
     _dependencies: Option<MultiJoinAnalyticsEventsDependencies>,
 ) -> RuntimeResult<MultiJoinAnalyticsEvents> {

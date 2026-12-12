@@ -90,6 +90,7 @@ pub struct AnalyticsShipmentsSourceDependencies {}
 
 pub async fn make_analytics_shipments_source(
     _context: MessageContext,
+    _config: servicelib::runtime::config::CustomEndpointConfig,
     _environment: RuntimeEnvironment,
     _dependencies: Option<AnalyticsShipmentsSourceDependencies>,
 ) -> RuntimeResult<AnalyticsShipmentsSource> {

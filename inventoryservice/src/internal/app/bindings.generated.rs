@@ -53,7 +53,7 @@ impl ServiceBindings {
             merge_inventory_result,
             },
             handlers: ServiceHandlers {
-                process_order_item_source: functions.process_order_item_source,
+                process_inventory_item: functions.process_inventory_item,
             },
       data_connectors: ServiceDataConnectors {
         inventory_service_api_data_source: infrastructure.inventory_service_api_data_source,

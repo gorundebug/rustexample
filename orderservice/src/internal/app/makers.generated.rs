@@ -7,28 +7,28 @@ use super::imports::*;
 #[derive(Clone)]
 pub struct ServiceMakers {
     pub map_order_item_result_to_order_state: Arc<dyn Fn(
-        MessageContext, RuntimeEnvironment,
+        MessageContext, servicelib::runtime::config::MapStreamConfig, RuntimeEnvironment,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<MapOrderItemResultToOrderState>> + Send>> + Send + Sync>,
     pub map_to_order_processed: Arc<dyn Fn(
-        MessageContext, RuntimeEnvironment,
+        MessageContext, servicelib::runtime::config::MapStreamConfig, RuntimeEnvironment,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<MapToOrderProcessed>> + Send>> + Send + Sync>,
     pub map_to_order_state: Arc<dyn Fn(
-        MessageContext, RuntimeEnvironment,
+        MessageContext, servicelib::runtime::config::MapStreamConfig, RuntimeEnvironment,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<MapToOrderState>> + Send>> + Send + Sync>,
-    pub order_processed_endpoint_sink: Arc<dyn Fn(
-        MessageContext, RuntimeEnvironment,
-    ) -> Pin<Box<dyn Future<Output = RuntimeResult<OrderProcessedEndpointSink>> + Send>> + Send + Sync>,
-    pub process_order_item_sink: Arc<dyn Fn(
-        MessageContext, RuntimeEnvironment,
+    pub process_order: Arc<dyn Fn(
+        MessageContext, servicelib::runtime::config::HttpEndpointConfig, RuntimeEnvironment,
+    ) -> Pin<Box<dyn Future<Output = RuntimeResult<ProcessOrderSource>> + Send>> + Send + Sync>,
+    pub process_order_item: Arc<dyn Fn(
+        MessageContext, servicelib::runtime::config::GrpcEndpointConfig, RuntimeEnvironment,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<ProcessOrderItemSink>> + Send>> + Send + Sync>,
     pub process_order_items: Arc<dyn Fn(
-        MessageContext, RuntimeEnvironment,
+        MessageContext, servicelib::runtime::config::FlatMapStreamConfig, RuntimeEnvironment,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<ProcessOrderItems>> + Send>> + Send + Sync>,
-    pub process_order_source: Arc<dyn Fn(
-        MessageContext, RuntimeEnvironment,
-    ) -> Pin<Box<dyn Future<Output = RuntimeResult<ProcessOrderSource>> + Send>> + Send + Sync>,
+    pub publish_order_processed: Arc<dyn Fn(
+        MessageContext, servicelib::runtime::config::KafkaEndpointConfig, RuntimeEnvironment,
+    ) -> Pin<Box<dyn Future<Output = RuntimeResult<OrderProcessedEndpointSink>> + Send>> + Send + Sync>,
     pub soft_deadline: Arc<dyn Fn(
-        MessageContext, RuntimeEnvironment,
+        MessageContext, servicelib::runtime::config::DelayStreamConfig, RuntimeEnvironment,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<SoftDeadline>> + Send>> + Send + Sync>,
     pub order_service_api_data_source: ServiceInfrastructureMaker<HttpDataConnectorConfig, Arc<AxumDataSource>>,
     pub order_events_data_sink: ServiceInfrastructureMaker<KafkaDataConnectorConfig, Arc<RdkafkaKafkaDataSink>>,
@@ -44,7 +44,7 @@ pub type ServiceInfrastructureMaker<C, T> = Arc<dyn for<'a> Fn(
 impl Default for ServiceMakers {
     fn default() -> Self {
         Self {
-            map_order_item_result_to_order_state: Arc::new(|context, environment| {
+            map_order_item_result_to_order_state: Arc::new(|context, config, environment| {
                 Box::pin(async move {
                     // A generated default injects no dependencies. The size is a
                     // constant, so an empty declaration costs nothing here.
@@ -54,10 +54,10 @@ impl Default for ServiceMakers {
                                 .to_string(),
                         ));
                     }
-                    make_map_order_item_result_to_order_state(context, environment, None).await
+                    make_map_order_item_result_to_order_state(context, config, environment, None).await
                 })
             }),
-            map_to_order_processed: Arc::new(|context, environment| {
+            map_to_order_processed: Arc::new(|context, config, environment| {
                 Box::pin(async move {
                     // A generated default injects no dependencies. The size is a
                     // constant, so an empty declaration costs nothing here.
@@ -67,10 +67,10 @@ impl Default for ServiceMakers {
                                 .to_string(),
                         ));
                     }
-                    make_map_to_order_processed(context, environment, None).await
+                    make_map_to_order_processed(context, config, environment, None).await
                 })
             }),
-            map_to_order_state: Arc::new(|context, environment| {
+            map_to_order_state: Arc::new(|context, config, environment| {
                 Box::pin(async move {
                     // A generated default injects no dependencies. The size is a
                     // constant, so an empty declaration costs nothing here.
@@ -80,36 +80,36 @@ impl Default for ServiceMakers {
                                 .to_string(),
                         ));
                     }
-                    make_map_to_order_state(context, environment, None).await
+                    make_map_to_order_state(context, config, environment, None).await
                 })
             }),
-            order_processed_endpoint_sink: Arc::new(|context, environment| {
+            process_order: Arc::new(|context, config, environment| {
                 Box::pin(async move {
                     // A generated default injects no dependencies. The size is a
                     // constant, so an empty declaration costs nothing here.
-                    if std::mem::size_of::<OrderProcessedEndpointSinkDependencies>() != 0 {
+                    if std::mem::size_of::<ProcessOrderSourceDependencies>() != 0 {
                         return Err(RuntimeError::InvalidConfiguration(
-                            "order_processed_endpoint_sink uses the generated default, but OrderProcessedEndpointSinkDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
+                            "process_order uses the generated default, but ProcessOrderSourceDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
                                 .to_string(),
                         ));
                     }
-                    make_order_processed_endpoint_sink(context, environment, None).await
+                    make_process_order_source(context, config, environment, None).await
                 })
             }),
-            process_order_item_sink: Arc::new(|context, environment| {
+            process_order_item: Arc::new(|context, config, environment| {
                 Box::pin(async move {
                     // A generated default injects no dependencies. The size is a
                     // constant, so an empty declaration costs nothing here.
                     if std::mem::size_of::<ProcessOrderItemSinkDependencies>() != 0 {
                         return Err(RuntimeError::InvalidConfiguration(
-                            "process_order_item_sink uses the generated default, but ProcessOrderItemSinkDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
+                            "process_order_item uses the generated default, but ProcessOrderItemSinkDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
                                 .to_string(),
                         ));
                     }
-                    make_process_order_item_sink(context, environment, None).await
+                    make_process_order_item_sink(context, config, environment, None).await
                 })
             }),
-            process_order_items: Arc::new(|context, environment| {
+            process_order_items: Arc::new(|context, config, environment| {
                 Box::pin(async move {
                     // A generated default injects no dependencies. The size is a
                     // constant, so an empty declaration costs nothing here.
@@ -119,23 +119,23 @@ impl Default for ServiceMakers {
                                 .to_string(),
                         ));
                     }
-                    make_process_order_items(context, environment, None).await
+                    make_process_order_items(context, config, environment, None).await
                 })
             }),
-            process_order_source: Arc::new(|context, environment| {
+            publish_order_processed: Arc::new(|context, config, environment| {
                 Box::pin(async move {
                     // A generated default injects no dependencies. The size is a
                     // constant, so an empty declaration costs nothing here.
-                    if std::mem::size_of::<ProcessOrderSourceDependencies>() != 0 {
+                    if std::mem::size_of::<OrderProcessedEndpointSinkDependencies>() != 0 {
                         return Err(RuntimeError::InvalidConfiguration(
-                            "process_order_source uses the generated default, but ProcessOrderSourceDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
+                            "publish_order_processed uses the generated default, but OrderProcessedEndpointSinkDependencies declares fields that only application wiring can supply: install this maker, or remove the declared fields"
                                 .to_string(),
                         ));
                     }
-                    make_process_order_source(context, environment, None).await
+                    make_order_processed_endpoint_sink(context, config, environment, None).await
                 })
             }),
-            soft_deadline: Arc::new(|context, environment| {
+            soft_deadline: Arc::new(|context, config, environment| {
                 Box::pin(async move {
                     // A generated default injects no dependencies. The size is a
                     // constant, so an empty declaration costs nothing here.
@@ -145,7 +145,7 @@ impl Default for ServiceMakers {
                                 .to_string(),
                         ));
                     }
-                    make_soft_deadline(context, environment, None).await
+                    make_soft_deadline(context, config, environment, None).await
                 })
             }),
             order_service_api_data_source: Arc::new(|_context, environment, config| {

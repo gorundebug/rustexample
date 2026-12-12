@@ -9,10 +9,10 @@ pub struct ServiceFunctions {
     pub map_order_item_result_to_order_state: Arc<MapOrderItemResultToOrderState>,
     pub map_to_order_processed: Arc<MapToOrderProcessed>,
     pub map_to_order_state: Arc<MapToOrderState>,
-    pub order_processed_endpoint_sink: Arc<OrderProcessedEndpointSink>,
-    pub process_order_item_sink: Arc<ProcessOrderItemSink>,
+    pub process_order: ProcessOrderSource,
+    pub process_order_item: Arc<ProcessOrderItemSink>,
     pub process_order_items: Arc<ProcessOrderItems>,
-    pub process_order_source: ProcessOrderSource,
+    pub publish_order_processed: Arc<OrderProcessedEndpointSink>,
     pub soft_deadline: Arc<SoftDeadline>,
 }
 
@@ -21,20 +21,20 @@ struct ServiceFunctionsBuilder {
     map_order_item_result_to_order_state: Option<Arc<MapOrderItemResultToOrderState>>,
     map_to_order_processed: Option<Arc<MapToOrderProcessed>>,
     map_to_order_state: Option<Arc<MapToOrderState>>,
-    order_processed_endpoint_sink: Option<Arc<OrderProcessedEndpointSink>>,
-    process_order_item_sink: Option<Arc<ProcessOrderItemSink>>,
+    process_order: Option<ProcessOrderSource>,
+    process_order_item: Option<Arc<ProcessOrderItemSink>>,
     process_order_items: Option<Arc<ProcessOrderItems>>,
-    process_order_source: Option<ProcessOrderSource>,
+    publish_order_processed: Option<Arc<OrderProcessedEndpointSink>>,
     soft_deadline: Option<Arc<SoftDeadline>>,
 }
 struct FunctionCompletionPart0 {
     map_order_item_result_to_order_state: Arc<MapOrderItemResultToOrderState>,
     map_to_order_processed: Arc<MapToOrderProcessed>,
     map_to_order_state: Arc<MapToOrderState>,
-    order_processed_endpoint_sink: Arc<OrderProcessedEndpointSink>,
-    process_order_item_sink: Arc<ProcessOrderItemSink>,
+    process_order: ProcessOrderSource,
+    process_order_item: Arc<ProcessOrderItemSink>,
     process_order_items: Arc<ProcessOrderItems>,
-    process_order_source: ProcessOrderSource,
+    publish_order_processed: Arc<OrderProcessedEndpointSink>,
     soft_deadline: Arc<SoftDeadline>,
 }
 
@@ -45,10 +45,10 @@ impl ServiceFunctionsBuilder {
             map_order_item_result_to_order_state: None,
             map_to_order_processed: None,
             map_to_order_state: None,
-            order_processed_endpoint_sink: None,
-            process_order_item_sink: None,
+            process_order: None,
+            process_order_item: None,
             process_order_items: None,
-            process_order_source: None,
+            publish_order_processed: None,
             soft_deadline: None,
         })
     }
@@ -61,10 +61,10 @@ impl ServiceFunctionsBuilder {
         self.map_order_item_result_to_order_state = results.map_order_item_result_to_order_state.take();
         self.map_to_order_processed = results.map_to_order_processed.take();
         self.map_to_order_state = results.map_to_order_state.take();
-        self.order_processed_endpoint_sink = results.order_processed_endpoint_sink.take();
-        self.process_order_item_sink = results.process_order_item_sink.take();
+        self.process_order = results.process_order.take();
+        self.process_order_item = results.process_order_item.take();
         self.process_order_items = results.process_order_items.take();
-        self.process_order_source = results.process_order_source.take();
+        self.publish_order_processed = results.publish_order_processed.take();
         self.soft_deadline = results.soft_deadline.take();
     }
     #[inline(never)]
@@ -79,17 +79,17 @@ impl ServiceFunctionsBuilder {
             map_to_order_state: self.map_to_order_state.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
                 "function maker map_to_order_state failed without an error".to_owned(),
             ))?,
-            order_processed_endpoint_sink: self.order_processed_endpoint_sink.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
-                "function maker order_processed_endpoint_sink failed without an error".to_owned(),
+            process_order: self.process_order.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
+                "function maker process_order failed without an error".to_owned(),
             ))?,
-            process_order_item_sink: self.process_order_item_sink.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
-                "function maker process_order_item_sink failed without an error".to_owned(),
+            process_order_item: self.process_order_item.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
+                "function maker process_order_item failed without an error".to_owned(),
             ))?,
             process_order_items: self.process_order_items.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
                 "function maker process_order_items failed without an error".to_owned(),
             ))?,
-            process_order_source: self.process_order_source.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
-                "function maker process_order_source failed without an error".to_owned(),
+            publish_order_processed: self.publish_order_processed.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
+                "function maker publish_order_processed failed without an error".to_owned(),
             ))?,
             soft_deadline: self.soft_deadline.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
                 "function maker soft_deadline failed without an error".to_owned(),
@@ -104,10 +104,10 @@ impl ServiceFunctionsBuilder {
             map_order_item_result_to_order_state: part_0.map_order_item_result_to_order_state,
             map_to_order_processed: part_0.map_to_order_processed,
             map_to_order_state: part_0.map_to_order_state,
-            order_processed_endpoint_sink: part_0.order_processed_endpoint_sink,
-            process_order_item_sink: part_0.process_order_item_sink,
+            process_order: part_0.process_order,
+            process_order_item: part_0.process_order_item,
             process_order_items: part_0.process_order_items,
-            process_order_source: part_0.process_order_source,
+            publish_order_processed: part_0.publish_order_processed,
             soft_deadline: part_0.soft_deadline,
         })
     }
@@ -116,28 +116,37 @@ struct DefaultFunctionGroupResults {
     map_order_item_result_to_order_state: Option<Arc<MapOrderItemResultToOrderState>>,
     map_to_order_processed: Option<Arc<MapToOrderProcessed>>,
     map_to_order_state: Option<Arc<MapToOrderState>>,
-    order_processed_endpoint_sink: Option<Arc<OrderProcessedEndpointSink>>,
-    process_order_item_sink: Option<Arc<ProcessOrderItemSink>>,
+    process_order: Option<ProcessOrderSource>,
+    process_order_item: Option<Arc<ProcessOrderItemSink>>,
     process_order_items: Option<Arc<ProcessOrderItems>>,
-    process_order_source: Option<ProcessOrderSource>,
+    publish_order_processed: Option<Arc<OrderProcessedEndpointSink>>,
     soft_deadline: Option<Arc<SoftDeadline>>,
 }
 
 #[inline(never)]
 fn init_default_group(
     maker_group_context: MessageContext,
+    config: &Config,
     environment: RuntimeEnvironment,
     makers: &ServiceMakers,
     maker_error_sender: mpsc::Sender<RuntimeError>,
 ) -> Pin<Box<dyn Future<Output = Box<DefaultFunctionGroupResults>> + Send>> {
     let map_order_item_result_to_order_state_maker = makers.map_order_item_result_to_order_state.clone();
+    let map_order_item_result_to_order_state_config = config.streams.map_order_item_result_to_order_state.clone();
     let map_to_order_processed_maker = makers.map_to_order_processed.clone();
+    let map_to_order_processed_config = config.streams.map_to_order_processed.clone();
     let map_to_order_state_maker = makers.map_to_order_state.clone();
-    let order_processed_endpoint_sink_maker = makers.order_processed_endpoint_sink.clone();
-    let process_order_item_sink_maker = makers.process_order_item_sink.clone();
+    let map_to_order_state_config = config.streams.map_to_order_state.clone();
+    let process_order_maker = makers.process_order.clone();
+    let process_order_config = config.endpoints.process_order.clone();
+    let process_order_item_maker = makers.process_order_item.clone();
+    let process_order_item_config = config.endpoints.process_order_item.clone();
     let process_order_items_maker = makers.process_order_items.clone();
-    let process_order_source_maker = makers.process_order_source.clone();
+    let process_order_items_config = config.streams.process_order_items.clone();
+    let publish_order_processed_maker = makers.publish_order_processed.clone();
+    let publish_order_processed_config = config.endpoints.order_processed.clone();
     let soft_deadline_maker = makers.soft_deadline.clone();
+    let soft_deadline_config = config.streams.soft_deadline.clone();
     Box::pin(async move {
         let map_order_item_result_to_order_state_context = maker_group_context.clone();
         let map_order_item_result_to_order_state_group_context = maker_group_context.clone();
@@ -146,6 +155,7 @@ fn init_default_group(
         let map_order_item_result_to_order_state_future = async move {
             let result = (map_order_item_result_to_order_state_maker)(
                 map_order_item_result_to_order_state_context,
+                map_order_item_result_to_order_state_config,
                 map_order_item_result_to_order_state_environment,
             ).await;
             match result {
@@ -166,6 +176,7 @@ fn init_default_group(
         let map_to_order_processed_future = async move {
             let result = (map_to_order_processed_maker)(
                 map_to_order_processed_context,
+                map_to_order_processed_config,
                 map_to_order_processed_environment,
             ).await;
             match result {
@@ -186,6 +197,7 @@ fn init_default_group(
         let map_to_order_state_future = async move {
             let result = (map_to_order_state_maker)(
                 map_to_order_state_context,
+                map_to_order_state_config,
                 map_to_order_state_environment,
             ).await;
             match result {
@@ -199,46 +211,48 @@ fn init_default_group(
             }
         };
         let mut map_to_order_state = None;
-        let order_processed_endpoint_sink_context = maker_group_context.clone();
-        let order_processed_endpoint_sink_group_context = maker_group_context.clone();
-        let order_processed_endpoint_sink_environment = environment.clone();
-        let order_processed_endpoint_sink_error_sender = maker_error_sender.clone();
-        let order_processed_endpoint_sink_future = async move {
-            let result = (order_processed_endpoint_sink_maker)(
-                order_processed_endpoint_sink_context,
-                order_processed_endpoint_sink_environment,
+        let process_order_context = maker_group_context.clone();
+        let process_order_group_context = maker_group_context.clone();
+        let process_order_environment = environment.clone();
+        let process_order_error_sender = maker_error_sender.clone();
+        let process_order_future = async move {
+            let result = (process_order_maker)(
+                process_order_context,
+                process_order_config,
+                process_order_environment,
             ).await;
             match result {
-                Ok(value) => Some(Arc::new(value)),
+                Ok(value) => Some(value),
                 Err(error) => {
-                    order_processed_endpoint_sink_group_context.cancel();
-                    order_processed_endpoint_sink_error_sender.send(error)
+                    process_order_group_context.cancel();
+                    process_order_error_sender.send(error)
                         .expect("function maker error receiver was dropped");
                     None
                 }
             }
         };
-        let mut order_processed_endpoint_sink = None;
-        let process_order_item_sink_context = maker_group_context.clone();
-        let process_order_item_sink_group_context = maker_group_context.clone();
-        let process_order_item_sink_environment = environment.clone();
-        let process_order_item_sink_error_sender = maker_error_sender.clone();
-        let process_order_item_sink_future = async move {
-            let result = (process_order_item_sink_maker)(
-                process_order_item_sink_context,
-                process_order_item_sink_environment,
+        let mut process_order = None;
+        let process_order_item_context = maker_group_context.clone();
+        let process_order_item_group_context = maker_group_context.clone();
+        let process_order_item_environment = environment.clone();
+        let process_order_item_error_sender = maker_error_sender.clone();
+        let process_order_item_future = async move {
+            let result = (process_order_item_maker)(
+                process_order_item_context,
+                process_order_item_config,
+                process_order_item_environment,
             ).await;
             match result {
                 Ok(value) => Some(Arc::new(value)),
                 Err(error) => {
-                    process_order_item_sink_group_context.cancel();
-                    process_order_item_sink_error_sender.send(error)
+                    process_order_item_group_context.cancel();
+                    process_order_item_error_sender.send(error)
                         .expect("function maker error receiver was dropped");
                     None
                 }
             }
         };
-        let mut process_order_item_sink = None;
+        let mut process_order_item = None;
         let process_order_items_context = maker_group_context.clone();
         let process_order_items_group_context = maker_group_context.clone();
         let process_order_items_environment = environment.clone();
@@ -246,6 +260,7 @@ fn init_default_group(
         let process_order_items_future = async move {
             let result = (process_order_items_maker)(
                 process_order_items_context,
+                process_order_items_config,
                 process_order_items_environment,
             ).await;
             match result {
@@ -259,26 +274,27 @@ fn init_default_group(
             }
         };
         let mut process_order_items = None;
-        let process_order_source_context = maker_group_context.clone();
-        let process_order_source_group_context = maker_group_context.clone();
-        let process_order_source_environment = environment.clone();
-        let process_order_source_error_sender = maker_error_sender.clone();
-        let process_order_source_future = async move {
-            let result = (process_order_source_maker)(
-                process_order_source_context,
-                process_order_source_environment,
+        let publish_order_processed_context = maker_group_context.clone();
+        let publish_order_processed_group_context = maker_group_context.clone();
+        let publish_order_processed_environment = environment.clone();
+        let publish_order_processed_error_sender = maker_error_sender.clone();
+        let publish_order_processed_future = async move {
+            let result = (publish_order_processed_maker)(
+                publish_order_processed_context,
+                publish_order_processed_config,
+                publish_order_processed_environment,
             ).await;
             match result {
-                Ok(value) => Some(value),
+                Ok(value) => Some(Arc::new(value)),
                 Err(error) => {
-                    process_order_source_group_context.cancel();
-                    process_order_source_error_sender.send(error)
+                    publish_order_processed_group_context.cancel();
+                    publish_order_processed_error_sender.send(error)
                         .expect("function maker error receiver was dropped");
                     None
                 }
             }
         };
-        let mut process_order_source = None;
+        let mut publish_order_processed = None;
         let soft_deadline_context = maker_group_context.clone();
         let soft_deadline_group_context = maker_group_context.clone();
         let soft_deadline_environment = environment.clone();
@@ -286,6 +302,7 @@ fn init_default_group(
         let soft_deadline_future = async move {
             let result = (soft_deadline_maker)(
                 soft_deadline_context,
+                soft_deadline_config,
                 soft_deadline_environment,
             ).await;
             match result {
@@ -303,10 +320,10 @@ fn init_default_group(
             Box::pin(async { map_order_item_result_to_order_state = map_order_item_result_to_order_state_future.await; }),
             Box::pin(async { map_to_order_processed = map_to_order_processed_future.await; }),
             Box::pin(async { map_to_order_state = map_to_order_state_future.await; }),
-            Box::pin(async { order_processed_endpoint_sink = order_processed_endpoint_sink_future.await; }),
-            Box::pin(async { process_order_item_sink = process_order_item_sink_future.await; }),
+            Box::pin(async { process_order = process_order_future.await; }),
+            Box::pin(async { process_order_item = process_order_item_future.await; }),
             Box::pin(async { process_order_items = process_order_items_future.await; }),
-            Box::pin(async { process_order_source = process_order_source_future.await; }),
+            Box::pin(async { publish_order_processed = publish_order_processed_future.await; }),
             Box::pin(async { soft_deadline = soft_deadline_future.await; }),
         ];
         futures_util::future::join_all(maker_futures).await;
@@ -314,10 +331,10 @@ fn init_default_group(
             map_order_item_result_to_order_state,
             map_to_order_processed,
             map_to_order_state,
-            order_processed_endpoint_sink,
-            process_order_item_sink,
+            process_order,
+            process_order_item,
             process_order_items,
-            process_order_source,
+            publish_order_processed,
             soft_deadline,
         })
     })
@@ -326,15 +343,16 @@ fn init_default_group(
 impl ServiceFunctions {
     pub async fn init_functions(
         context: MessageContext,
+        config: &Config,
         environment: RuntimeEnvironment,
         makers: &ServiceMakers,
     ) -> RuntimeResult<Self> {
-        let _ = (&context, &environment, makers);
+        let _ = (&context, config, &environment, makers);
         let mut builder = ServiceFunctionsBuilder::new();
         let maker_group_context = context.child();
         let (maker_error_sender, maker_error_receiver) = mpsc::channel::<RuntimeError>();
         let default_group = init_default_group(
-            maker_group_context.clone(), environment.clone(), makers, maker_error_sender.clone(),
+            maker_group_context.clone(), config, environment.clone(), makers, maker_error_sender.clone(),
         ).await;
         // Keep successful maker contexts alive with their service owner.
         drop(maker_error_sender);
@@ -347,5 +365,5 @@ impl ServiceFunctions {
 }
 
 pub struct ServiceHandlers {
-    pub process_order_source: ProcessOrderSource,
+    pub process_order: ProcessOrderSource,
 }

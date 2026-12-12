@@ -88,6 +88,7 @@ pub struct GetInventoryItemDataDependencies {}
 
 pub async fn make_get_inventory_item_data(
     _context: MessageContext,
+    _config: servicelib::runtime::config::ProcessStreamConfig,
     _environment: RuntimeEnvironment,
     _dependencies: Option<GetInventoryItemDataDependencies>,
 ) -> RuntimeResult<GetInventoryItemData> {

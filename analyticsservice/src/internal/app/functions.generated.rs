@@ -7,89 +7,89 @@ use super::makers_generated::ServiceMakers;
 
 pub struct ServiceFunctions {
     pub advance_cycle_analytics: Arc<AdvanceCycleAnalytics>,
-    pub analytics_orders_source: AnalyticsOrdersSource,
-    pub analytics_payments_source: AnalyticsPaymentsSource,
-    pub analytics_schedule_source: AnalyticsScheduleSource,
-    pub analytics_shipments_source: AnalyticsShipmentsSource,
+    pub analytics_orders: AnalyticsOrdersSource,
+    pub analytics_payments: AnalyticsPaymentsSource,
+    pub analytics_schedule: AnalyticsScheduleSource,
+    pub analytics_shipments: AnalyticsShipmentsSource,
     pub build_substream_analytics_result: Arc<BuildSubstreamAnalyticsResult>,
     pub complete_cycle_analytics: Arc<CompleteCycleAnalytics>,
+    pub consume_order_processed: OrderProcessedEndpointSource,
     pub continue_cycle_analytics: Arc<ContinueCycleAnalytics>,
     pub count_order_processed: Arc<CountOrderProcessed>,
-    pub cycle_analytics_input_source: CycleAnalyticsInputSource,
-    pub cycle_analytics_result_sink: CycleAnalyticsResultSink,
-    pub high_value_analytics_sink: HighValueAnalyticsSink,
+    pub cycle_analytics_input: CycleAnalyticsInputSource,
     pub invoke_analytics_substream: Arc<InvokeAnalyticsSubstream>,
     pub join_order_payment_analytics: Arc<JoinOrderPaymentAnalytics>,
-    pub joined_analytics_sink: JoinedAnalyticsSink,
     pub key_orders_for_join: Arc<KeyOrdersForJoin>,
     pub key_orders_for_multi_join: Arc<KeyOrdersForMultiJoin>,
     pub key_payments_for_join: Arc<KeyPaymentsForJoin>,
     pub key_payments_for_multi_join: Arc<KeyPaymentsForMultiJoin>,
     pub key_shipments_for_multi_join: Arc<KeyShipmentsForMultiJoin>,
     pub multi_join_analytics_events: Arc<MultiJoinAnalyticsEvents>,
-    pub order_processed_endpoint_source: OrderProcessedEndpointSource,
     pub route_analytics_result: Arc<RouteAnalyticsResult>,
-    pub standard_analytics_sink: StandardAnalyticsSink,
-    pub substream_analytics_input_source: SubstreamAnalyticsInputSource,
-    pub substream_analytics_result_sink: SubstreamAnalyticsResultSink,
+    pub substream_analytics_input: SubstreamAnalyticsInputSource,
+    pub write_cycle_analytics: CycleAnalyticsResultSink,
+    pub write_high_value_analytics: HighValueAnalyticsSink,
+    pub write_joined_analytics: JoinedAnalyticsSink,
+    pub write_standard_analytics: StandardAnalyticsSink,
+    pub write_substream_analytics: SubstreamAnalyticsResultSink,
 }
 
 // Keep fallible field extraction out of the async initialization state machine.
 struct ServiceFunctionsBuilder {
     advance_cycle_analytics: Option<Arc<AdvanceCycleAnalytics>>,
-    analytics_orders_source: Option<AnalyticsOrdersSource>,
-    analytics_payments_source: Option<AnalyticsPaymentsSource>,
-    analytics_schedule_source: Option<AnalyticsScheduleSource>,
-    analytics_shipments_source: Option<AnalyticsShipmentsSource>,
+    analytics_orders: Option<AnalyticsOrdersSource>,
+    analytics_payments: Option<AnalyticsPaymentsSource>,
+    analytics_schedule: Option<AnalyticsScheduleSource>,
+    analytics_shipments: Option<AnalyticsShipmentsSource>,
     build_substream_analytics_result: Option<Arc<BuildSubstreamAnalyticsResult>>,
     complete_cycle_analytics: Option<Arc<CompleteCycleAnalytics>>,
+    consume_order_processed: Option<OrderProcessedEndpointSource>,
     continue_cycle_analytics: Option<Arc<ContinueCycleAnalytics>>,
     count_order_processed: Option<Arc<CountOrderProcessed>>,
-    cycle_analytics_input_source: Option<CycleAnalyticsInputSource>,
-    cycle_analytics_result_sink: Option<CycleAnalyticsResultSink>,
-    high_value_analytics_sink: Option<HighValueAnalyticsSink>,
+    cycle_analytics_input: Option<CycleAnalyticsInputSource>,
     invoke_analytics_substream: Option<Arc<InvokeAnalyticsSubstream>>,
     join_order_payment_analytics: Option<Arc<JoinOrderPaymentAnalytics>>,
-    joined_analytics_sink: Option<JoinedAnalyticsSink>,
     key_orders_for_join: Option<Arc<KeyOrdersForJoin>>,
     key_orders_for_multi_join: Option<Arc<KeyOrdersForMultiJoin>>,
     key_payments_for_join: Option<Arc<KeyPaymentsForJoin>>,
     key_payments_for_multi_join: Option<Arc<KeyPaymentsForMultiJoin>>,
     key_shipments_for_multi_join: Option<Arc<KeyShipmentsForMultiJoin>>,
     multi_join_analytics_events: Option<Arc<MultiJoinAnalyticsEvents>>,
-    order_processed_endpoint_source: Option<OrderProcessedEndpointSource>,
     route_analytics_result: Option<Arc<RouteAnalyticsResult>>,
-    standard_analytics_sink: Option<StandardAnalyticsSink>,
-    substream_analytics_input_source: Option<SubstreamAnalyticsInputSource>,
-    substream_analytics_result_sink: Option<SubstreamAnalyticsResultSink>,
+    substream_analytics_input: Option<SubstreamAnalyticsInputSource>,
+    write_cycle_analytics: Option<CycleAnalyticsResultSink>,
+    write_high_value_analytics: Option<HighValueAnalyticsSink>,
+    write_joined_analytics: Option<JoinedAnalyticsSink>,
+    write_standard_analytics: Option<StandardAnalyticsSink>,
+    write_substream_analytics: Option<SubstreamAnalyticsResultSink>,
 }
 struct FunctionCompletionPart0 {
     advance_cycle_analytics: Arc<AdvanceCycleAnalytics>,
-    analytics_orders_source: AnalyticsOrdersSource,
-    analytics_payments_source: AnalyticsPaymentsSource,
-    analytics_schedule_source: AnalyticsScheduleSource,
-    analytics_shipments_source: AnalyticsShipmentsSource,
+    analytics_orders: AnalyticsOrdersSource,
+    analytics_payments: AnalyticsPaymentsSource,
+    analytics_schedule: AnalyticsScheduleSource,
+    analytics_shipments: AnalyticsShipmentsSource,
     build_substream_analytics_result: Arc<BuildSubstreamAnalyticsResult>,
     complete_cycle_analytics: Arc<CompleteCycleAnalytics>,
+    consume_order_processed: OrderProcessedEndpointSource,
     continue_cycle_analytics: Arc<ContinueCycleAnalytics>,
     count_order_processed: Arc<CountOrderProcessed>,
-    cycle_analytics_input_source: CycleAnalyticsInputSource,
-    cycle_analytics_result_sink: CycleAnalyticsResultSink,
-    high_value_analytics_sink: HighValueAnalyticsSink,
+    cycle_analytics_input: CycleAnalyticsInputSource,
     invoke_analytics_substream: Arc<InvokeAnalyticsSubstream>,
     join_order_payment_analytics: Arc<JoinOrderPaymentAnalytics>,
-    joined_analytics_sink: JoinedAnalyticsSink,
     key_orders_for_join: Arc<KeyOrdersForJoin>,
     key_orders_for_multi_join: Arc<KeyOrdersForMultiJoin>,
     key_payments_for_join: Arc<KeyPaymentsForJoin>,
     key_payments_for_multi_join: Arc<KeyPaymentsForMultiJoin>,
     key_shipments_for_multi_join: Arc<KeyShipmentsForMultiJoin>,
     multi_join_analytics_events: Arc<MultiJoinAnalyticsEvents>,
-    order_processed_endpoint_source: OrderProcessedEndpointSource,
     route_analytics_result: Arc<RouteAnalyticsResult>,
-    standard_analytics_sink: StandardAnalyticsSink,
-    substream_analytics_input_source: SubstreamAnalyticsInputSource,
-    substream_analytics_result_sink: SubstreamAnalyticsResultSink,
+    substream_analytics_input: SubstreamAnalyticsInputSource,
+    write_cycle_analytics: CycleAnalyticsResultSink,
+    write_high_value_analytics: HighValueAnalyticsSink,
+    write_joined_analytics: JoinedAnalyticsSink,
+    write_standard_analytics: StandardAnalyticsSink,
+    write_substream_analytics: SubstreamAnalyticsResultSink,
 }
 
 impl ServiceFunctionsBuilder {
@@ -97,31 +97,31 @@ impl ServiceFunctionsBuilder {
     fn new() -> Box<Self> {
         Box::new(Self {
             advance_cycle_analytics: None,
-            analytics_orders_source: None,
-            analytics_payments_source: None,
-            analytics_schedule_source: None,
-            analytics_shipments_source: None,
+            analytics_orders: None,
+            analytics_payments: None,
+            analytics_schedule: None,
+            analytics_shipments: None,
             build_substream_analytics_result: None,
             complete_cycle_analytics: None,
+            consume_order_processed: None,
             continue_cycle_analytics: None,
             count_order_processed: None,
-            cycle_analytics_input_source: None,
-            cycle_analytics_result_sink: None,
-            high_value_analytics_sink: None,
+            cycle_analytics_input: None,
             invoke_analytics_substream: None,
             join_order_payment_analytics: None,
-            joined_analytics_sink: None,
             key_orders_for_join: None,
             key_orders_for_multi_join: None,
             key_payments_for_join: None,
             key_payments_for_multi_join: None,
             key_shipments_for_multi_join: None,
             multi_join_analytics_events: None,
-            order_processed_endpoint_source: None,
             route_analytics_result: None,
-            standard_analytics_sink: None,
-            substream_analytics_input_source: None,
-            substream_analytics_result_sink: None,
+            substream_analytics_input: None,
+            write_cycle_analytics: None,
+            write_high_value_analytics: None,
+            write_joined_analytics: None,
+            write_standard_analytics: None,
+            write_substream_analytics: None,
         })
     }
     #[inline(never)]
@@ -131,31 +131,31 @@ impl ServiceFunctionsBuilder {
     #[inline(never)]
     fn store_default_group_part_0(&mut self, results: &mut DefaultFunctionGroupResults) {
         self.advance_cycle_analytics = results.advance_cycle_analytics.take();
-        self.analytics_orders_source = results.analytics_orders_source.take();
-        self.analytics_payments_source = results.analytics_payments_source.take();
-        self.analytics_schedule_source = results.analytics_schedule_source.take();
-        self.analytics_shipments_source = results.analytics_shipments_source.take();
+        self.analytics_orders = results.analytics_orders.take();
+        self.analytics_payments = results.analytics_payments.take();
+        self.analytics_schedule = results.analytics_schedule.take();
+        self.analytics_shipments = results.analytics_shipments.take();
         self.build_substream_analytics_result = results.build_substream_analytics_result.take();
         self.complete_cycle_analytics = results.complete_cycle_analytics.take();
+        self.consume_order_processed = results.consume_order_processed.take();
         self.continue_cycle_analytics = results.continue_cycle_analytics.take();
         self.count_order_processed = results.count_order_processed.take();
-        self.cycle_analytics_input_source = results.cycle_analytics_input_source.take();
-        self.cycle_analytics_result_sink = results.cycle_analytics_result_sink.take();
-        self.high_value_analytics_sink = results.high_value_analytics_sink.take();
+        self.cycle_analytics_input = results.cycle_analytics_input.take();
         self.invoke_analytics_substream = results.invoke_analytics_substream.take();
         self.join_order_payment_analytics = results.join_order_payment_analytics.take();
-        self.joined_analytics_sink = results.joined_analytics_sink.take();
         self.key_orders_for_join = results.key_orders_for_join.take();
         self.key_orders_for_multi_join = results.key_orders_for_multi_join.take();
         self.key_payments_for_join = results.key_payments_for_join.take();
         self.key_payments_for_multi_join = results.key_payments_for_multi_join.take();
         self.key_shipments_for_multi_join = results.key_shipments_for_multi_join.take();
         self.multi_join_analytics_events = results.multi_join_analytics_events.take();
-        self.order_processed_endpoint_source = results.order_processed_endpoint_source.take();
         self.route_analytics_result = results.route_analytics_result.take();
-        self.standard_analytics_sink = results.standard_analytics_sink.take();
-        self.substream_analytics_input_source = results.substream_analytics_input_source.take();
-        self.substream_analytics_result_sink = results.substream_analytics_result_sink.take();
+        self.substream_analytics_input = results.substream_analytics_input.take();
+        self.write_cycle_analytics = results.write_cycle_analytics.take();
+        self.write_high_value_analytics = results.write_high_value_analytics.take();
+        self.write_joined_analytics = results.write_joined_analytics.take();
+        self.write_standard_analytics = results.write_standard_analytics.take();
+        self.write_substream_analytics = results.write_substream_analytics.take();
     }
     #[inline(never)]
     fn complete_part_0(&mut self) -> RuntimeResult<FunctionCompletionPart0> {
@@ -163,17 +163,17 @@ impl ServiceFunctionsBuilder {
             advance_cycle_analytics: self.advance_cycle_analytics.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
                 "function maker advance_cycle_analytics failed without an error".to_owned(),
             ))?,
-            analytics_orders_source: self.analytics_orders_source.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
-                "function maker analytics_orders_source failed without an error".to_owned(),
+            analytics_orders: self.analytics_orders.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
+                "function maker analytics_orders failed without an error".to_owned(),
             ))?,
-            analytics_payments_source: self.analytics_payments_source.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
-                "function maker analytics_payments_source failed without an error".to_owned(),
+            analytics_payments: self.analytics_payments.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
+                "function maker analytics_payments failed without an error".to_owned(),
             ))?,
-            analytics_schedule_source: self.analytics_schedule_source.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
-                "function maker analytics_schedule_source failed without an error".to_owned(),
+            analytics_schedule: self.analytics_schedule.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
+                "function maker analytics_schedule failed without an error".to_owned(),
             ))?,
-            analytics_shipments_source: self.analytics_shipments_source.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
-                "function maker analytics_shipments_source failed without an error".to_owned(),
+            analytics_shipments: self.analytics_shipments.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
+                "function maker analytics_shipments failed without an error".to_owned(),
             ))?,
             build_substream_analytics_result: self.build_substream_analytics_result.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
                 "function maker build_substream_analytics_result failed without an error".to_owned(),
@@ -181,29 +181,23 @@ impl ServiceFunctionsBuilder {
             complete_cycle_analytics: self.complete_cycle_analytics.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
                 "function maker complete_cycle_analytics failed without an error".to_owned(),
             ))?,
+            consume_order_processed: self.consume_order_processed.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
+                "function maker consume_order_processed failed without an error".to_owned(),
+            ))?,
             continue_cycle_analytics: self.continue_cycle_analytics.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
                 "function maker continue_cycle_analytics failed without an error".to_owned(),
             ))?,
             count_order_processed: self.count_order_processed.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
                 "function maker count_order_processed failed without an error".to_owned(),
             ))?,
-            cycle_analytics_input_source: self.cycle_analytics_input_source.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
-                "function maker cycle_analytics_input_source failed without an error".to_owned(),
-            ))?,
-            cycle_analytics_result_sink: self.cycle_analytics_result_sink.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
-                "function maker cycle_analytics_result_sink failed without an error".to_owned(),
-            ))?,
-            high_value_analytics_sink: self.high_value_analytics_sink.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
-                "function maker high_value_analytics_sink failed without an error".to_owned(),
+            cycle_analytics_input: self.cycle_analytics_input.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
+                "function maker cycle_analytics_input failed without an error".to_owned(),
             ))?,
             invoke_analytics_substream: self.invoke_analytics_substream.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
                 "function maker invoke_analytics_substream failed without an error".to_owned(),
             ))?,
             join_order_payment_analytics: self.join_order_payment_analytics.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
                 "function maker join_order_payment_analytics failed without an error".to_owned(),
-            ))?,
-            joined_analytics_sink: self.joined_analytics_sink.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
-                "function maker joined_analytics_sink failed without an error".to_owned(),
             ))?,
             key_orders_for_join: self.key_orders_for_join.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
                 "function maker key_orders_for_join failed without an error".to_owned(),
@@ -223,20 +217,26 @@ impl ServiceFunctionsBuilder {
             multi_join_analytics_events: self.multi_join_analytics_events.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
                 "function maker multi_join_analytics_events failed without an error".to_owned(),
             ))?,
-            order_processed_endpoint_source: self.order_processed_endpoint_source.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
-                "function maker order_processed_endpoint_source failed without an error".to_owned(),
-            ))?,
             route_analytics_result: self.route_analytics_result.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
                 "function maker route_analytics_result failed without an error".to_owned(),
             ))?,
-            standard_analytics_sink: self.standard_analytics_sink.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
-                "function maker standard_analytics_sink failed without an error".to_owned(),
+            substream_analytics_input: self.substream_analytics_input.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
+                "function maker substream_analytics_input failed without an error".to_owned(),
             ))?,
-            substream_analytics_input_source: self.substream_analytics_input_source.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
-                "function maker substream_analytics_input_source failed without an error".to_owned(),
+            write_cycle_analytics: self.write_cycle_analytics.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
+                "function maker write_cycle_analytics failed without an error".to_owned(),
             ))?,
-            substream_analytics_result_sink: self.substream_analytics_result_sink.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
-                "function maker substream_analytics_result_sink failed without an error".to_owned(),
+            write_high_value_analytics: self.write_high_value_analytics.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
+                "function maker write_high_value_analytics failed without an error".to_owned(),
+            ))?,
+            write_joined_analytics: self.write_joined_analytics.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
+                "function maker write_joined_analytics failed without an error".to_owned(),
+            ))?,
+            write_standard_analytics: self.write_standard_analytics.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
+                "function maker write_standard_analytics failed without an error".to_owned(),
+            ))?,
+            write_substream_analytics: self.write_substream_analytics.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
+                "function maker write_substream_analytics failed without an error".to_owned(),
             ))?,
         })
     }
@@ -246,96 +246,123 @@ impl ServiceFunctionsBuilder {
         let part_0 = self.complete_part_0()?;
         Ok(ServiceFunctions {
             advance_cycle_analytics: part_0.advance_cycle_analytics,
-            analytics_orders_source: part_0.analytics_orders_source,
-            analytics_payments_source: part_0.analytics_payments_source,
-            analytics_schedule_source: part_0.analytics_schedule_source,
-            analytics_shipments_source: part_0.analytics_shipments_source,
+            analytics_orders: part_0.analytics_orders,
+            analytics_payments: part_0.analytics_payments,
+            analytics_schedule: part_0.analytics_schedule,
+            analytics_shipments: part_0.analytics_shipments,
             build_substream_analytics_result: part_0.build_substream_analytics_result,
             complete_cycle_analytics: part_0.complete_cycle_analytics,
+            consume_order_processed: part_0.consume_order_processed,
             continue_cycle_analytics: part_0.continue_cycle_analytics,
             count_order_processed: part_0.count_order_processed,
-            cycle_analytics_input_source: part_0.cycle_analytics_input_source,
-            cycle_analytics_result_sink: part_0.cycle_analytics_result_sink,
-            high_value_analytics_sink: part_0.high_value_analytics_sink,
+            cycle_analytics_input: part_0.cycle_analytics_input,
             invoke_analytics_substream: part_0.invoke_analytics_substream,
             join_order_payment_analytics: part_0.join_order_payment_analytics,
-            joined_analytics_sink: part_0.joined_analytics_sink,
             key_orders_for_join: part_0.key_orders_for_join,
             key_orders_for_multi_join: part_0.key_orders_for_multi_join,
             key_payments_for_join: part_0.key_payments_for_join,
             key_payments_for_multi_join: part_0.key_payments_for_multi_join,
             key_shipments_for_multi_join: part_0.key_shipments_for_multi_join,
             multi_join_analytics_events: part_0.multi_join_analytics_events,
-            order_processed_endpoint_source: part_0.order_processed_endpoint_source,
             route_analytics_result: part_0.route_analytics_result,
-            standard_analytics_sink: part_0.standard_analytics_sink,
-            substream_analytics_input_source: part_0.substream_analytics_input_source,
-            substream_analytics_result_sink: part_0.substream_analytics_result_sink,
+            substream_analytics_input: part_0.substream_analytics_input,
+            write_cycle_analytics: part_0.write_cycle_analytics,
+            write_high_value_analytics: part_0.write_high_value_analytics,
+            write_joined_analytics: part_0.write_joined_analytics,
+            write_standard_analytics: part_0.write_standard_analytics,
+            write_substream_analytics: part_0.write_substream_analytics,
         })
     }
 }
 struct DefaultFunctionGroupResults {
     advance_cycle_analytics: Option<Arc<AdvanceCycleAnalytics>>,
-    analytics_orders_source: Option<AnalyticsOrdersSource>,
-    analytics_payments_source: Option<AnalyticsPaymentsSource>,
-    analytics_schedule_source: Option<AnalyticsScheduleSource>,
-    analytics_shipments_source: Option<AnalyticsShipmentsSource>,
+    analytics_orders: Option<AnalyticsOrdersSource>,
+    analytics_payments: Option<AnalyticsPaymentsSource>,
+    analytics_schedule: Option<AnalyticsScheduleSource>,
+    analytics_shipments: Option<AnalyticsShipmentsSource>,
     build_substream_analytics_result: Option<Arc<BuildSubstreamAnalyticsResult>>,
     complete_cycle_analytics: Option<Arc<CompleteCycleAnalytics>>,
+    consume_order_processed: Option<OrderProcessedEndpointSource>,
     continue_cycle_analytics: Option<Arc<ContinueCycleAnalytics>>,
     count_order_processed: Option<Arc<CountOrderProcessed>>,
-    cycle_analytics_input_source: Option<CycleAnalyticsInputSource>,
-    cycle_analytics_result_sink: Option<CycleAnalyticsResultSink>,
-    high_value_analytics_sink: Option<HighValueAnalyticsSink>,
+    cycle_analytics_input: Option<CycleAnalyticsInputSource>,
     invoke_analytics_substream: Option<Arc<InvokeAnalyticsSubstream>>,
     join_order_payment_analytics: Option<Arc<JoinOrderPaymentAnalytics>>,
-    joined_analytics_sink: Option<JoinedAnalyticsSink>,
     key_orders_for_join: Option<Arc<KeyOrdersForJoin>>,
     key_orders_for_multi_join: Option<Arc<KeyOrdersForMultiJoin>>,
     key_payments_for_join: Option<Arc<KeyPaymentsForJoin>>,
     key_payments_for_multi_join: Option<Arc<KeyPaymentsForMultiJoin>>,
     key_shipments_for_multi_join: Option<Arc<KeyShipmentsForMultiJoin>>,
     multi_join_analytics_events: Option<Arc<MultiJoinAnalyticsEvents>>,
-    order_processed_endpoint_source: Option<OrderProcessedEndpointSource>,
     route_analytics_result: Option<Arc<RouteAnalyticsResult>>,
-    standard_analytics_sink: Option<StandardAnalyticsSink>,
-    substream_analytics_input_source: Option<SubstreamAnalyticsInputSource>,
-    substream_analytics_result_sink: Option<SubstreamAnalyticsResultSink>,
+    substream_analytics_input: Option<SubstreamAnalyticsInputSource>,
+    write_cycle_analytics: Option<CycleAnalyticsResultSink>,
+    write_high_value_analytics: Option<HighValueAnalyticsSink>,
+    write_joined_analytics: Option<JoinedAnalyticsSink>,
+    write_standard_analytics: Option<StandardAnalyticsSink>,
+    write_substream_analytics: Option<SubstreamAnalyticsResultSink>,
 }
 
 #[inline(never)]
 fn init_default_group(
     maker_group_context: MessageContext,
+    config: &Config,
     environment: RuntimeEnvironment,
     makers: &ServiceMakers,
     maker_error_sender: mpsc::Sender<RuntimeError>,
 ) -> Pin<Box<dyn Future<Output = Box<DefaultFunctionGroupResults>> + Send>> {
     let advance_cycle_analytics_maker = makers.advance_cycle_analytics.clone();
-    let analytics_orders_source_maker = makers.analytics_orders_source.clone();
-    let analytics_payments_source_maker = makers.analytics_payments_source.clone();
-    let analytics_schedule_source_maker = makers.analytics_schedule_source.clone();
-    let analytics_shipments_source_maker = makers.analytics_shipments_source.clone();
+    let advance_cycle_analytics_config = config.streams.advance_cycle_analytics.clone();
+    let analytics_orders_maker = makers.analytics_orders.clone();
+    let analytics_orders_config = config.endpoints.analytics_orders.clone();
+    let analytics_payments_maker = makers.analytics_payments.clone();
+    let analytics_payments_config = config.endpoints.analytics_payments.clone();
+    let analytics_schedule_maker = makers.analytics_schedule.clone();
+    let analytics_schedule_config = config.endpoints.analytics_schedule.clone();
+    let analytics_shipments_maker = makers.analytics_shipments.clone();
+    let analytics_shipments_config = config.endpoints.analytics_shipments.clone();
     let build_substream_analytics_result_maker = makers.build_substream_analytics_result.clone();
+    let build_substream_analytics_result_config = config.streams.build_substream_analytics_result.clone();
     let complete_cycle_analytics_maker = makers.complete_cycle_analytics.clone();
+    let complete_cycle_analytics_config = config.streams.complete_cycle_analytics.clone();
+    let consume_order_processed_maker = makers.consume_order_processed.clone();
+    let consume_order_processed_config = config.endpoints.order_processed.clone();
     let continue_cycle_analytics_maker = makers.continue_cycle_analytics.clone();
+    let continue_cycle_analytics_config = config.streams.continue_cycle_analytics.clone();
     let count_order_processed_maker = makers.count_order_processed.clone();
-    let cycle_analytics_input_source_maker = makers.cycle_analytics_input_source.clone();
-    let cycle_analytics_result_sink_maker = makers.cycle_analytics_result_sink.clone();
-    let high_value_analytics_sink_maker = makers.high_value_analytics_sink.clone();
+    let count_order_processed_config = config.streams.count_order_processed.clone();
+    let cycle_analytics_input_maker = makers.cycle_analytics_input.clone();
+    let cycle_analytics_input_config = config.endpoints.cycle_analytics_input.clone();
     let invoke_analytics_substream_maker = makers.invoke_analytics_substream.clone();
+    let invoke_analytics_substream_config = config.streams.invoke_analytics_substream.clone();
     let join_order_payment_analytics_maker = makers.join_order_payment_analytics.clone();
-    let joined_analytics_sink_maker = makers.joined_analytics_sink.clone();
+    let join_order_payment_analytics_config = config.streams.join_order_payment_analytics.clone();
     let key_orders_for_join_maker = makers.key_orders_for_join.clone();
+    let key_orders_for_join_config = config.streams.key_orders_for_join.clone();
     let key_orders_for_multi_join_maker = makers.key_orders_for_multi_join.clone();
+    let key_orders_for_multi_join_config = config.streams.key_orders_for_multi_join.clone();
     let key_payments_for_join_maker = makers.key_payments_for_join.clone();
+    let key_payments_for_join_config = config.streams.key_payments_for_join.clone();
     let key_payments_for_multi_join_maker = makers.key_payments_for_multi_join.clone();
+    let key_payments_for_multi_join_config = config.streams.key_payments_for_multi_join.clone();
     let key_shipments_for_multi_join_maker = makers.key_shipments_for_multi_join.clone();
+    let key_shipments_for_multi_join_config = config.streams.key_shipments_for_multi_join.clone();
     let multi_join_analytics_events_maker = makers.multi_join_analytics_events.clone();
-    let order_processed_endpoint_source_maker = makers.order_processed_endpoint_source.clone();
+    let multi_join_analytics_events_config = config.streams.multi_join_analytics_events.clone();
     let route_analytics_result_maker = makers.route_analytics_result.clone();
-    let standard_analytics_sink_maker = makers.standard_analytics_sink.clone();
-    let substream_analytics_input_source_maker = makers.substream_analytics_input_source.clone();
-    let substream_analytics_result_sink_maker = makers.substream_analytics_result_sink.clone();
+    let route_analytics_result_config = config.streams.route_analytics_result.clone();
+    let substream_analytics_input_maker = makers.substream_analytics_input.clone();
+    let substream_analytics_input_config = config.endpoints.substream_analytics_input.clone();
+    let write_cycle_analytics_maker = makers.write_cycle_analytics.clone();
+    let write_cycle_analytics_config = config.endpoints.cycle_analytics_result.clone();
+    let write_high_value_analytics_maker = makers.write_high_value_analytics.clone();
+    let write_high_value_analytics_config = config.endpoints.high_value_analytics.clone();
+    let write_joined_analytics_maker = makers.write_joined_analytics.clone();
+    let write_joined_analytics_config = config.endpoints.joined_analytics.clone();
+    let write_standard_analytics_maker = makers.write_standard_analytics.clone();
+    let write_standard_analytics_config = config.endpoints.standard_analytics.clone();
+    let write_substream_analytics_maker = makers.write_substream_analytics.clone();
+    let write_substream_analytics_config = config.endpoints.substream_analytics_result.clone();
     Box::pin(async move {
         let advance_cycle_analytics_context = maker_group_context.clone();
         let advance_cycle_analytics_group_context = maker_group_context.clone();
@@ -344,6 +371,7 @@ fn init_default_group(
         let advance_cycle_analytics_future = async move {
             let result = (advance_cycle_analytics_maker)(
                 advance_cycle_analytics_context,
+                advance_cycle_analytics_config,
                 advance_cycle_analytics_environment,
             ).await;
             match result {
@@ -357,86 +385,90 @@ fn init_default_group(
             }
         };
         let mut advance_cycle_analytics = None;
-        let analytics_orders_source_context = maker_group_context.clone();
-        let analytics_orders_source_group_context = maker_group_context.clone();
-        let analytics_orders_source_environment = environment.clone();
-        let analytics_orders_source_error_sender = maker_error_sender.clone();
-        let analytics_orders_source_future = async move {
-            let result = (analytics_orders_source_maker)(
-                analytics_orders_source_context,
-                analytics_orders_source_environment,
+        let analytics_orders_context = maker_group_context.clone();
+        let analytics_orders_group_context = maker_group_context.clone();
+        let analytics_orders_environment = environment.clone();
+        let analytics_orders_error_sender = maker_error_sender.clone();
+        let analytics_orders_future = async move {
+            let result = (analytics_orders_maker)(
+                analytics_orders_context,
+                analytics_orders_config,
+                analytics_orders_environment,
             ).await;
             match result {
                 Ok(value) => Some(value),
                 Err(error) => {
-                    analytics_orders_source_group_context.cancel();
-                    analytics_orders_source_error_sender.send(error)
+                    analytics_orders_group_context.cancel();
+                    analytics_orders_error_sender.send(error)
                         .expect("function maker error receiver was dropped");
                     None
                 }
             }
         };
-        let mut analytics_orders_source = None;
-        let analytics_payments_source_context = maker_group_context.clone();
-        let analytics_payments_source_group_context = maker_group_context.clone();
-        let analytics_payments_source_environment = environment.clone();
-        let analytics_payments_source_error_sender = maker_error_sender.clone();
-        let analytics_payments_source_future = async move {
-            let result = (analytics_payments_source_maker)(
-                analytics_payments_source_context,
-                analytics_payments_source_environment,
+        let mut analytics_orders = None;
+        let analytics_payments_context = maker_group_context.clone();
+        let analytics_payments_group_context = maker_group_context.clone();
+        let analytics_payments_environment = environment.clone();
+        let analytics_payments_error_sender = maker_error_sender.clone();
+        let analytics_payments_future = async move {
+            let result = (analytics_payments_maker)(
+                analytics_payments_context,
+                analytics_payments_config,
+                analytics_payments_environment,
             ).await;
             match result {
                 Ok(value) => Some(value),
                 Err(error) => {
-                    analytics_payments_source_group_context.cancel();
-                    analytics_payments_source_error_sender.send(error)
+                    analytics_payments_group_context.cancel();
+                    analytics_payments_error_sender.send(error)
                         .expect("function maker error receiver was dropped");
                     None
                 }
             }
         };
-        let mut analytics_payments_source = None;
-        let analytics_schedule_source_context = maker_group_context.clone();
-        let analytics_schedule_source_group_context = maker_group_context.clone();
-        let analytics_schedule_source_environment = environment.clone();
-        let analytics_schedule_source_error_sender = maker_error_sender.clone();
-        let analytics_schedule_source_future = async move {
-            let result = (analytics_schedule_source_maker)(
-                analytics_schedule_source_context,
-                analytics_schedule_source_environment,
+        let mut analytics_payments = None;
+        let analytics_schedule_context = maker_group_context.clone();
+        let analytics_schedule_group_context = maker_group_context.clone();
+        let analytics_schedule_environment = environment.clone();
+        let analytics_schedule_error_sender = maker_error_sender.clone();
+        let analytics_schedule_future = async move {
+            let result = (analytics_schedule_maker)(
+                analytics_schedule_context,
+                analytics_schedule_config,
+                analytics_schedule_environment,
             ).await;
             match result {
                 Ok(value) => Some(value),
                 Err(error) => {
-                    analytics_schedule_source_group_context.cancel();
-                    analytics_schedule_source_error_sender.send(error)
+                    analytics_schedule_group_context.cancel();
+                    analytics_schedule_error_sender.send(error)
                         .expect("function maker error receiver was dropped");
                     None
                 }
             }
         };
-        let mut analytics_schedule_source = None;
-        let analytics_shipments_source_context = maker_group_context.clone();
-        let analytics_shipments_source_group_context = maker_group_context.clone();
-        let analytics_shipments_source_environment = environment.clone();
-        let analytics_shipments_source_error_sender = maker_error_sender.clone();
-        let analytics_shipments_source_future = async move {
-            let result = (analytics_shipments_source_maker)(
-                analytics_shipments_source_context,
-                analytics_shipments_source_environment,
+        let mut analytics_schedule = None;
+        let analytics_shipments_context = maker_group_context.clone();
+        let analytics_shipments_group_context = maker_group_context.clone();
+        let analytics_shipments_environment = environment.clone();
+        let analytics_shipments_error_sender = maker_error_sender.clone();
+        let analytics_shipments_future = async move {
+            let result = (analytics_shipments_maker)(
+                analytics_shipments_context,
+                analytics_shipments_config,
+                analytics_shipments_environment,
             ).await;
             match result {
                 Ok(value) => Some(value),
                 Err(error) => {
-                    analytics_shipments_source_group_context.cancel();
-                    analytics_shipments_source_error_sender.send(error)
+                    analytics_shipments_group_context.cancel();
+                    analytics_shipments_error_sender.send(error)
                         .expect("function maker error receiver was dropped");
                     None
                 }
             }
         };
-        let mut analytics_shipments_source = None;
+        let mut analytics_shipments = None;
         let build_substream_analytics_result_context = maker_group_context.clone();
         let build_substream_analytics_result_group_context = maker_group_context.clone();
         let build_substream_analytics_result_environment = environment.clone();
@@ -444,6 +476,7 @@ fn init_default_group(
         let build_substream_analytics_result_future = async move {
             let result = (build_substream_analytics_result_maker)(
                 build_substream_analytics_result_context,
+                build_substream_analytics_result_config,
                 build_substream_analytics_result_environment,
             ).await;
             match result {
@@ -464,6 +497,7 @@ fn init_default_group(
         let complete_cycle_analytics_future = async move {
             let result = (complete_cycle_analytics_maker)(
                 complete_cycle_analytics_context,
+                complete_cycle_analytics_config,
                 complete_cycle_analytics_environment,
             ).await;
             match result {
@@ -477,6 +511,27 @@ fn init_default_group(
             }
         };
         let mut complete_cycle_analytics = None;
+        let consume_order_processed_context = maker_group_context.clone();
+        let consume_order_processed_group_context = maker_group_context.clone();
+        let consume_order_processed_environment = environment.clone();
+        let consume_order_processed_error_sender = maker_error_sender.clone();
+        let consume_order_processed_future = async move {
+            let result = (consume_order_processed_maker)(
+                consume_order_processed_context,
+                consume_order_processed_config,
+                consume_order_processed_environment,
+            ).await;
+            match result {
+                Ok(value) => Some(value),
+                Err(error) => {
+                    consume_order_processed_group_context.cancel();
+                    consume_order_processed_error_sender.send(error)
+                        .expect("function maker error receiver was dropped");
+                    None
+                }
+            }
+        };
+        let mut consume_order_processed = None;
         let continue_cycle_analytics_context = maker_group_context.clone();
         let continue_cycle_analytics_group_context = maker_group_context.clone();
         let continue_cycle_analytics_environment = environment.clone();
@@ -484,6 +539,7 @@ fn init_default_group(
         let continue_cycle_analytics_future = async move {
             let result = (continue_cycle_analytics_maker)(
                 continue_cycle_analytics_context,
+                continue_cycle_analytics_config,
                 continue_cycle_analytics_environment,
             ).await;
             match result {
@@ -504,6 +560,7 @@ fn init_default_group(
         let count_order_processed_future = async move {
             let result = (count_order_processed_maker)(
                 count_order_processed_context,
+                count_order_processed_config,
                 count_order_processed_environment,
             ).await;
             match result {
@@ -517,66 +574,27 @@ fn init_default_group(
             }
         };
         let mut count_order_processed = None;
-        let cycle_analytics_input_source_context = maker_group_context.clone();
-        let cycle_analytics_input_source_group_context = maker_group_context.clone();
-        let cycle_analytics_input_source_environment = environment.clone();
-        let cycle_analytics_input_source_error_sender = maker_error_sender.clone();
-        let cycle_analytics_input_source_future = async move {
-            let result = (cycle_analytics_input_source_maker)(
-                cycle_analytics_input_source_context,
-                cycle_analytics_input_source_environment,
+        let cycle_analytics_input_context = maker_group_context.clone();
+        let cycle_analytics_input_group_context = maker_group_context.clone();
+        let cycle_analytics_input_environment = environment.clone();
+        let cycle_analytics_input_error_sender = maker_error_sender.clone();
+        let cycle_analytics_input_future = async move {
+            let result = (cycle_analytics_input_maker)(
+                cycle_analytics_input_context,
+                cycle_analytics_input_config,
+                cycle_analytics_input_environment,
             ).await;
             match result {
                 Ok(value) => Some(value),
                 Err(error) => {
-                    cycle_analytics_input_source_group_context.cancel();
-                    cycle_analytics_input_source_error_sender.send(error)
+                    cycle_analytics_input_group_context.cancel();
+                    cycle_analytics_input_error_sender.send(error)
                         .expect("function maker error receiver was dropped");
                     None
                 }
             }
         };
-        let mut cycle_analytics_input_source = None;
-        let cycle_analytics_result_sink_context = maker_group_context.clone();
-        let cycle_analytics_result_sink_group_context = maker_group_context.clone();
-        let cycle_analytics_result_sink_environment = environment.clone();
-        let cycle_analytics_result_sink_error_sender = maker_error_sender.clone();
-        let cycle_analytics_result_sink_future = async move {
-            let result = (cycle_analytics_result_sink_maker)(
-                cycle_analytics_result_sink_context,
-                cycle_analytics_result_sink_environment,
-            ).await;
-            match result {
-                Ok(value) => Some(value),
-                Err(error) => {
-                    cycle_analytics_result_sink_group_context.cancel();
-                    cycle_analytics_result_sink_error_sender.send(error)
-                        .expect("function maker error receiver was dropped");
-                    None
-                }
-            }
-        };
-        let mut cycle_analytics_result_sink = None;
-        let high_value_analytics_sink_context = maker_group_context.clone();
-        let high_value_analytics_sink_group_context = maker_group_context.clone();
-        let high_value_analytics_sink_environment = environment.clone();
-        let high_value_analytics_sink_error_sender = maker_error_sender.clone();
-        let high_value_analytics_sink_future = async move {
-            let result = (high_value_analytics_sink_maker)(
-                high_value_analytics_sink_context,
-                high_value_analytics_sink_environment,
-            ).await;
-            match result {
-                Ok(value) => Some(value),
-                Err(error) => {
-                    high_value_analytics_sink_group_context.cancel();
-                    high_value_analytics_sink_error_sender.send(error)
-                        .expect("function maker error receiver was dropped");
-                    None
-                }
-            }
-        };
-        let mut high_value_analytics_sink = None;
+        let mut cycle_analytics_input = None;
         let invoke_analytics_substream_context = maker_group_context.clone();
         let invoke_analytics_substream_group_context = maker_group_context.clone();
         let invoke_analytics_substream_environment = environment.clone();
@@ -584,6 +602,7 @@ fn init_default_group(
         let invoke_analytics_substream_future = async move {
             let result = (invoke_analytics_substream_maker)(
                 invoke_analytics_substream_context,
+                invoke_analytics_substream_config,
                 invoke_analytics_substream_environment,
             ).await;
             match result {
@@ -604,6 +623,7 @@ fn init_default_group(
         let join_order_payment_analytics_future = async move {
             let result = (join_order_payment_analytics_maker)(
                 join_order_payment_analytics_context,
+                join_order_payment_analytics_config,
                 join_order_payment_analytics_environment,
             ).await;
             match result {
@@ -617,26 +637,6 @@ fn init_default_group(
             }
         };
         let mut join_order_payment_analytics = None;
-        let joined_analytics_sink_context = maker_group_context.clone();
-        let joined_analytics_sink_group_context = maker_group_context.clone();
-        let joined_analytics_sink_environment = environment.clone();
-        let joined_analytics_sink_error_sender = maker_error_sender.clone();
-        let joined_analytics_sink_future = async move {
-            let result = (joined_analytics_sink_maker)(
-                joined_analytics_sink_context,
-                joined_analytics_sink_environment,
-            ).await;
-            match result {
-                Ok(value) => Some(value),
-                Err(error) => {
-                    joined_analytics_sink_group_context.cancel();
-                    joined_analytics_sink_error_sender.send(error)
-                        .expect("function maker error receiver was dropped");
-                    None
-                }
-            }
-        };
-        let mut joined_analytics_sink = None;
         let key_orders_for_join_context = maker_group_context.clone();
         let key_orders_for_join_group_context = maker_group_context.clone();
         let key_orders_for_join_environment = environment.clone();
@@ -644,6 +644,7 @@ fn init_default_group(
         let key_orders_for_join_future = async move {
             let result = (key_orders_for_join_maker)(
                 key_orders_for_join_context,
+                key_orders_for_join_config,
                 key_orders_for_join_environment,
             ).await;
             match result {
@@ -664,6 +665,7 @@ fn init_default_group(
         let key_orders_for_multi_join_future = async move {
             let result = (key_orders_for_multi_join_maker)(
                 key_orders_for_multi_join_context,
+                key_orders_for_multi_join_config,
                 key_orders_for_multi_join_environment,
             ).await;
             match result {
@@ -684,6 +686,7 @@ fn init_default_group(
         let key_payments_for_join_future = async move {
             let result = (key_payments_for_join_maker)(
                 key_payments_for_join_context,
+                key_payments_for_join_config,
                 key_payments_for_join_environment,
             ).await;
             match result {
@@ -704,6 +707,7 @@ fn init_default_group(
         let key_payments_for_multi_join_future = async move {
             let result = (key_payments_for_multi_join_maker)(
                 key_payments_for_multi_join_context,
+                key_payments_for_multi_join_config,
                 key_payments_for_multi_join_environment,
             ).await;
             match result {
@@ -724,6 +728,7 @@ fn init_default_group(
         let key_shipments_for_multi_join_future = async move {
             let result = (key_shipments_for_multi_join_maker)(
                 key_shipments_for_multi_join_context,
+                key_shipments_for_multi_join_config,
                 key_shipments_for_multi_join_environment,
             ).await;
             match result {
@@ -744,6 +749,7 @@ fn init_default_group(
         let multi_join_analytics_events_future = async move {
             let result = (multi_join_analytics_events_maker)(
                 multi_join_analytics_events_context,
+                multi_join_analytics_events_config,
                 multi_join_analytics_events_environment,
             ).await;
             match result {
@@ -757,26 +763,6 @@ fn init_default_group(
             }
         };
         let mut multi_join_analytics_events = None;
-        let order_processed_endpoint_source_context = maker_group_context.clone();
-        let order_processed_endpoint_source_group_context = maker_group_context.clone();
-        let order_processed_endpoint_source_environment = environment.clone();
-        let order_processed_endpoint_source_error_sender = maker_error_sender.clone();
-        let order_processed_endpoint_source_future = async move {
-            let result = (order_processed_endpoint_source_maker)(
-                order_processed_endpoint_source_context,
-                order_processed_endpoint_source_environment,
-            ).await;
-            match result {
-                Ok(value) => Some(value),
-                Err(error) => {
-                    order_processed_endpoint_source_group_context.cancel();
-                    order_processed_endpoint_source_error_sender.send(error)
-                        .expect("function maker error receiver was dropped");
-                    None
-                }
-            }
-        };
-        let mut order_processed_endpoint_source = None;
         let route_analytics_result_context = maker_group_context.clone();
         let route_analytics_result_group_context = maker_group_context.clone();
         let route_analytics_result_environment = environment.clone();
@@ -784,6 +770,7 @@ fn init_default_group(
         let route_analytics_result_future = async move {
             let result = (route_analytics_result_maker)(
                 route_analytics_result_context,
+                route_analytics_result_config,
                 route_analytics_result_environment,
             ).await;
             match result {
@@ -797,122 +784,188 @@ fn init_default_group(
             }
         };
         let mut route_analytics_result = None;
-        let standard_analytics_sink_context = maker_group_context.clone();
-        let standard_analytics_sink_group_context = maker_group_context.clone();
-        let standard_analytics_sink_environment = environment.clone();
-        let standard_analytics_sink_error_sender = maker_error_sender.clone();
-        let standard_analytics_sink_future = async move {
-            let result = (standard_analytics_sink_maker)(
-                standard_analytics_sink_context,
-                standard_analytics_sink_environment,
+        let substream_analytics_input_context = maker_group_context.clone();
+        let substream_analytics_input_group_context = maker_group_context.clone();
+        let substream_analytics_input_environment = environment.clone();
+        let substream_analytics_input_error_sender = maker_error_sender.clone();
+        let substream_analytics_input_future = async move {
+            let result = (substream_analytics_input_maker)(
+                substream_analytics_input_context,
+                substream_analytics_input_config,
+                substream_analytics_input_environment,
             ).await;
             match result {
                 Ok(value) => Some(value),
                 Err(error) => {
-                    standard_analytics_sink_group_context.cancel();
-                    standard_analytics_sink_error_sender.send(error)
+                    substream_analytics_input_group_context.cancel();
+                    substream_analytics_input_error_sender.send(error)
                         .expect("function maker error receiver was dropped");
                     None
                 }
             }
         };
-        let mut standard_analytics_sink = None;
-        let substream_analytics_input_source_context = maker_group_context.clone();
-        let substream_analytics_input_source_group_context = maker_group_context.clone();
-        let substream_analytics_input_source_environment = environment.clone();
-        let substream_analytics_input_source_error_sender = maker_error_sender.clone();
-        let substream_analytics_input_source_future = async move {
-            let result = (substream_analytics_input_source_maker)(
-                substream_analytics_input_source_context,
-                substream_analytics_input_source_environment,
+        let mut substream_analytics_input = None;
+        let write_cycle_analytics_context = maker_group_context.clone();
+        let write_cycle_analytics_group_context = maker_group_context.clone();
+        let write_cycle_analytics_environment = environment.clone();
+        let write_cycle_analytics_error_sender = maker_error_sender.clone();
+        let write_cycle_analytics_future = async move {
+            let result = (write_cycle_analytics_maker)(
+                write_cycle_analytics_context,
+                write_cycle_analytics_config,
+                write_cycle_analytics_environment,
             ).await;
             match result {
                 Ok(value) => Some(value),
                 Err(error) => {
-                    substream_analytics_input_source_group_context.cancel();
-                    substream_analytics_input_source_error_sender.send(error)
+                    write_cycle_analytics_group_context.cancel();
+                    write_cycle_analytics_error_sender.send(error)
                         .expect("function maker error receiver was dropped");
                     None
                 }
             }
         };
-        let mut substream_analytics_input_source = None;
-        let substream_analytics_result_sink_context = maker_group_context.clone();
-        let substream_analytics_result_sink_group_context = maker_group_context.clone();
-        let substream_analytics_result_sink_environment = environment.clone();
-        let substream_analytics_result_sink_error_sender = maker_error_sender.clone();
-        let substream_analytics_result_sink_future = async move {
-            let result = (substream_analytics_result_sink_maker)(
-                substream_analytics_result_sink_context,
-                substream_analytics_result_sink_environment,
+        let mut write_cycle_analytics = None;
+        let write_high_value_analytics_context = maker_group_context.clone();
+        let write_high_value_analytics_group_context = maker_group_context.clone();
+        let write_high_value_analytics_environment = environment.clone();
+        let write_high_value_analytics_error_sender = maker_error_sender.clone();
+        let write_high_value_analytics_future = async move {
+            let result = (write_high_value_analytics_maker)(
+                write_high_value_analytics_context,
+                write_high_value_analytics_config,
+                write_high_value_analytics_environment,
             ).await;
             match result {
                 Ok(value) => Some(value),
                 Err(error) => {
-                    substream_analytics_result_sink_group_context.cancel();
-                    substream_analytics_result_sink_error_sender.send(error)
+                    write_high_value_analytics_group_context.cancel();
+                    write_high_value_analytics_error_sender.send(error)
                         .expect("function maker error receiver was dropped");
                     None
                 }
             }
         };
-        let mut substream_analytics_result_sink = None;
+        let mut write_high_value_analytics = None;
+        let write_joined_analytics_context = maker_group_context.clone();
+        let write_joined_analytics_group_context = maker_group_context.clone();
+        let write_joined_analytics_environment = environment.clone();
+        let write_joined_analytics_error_sender = maker_error_sender.clone();
+        let write_joined_analytics_future = async move {
+            let result = (write_joined_analytics_maker)(
+                write_joined_analytics_context,
+                write_joined_analytics_config,
+                write_joined_analytics_environment,
+            ).await;
+            match result {
+                Ok(value) => Some(value),
+                Err(error) => {
+                    write_joined_analytics_group_context.cancel();
+                    write_joined_analytics_error_sender.send(error)
+                        .expect("function maker error receiver was dropped");
+                    None
+                }
+            }
+        };
+        let mut write_joined_analytics = None;
+        let write_standard_analytics_context = maker_group_context.clone();
+        let write_standard_analytics_group_context = maker_group_context.clone();
+        let write_standard_analytics_environment = environment.clone();
+        let write_standard_analytics_error_sender = maker_error_sender.clone();
+        let write_standard_analytics_future = async move {
+            let result = (write_standard_analytics_maker)(
+                write_standard_analytics_context,
+                write_standard_analytics_config,
+                write_standard_analytics_environment,
+            ).await;
+            match result {
+                Ok(value) => Some(value),
+                Err(error) => {
+                    write_standard_analytics_group_context.cancel();
+                    write_standard_analytics_error_sender.send(error)
+                        .expect("function maker error receiver was dropped");
+                    None
+                }
+            }
+        };
+        let mut write_standard_analytics = None;
+        let write_substream_analytics_context = maker_group_context.clone();
+        let write_substream_analytics_group_context = maker_group_context.clone();
+        let write_substream_analytics_environment = environment.clone();
+        let write_substream_analytics_error_sender = maker_error_sender.clone();
+        let write_substream_analytics_future = async move {
+            let result = (write_substream_analytics_maker)(
+                write_substream_analytics_context,
+                write_substream_analytics_config,
+                write_substream_analytics_environment,
+            ).await;
+            match result {
+                Ok(value) => Some(value),
+                Err(error) => {
+                    write_substream_analytics_group_context.cancel();
+                    write_substream_analytics_error_sender.send(error)
+                        .expect("function maker error receiver was dropped");
+                    None
+                }
+            }
+        };
+        let mut write_substream_analytics = None;
         let maker_futures: Vec<Pin<Box<dyn Future<Output = ()> + Send + '_>>> = vec![
             Box::pin(async { advance_cycle_analytics = advance_cycle_analytics_future.await; }),
-            Box::pin(async { analytics_orders_source = analytics_orders_source_future.await; }),
-            Box::pin(async { analytics_payments_source = analytics_payments_source_future.await; }),
-            Box::pin(async { analytics_schedule_source = analytics_schedule_source_future.await; }),
-            Box::pin(async { analytics_shipments_source = analytics_shipments_source_future.await; }),
+            Box::pin(async { analytics_orders = analytics_orders_future.await; }),
+            Box::pin(async { analytics_payments = analytics_payments_future.await; }),
+            Box::pin(async { analytics_schedule = analytics_schedule_future.await; }),
+            Box::pin(async { analytics_shipments = analytics_shipments_future.await; }),
             Box::pin(async { build_substream_analytics_result = build_substream_analytics_result_future.await; }),
             Box::pin(async { complete_cycle_analytics = complete_cycle_analytics_future.await; }),
+            Box::pin(async { consume_order_processed = consume_order_processed_future.await; }),
             Box::pin(async { continue_cycle_analytics = continue_cycle_analytics_future.await; }),
             Box::pin(async { count_order_processed = count_order_processed_future.await; }),
-            Box::pin(async { cycle_analytics_input_source = cycle_analytics_input_source_future.await; }),
-            Box::pin(async { cycle_analytics_result_sink = cycle_analytics_result_sink_future.await; }),
-            Box::pin(async { high_value_analytics_sink = high_value_analytics_sink_future.await; }),
+            Box::pin(async { cycle_analytics_input = cycle_analytics_input_future.await; }),
             Box::pin(async { invoke_analytics_substream = invoke_analytics_substream_future.await; }),
             Box::pin(async { join_order_payment_analytics = join_order_payment_analytics_future.await; }),
-            Box::pin(async { joined_analytics_sink = joined_analytics_sink_future.await; }),
             Box::pin(async { key_orders_for_join = key_orders_for_join_future.await; }),
             Box::pin(async { key_orders_for_multi_join = key_orders_for_multi_join_future.await; }),
             Box::pin(async { key_payments_for_join = key_payments_for_join_future.await; }),
             Box::pin(async { key_payments_for_multi_join = key_payments_for_multi_join_future.await; }),
             Box::pin(async { key_shipments_for_multi_join = key_shipments_for_multi_join_future.await; }),
             Box::pin(async { multi_join_analytics_events = multi_join_analytics_events_future.await; }),
-            Box::pin(async { order_processed_endpoint_source = order_processed_endpoint_source_future.await; }),
             Box::pin(async { route_analytics_result = route_analytics_result_future.await; }),
-            Box::pin(async { standard_analytics_sink = standard_analytics_sink_future.await; }),
-            Box::pin(async { substream_analytics_input_source = substream_analytics_input_source_future.await; }),
-            Box::pin(async { substream_analytics_result_sink = substream_analytics_result_sink_future.await; }),
+            Box::pin(async { substream_analytics_input = substream_analytics_input_future.await; }),
+            Box::pin(async { write_cycle_analytics = write_cycle_analytics_future.await; }),
+            Box::pin(async { write_high_value_analytics = write_high_value_analytics_future.await; }),
+            Box::pin(async { write_joined_analytics = write_joined_analytics_future.await; }),
+            Box::pin(async { write_standard_analytics = write_standard_analytics_future.await; }),
+            Box::pin(async { write_substream_analytics = write_substream_analytics_future.await; }),
         ];
         futures_util::future::join_all(maker_futures).await;
         Box::new(DefaultFunctionGroupResults {
             advance_cycle_analytics,
-            analytics_orders_source,
-            analytics_payments_source,
-            analytics_schedule_source,
-            analytics_shipments_source,
+            analytics_orders,
+            analytics_payments,
+            analytics_schedule,
+            analytics_shipments,
             build_substream_analytics_result,
             complete_cycle_analytics,
+            consume_order_processed,
             continue_cycle_analytics,
             count_order_processed,
-            cycle_analytics_input_source,
-            cycle_analytics_result_sink,
-            high_value_analytics_sink,
+            cycle_analytics_input,
             invoke_analytics_substream,
             join_order_payment_analytics,
-            joined_analytics_sink,
             key_orders_for_join,
             key_orders_for_multi_join,
             key_payments_for_join,
             key_payments_for_multi_join,
             key_shipments_for_multi_join,
             multi_join_analytics_events,
-            order_processed_endpoint_source,
             route_analytics_result,
-            standard_analytics_sink,
-            substream_analytics_input_source,
-            substream_analytics_result_sink,
+            substream_analytics_input,
+            write_cycle_analytics,
+            write_high_value_analytics,
+            write_joined_analytics,
+            write_standard_analytics,
+            write_substream_analytics,
         })
     })
 }
@@ -920,15 +973,16 @@ fn init_default_group(
 impl ServiceFunctions {
     pub async fn init_functions(
         context: MessageContext,
+        config: &Config,
         environment: RuntimeEnvironment,
         makers: &ServiceMakers,
     ) -> RuntimeResult<Self> {
-        let _ = (&context, &environment, makers);
+        let _ = (&context, config, &environment, makers);
         let mut builder = ServiceFunctionsBuilder::new();
         let maker_group_context = context.child();
         let (maker_error_sender, maker_error_receiver) = mpsc::channel::<RuntimeError>();
         let default_group = init_default_group(
-            maker_group_context.clone(), environment.clone(), makers, maker_error_sender.clone(),
+            maker_group_context.clone(), config, environment.clone(), makers, maker_error_sender.clone(),
         ).await;
         // Keep successful maker contexts alive with their service owner.
         drop(maker_error_sender);

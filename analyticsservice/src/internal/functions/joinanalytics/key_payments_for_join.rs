@@ -37,6 +37,7 @@ pub struct KeyPaymentsForJoinDependencies {}
 
 pub async fn make_key_payments_for_join(
     _context: MessageContext,
+    _config: servicelib::runtime::config::KeyByStreamConfig,
     _environment: RuntimeEnvironment,
     _dependencies: Option<KeyPaymentsForJoinDependencies>,
 ) -> RuntimeResult<KeyPaymentsForJoin> {
