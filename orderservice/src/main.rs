@@ -94,7 +94,7 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     } else {
         environment
     };
-    environment.publish_runtime_config(loader.runtime_config());
+    environment.publish_runtime_config(loader.runtime_config())?;
     install_shutdown_deadline(loader.clone())?;
     let context = MessageContext::new();
     Service::new(context.clone(), &config, environment, loader).await?.run(context).await

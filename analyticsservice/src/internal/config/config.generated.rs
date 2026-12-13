@@ -729,57 +729,57 @@ pub struct Endpoints {
 impl Default for Endpoints {
     fn default() -> Self {
         Self {
-            analytics_orders: CustomEndpointConfig {
+            analytics_orders: CustomEndpointConfig { properties: Default::default(),
                 enabled: true,
                 id: ANALYTICS_ORDERS_ENDPOINT_ID, name: "Analytics Orders".to_owned(), id_data_connector: ANALYTICS_FUNCTIONS_CONNECTOR_ID,
                 tracing_enabled: false,
             },
-            analytics_payments: CustomEndpointConfig {
+            analytics_payments: CustomEndpointConfig { properties: Default::default(),
                 enabled: true,
                 id: ANALYTICS_PAYMENTS_ENDPOINT_ID, name: "Analytics Payments".to_owned(), id_data_connector: ANALYTICS_FUNCTIONS_CONNECTOR_ID,
                 tracing_enabled: false,
             },
-            analytics_shipments: CustomEndpointConfig {
+            analytics_shipments: CustomEndpointConfig { properties: Default::default(),
                 enabled: true,
                 id: ANALYTICS_SHIPMENTS_ENDPOINT_ID, name: "Analytics Shipments".to_owned(), id_data_connector: ANALYTICS_FUNCTIONS_CONNECTOR_ID,
                 tracing_enabled: false,
             },
-            cycle_analytics_input: CustomEndpointConfig {
+            cycle_analytics_input: CustomEndpointConfig { properties: Default::default(),
                 enabled: true,
                 id: CYCLE_ANALYTICS_INPUT_ENDPOINT_ID, name: "Cycle Analytics Input".to_owned(), id_data_connector: ANALYTICS_FUNCTIONS_CONNECTOR_ID,
                 tracing_enabled: false,
             },
-            cycle_analytics_result: CustomEndpointConfig {
+            cycle_analytics_result: CustomEndpointConfig { properties: Default::default(),
                 enabled: true,
                 id: CYCLE_ANALYTICS_RESULT_ENDPOINT_ID, name: "Cycle Analytics Result".to_owned(), id_data_connector: ANALYTICS_FUNCTIONS_CONNECTOR_ID,
                 tracing_enabled: false,
             },
-            high_value_analytics: CustomEndpointConfig {
+            high_value_analytics: CustomEndpointConfig { properties: Default::default(),
                 enabled: true,
                 id: HIGH_VALUE_ANALYTICS_ENDPOINT_ID, name: "High Value Analytics".to_owned(), id_data_connector: ANALYTICS_FUNCTIONS_CONNECTOR_ID,
                 tracing_enabled: false,
             },
-            joined_analytics: CustomEndpointConfig {
+            joined_analytics: CustomEndpointConfig { properties: Default::default(),
                 enabled: true,
                 id: JOINED_ANALYTICS_ENDPOINT_ID, name: "Joined Analytics".to_owned(), id_data_connector: ANALYTICS_FUNCTIONS_CONNECTOR_ID,
                 tracing_enabled: false,
             },
-            standard_analytics: CustomEndpointConfig {
+            standard_analytics: CustomEndpointConfig { properties: Default::default(),
                 enabled: true,
                 id: STANDARD_ANALYTICS_ENDPOINT_ID, name: "Standard Analytics".to_owned(), id_data_connector: ANALYTICS_FUNCTIONS_CONNECTOR_ID,
                 tracing_enabled: false,
             },
-            substream_analytics_input: CustomEndpointConfig {
+            substream_analytics_input: CustomEndpointConfig { properties: Default::default(),
                 enabled: true,
                 id: SUBSTREAM_ANALYTICS_INPUT_ENDPOINT_ID, name: "Substream Analytics Input".to_owned(), id_data_connector: ANALYTICS_FUNCTIONS_CONNECTOR_ID,
                 tracing_enabled: false,
             },
-            substream_analytics_result: CustomEndpointConfig {
+            substream_analytics_result: CustomEndpointConfig { properties: Default::default(),
                 enabled: true,
                 id: SUBSTREAM_ANALYTICS_RESULT_ENDPOINT_ID, name: "Substream Analytics Result".to_owned(), id_data_connector: ANALYTICS_FUNCTIONS_CONNECTOR_ID,
                 tracing_enabled: false,
             },
-            analytics_schedule: CronEndpointConfig {
+            analytics_schedule: CronEndpointConfig { properties: Default::default(),
                 id: ANALYTICS_SCHEDULE_ENDPOINT_ID, name: "Analytics Schedule".to_owned(), id_data_connector: LOCAL_CRON_CONNECTOR_ID,
                 tracing_enabled: false,
                 enabled: true, schedule: "*/5 * * * *".to_owned(),
@@ -787,7 +787,7 @@ impl Default for Endpoints {
                 overlap_policy: ScheduleOverlapPolicy::Skip,
                 missed_run_policy: ScheduleMissedRunPolicy::FireOnce,
             },
-            order_processed: KafkaEndpointConfig {
+            order_processed: KafkaEndpointConfig { properties: Default::default(),
                 id: ORDER_PROCESSED_ENDPOINT_ID, name: "Order Processed".to_owned(), id_data_connector: ORDER_EVENTS_CONNECTOR_ID,
                 tracing_enabled: false,
                 enabled: true, create_topic: true, topic: "order-processed".to_owned(),
@@ -820,6 +820,8 @@ impl Endpoints {
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub struct Config {
+    #[serde(flatten)]
+    pub properties: servicelib::runtime::config::Properties,
     pub analytics_orders_enabled: bool,
     pub analytics_payments_enabled: bool,
     pub analytics_schedule_enabled: bool,
@@ -894,13 +896,35 @@ impl Default for Config {
             streams: Streams::default(),
             endpoints: Endpoints::default(),
             custom: CustomConfig::default(),
+            properties: Default::default(),
         }
     }
 }
 
 impl Config {
+    fn record_properties(&self, section: &str, name: &str) -> servicelib::runtime::config::Properties {
+        // YAML record keys are model identifiers, not display names.
+        let key = match (section, name) {
+            ("services", "Analytics Service") => "analyticsService",
+            ("dataConnectors", "Analytics Functions") => "analyticsFunctions",
+            ("dataConnectors", "Local Cron") => "localCron",
+            ("dataConnectors", "Order Events") => "orderEvents",
+            ("modules", "inventory_service_api") => "inventoryServiceApi",
+            ("modules", "model") => "model",
+            ("modules", "order_service_api") => "orderServiceApi",
+            ("types", "AnalyticsEvent") => "analyticsEvent",
+            ("types", "AnalyticsKey") => "analyticsKey",
+            ("types", "AnalyticsResult") => "analyticsResult",
+            ("types", "AutomationJob") => "automationJob",
+            ("types", "OrderProcessed") => "orderProcessed",
+            _ => name,
+        };
+        self.properties.object(section).expect("configuration section validated")
+            .and_then(|records|records.object(key).expect("configuration record validated"))
+            .unwrap_or_default()
+    }
     pub fn service(&self) -> ServiceConfig {
-        ServiceConfig {
+        let mut record = ServiceConfig {
             id: ANALYTICS_SERVICE_ID,
             name: "Analytics Service".to_owned(),
             http_host: self.http_host.clone(),
@@ -922,11 +946,14 @@ impl Config {
             environment: self.environment.clone(),
             shutdown_timeout: 30000,
             ..ServiceConfig::default()
-        }
+        };
+        record.set_properties_from(&self.record_properties("services", "Analytics Service"));
+        record
     }
 }
 
 impl ServiceConfigContract for Config {
+    fn properties(&self) -> servicelib::runtime::config::Properties { self.properties.clone() }
     fn apply_environment(&mut self) -> Result<(), String> {
         apply_bool("ANALYTICS_ORDERS_ENABLED", &mut self.analytics_orders_enabled)?;
         self.endpoints.analytics_orders.enabled = self.analytics_orders_enabled;
@@ -982,6 +1009,12 @@ impl ServiceConfigContract for Config {
         self.custom.apply_environment()
     }
     fn validate(&self) -> Result<(), String> {
+        for section in ["services", "dataConnectors", "pools", "links", "modules", "types"] {
+            if let Some(records) = self.properties.object(section).map_err(|e|e.to_string())? {
+                for name in records.keys() { records.object(name).map_err(|e|e.to_string())?; }
+            }
+        }
+
         if self.http_port == 0 || self.grpc_port == 0 {
             return Err("httpPort and grpcPort must be positive".to_owned());
         }
@@ -1000,14 +1033,14 @@ impl ServiceConfigContract for Config {
     }
     fn streams(&self) -> Vec<RuntimeStreamConfig> { self.streams.runtime_configs() }
     fn data_connectors(&self) -> Vec<RuntimeDataConnectorConfig> {
-        vec![
-            CustomDataConnectorConfig {
+        let mut records: Vec<RuntimeDataConnectorConfig> = vec![
+            CustomDataConnectorConfig { properties: Default::default(),
                 id: ANALYTICS_FUNCTIONS_CONNECTOR_ID, name: "Analytics Functions".to_owned(),
             }.into(),
-            CronDataConnectorConfig {
+            CronDataConnectorConfig { properties: Default::default(),
                 id: LOCAL_CRON_CONNECTOR_ID, name: "Local Cron".to_owned(),
             }.into(),
-            KafkaDataConnectorConfig {
+            KafkaDataConnectorConfig { properties: Default::default(),
                 id: ORDER_EVENTS_CONNECTOR_ID, name: "Order Events".to_owned(),
                 brokers: self.order_events_brokers.clone(), version: "2.8.0".to_owned(),
                 dial_timeout: 5000.0, use_partitioner: false, r#async: false,
@@ -1016,28 +1049,41 @@ impl ServiceConfigContract for Config {
                 username: self.order_events_username.clone(),
                 password: self.order_events_password.clone(),
             }.into(),
-        ]
+        ];
+        for record in &mut records {
+            let properties = self.record_properties("dataConnectors", record.name());
+            record.set_properties_from(&properties);
+        }
+        records
     }
     fn endpoints(&self) -> Vec<RuntimeEndpointConfig> {
         self.endpoints.runtime_configs()
     }
     fn pools(&self) -> Vec<PoolConfig> {
-        vec![
-        ]
+        let mut records: Vec<PoolConfig> = vec![
+        ];
+        for record in &mut records {
+            record.set_properties_from(&self.record_properties("pools", &record.name));
+        }
+        records
     }
     fn links(&self) -> Vec<LinkConfig> {
         vec![
         ]
     }
     fn modules(&self) -> Vec<ModuleConfig> {
-        vec![
+        let mut records: Vec<ModuleConfig> = vec![
             ModuleConfig { name: "inventory_service_api".to_owned(), path: "github.com/gorundebug/rustexample-inventory-service-api".to_owned(), properties: Default::default() },
             ModuleConfig { name: "model".to_owned(), path: "github.com/gorundebug/rustexample-model".to_owned(), properties: Default::default() },
             ModuleConfig { name: "order_service_api".to_owned(), path: "github.com/gorundebug/rustexample-order-service-api".to_owned(), properties: Default::default() },
-        ]
+        ];
+        for record in &mut records {
+            record.set_properties_from(&self.record_properties("modules", &record.name));
+        }
+        records
     }
     fn types(&self) -> Vec<TypeConfig> {
-        vec![
+        let mut records: Vec<TypeConfig> = vec![
             TypeConfig {
                 name: "AnalyticsEvent".to_owned(), data_type: DataType::Struct,
                 type_definition: "AnalyticsEvent".to_owned(), type_import: "crate::internal::types::analytics_event".to_owned(),
@@ -1078,7 +1124,11 @@ impl ServiceConfigContract for Config {
                 definition_format: TypeDefinitionFormat::Native, public_type: false,
                 transfer_by_value: false, use_alias: false, properties: Default::default(),
             },
-        ]
+        ];
+        for record in &mut records {
+            record.set_properties_from(&self.record_properties("types", &record.name));
+        }
+        records
     }
 }
 

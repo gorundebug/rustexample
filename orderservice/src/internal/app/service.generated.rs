@@ -69,8 +69,9 @@ impl GeneratedService {
             let Some(inner) = weak.upgrade() else { return Ok(()); };
             let app = inner.app.get().ok_or_else(|| "service application is not initialized".to_owned())?;
             app.validate_reload(&config.service()).map_err(|error| error.to_string())?;
-            inner.runtime.data_connectors.reload(&config)?;
-            app.environment().publish_runtime_config(runtime_config);
+            inner.runtime.data_connectors.validate_reload(&config, &runtime_config)?;
+            app.environment().publish_runtime_config(runtime_config).map_err(|error| error.to_string())?;
+            inner.runtime.data_connectors.reload(&config).expect("verified connector configuration failed to apply");
             Ok(())
         });
         app.add_component(Arc::new(config_loader))?;

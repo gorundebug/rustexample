@@ -90,7 +90,7 @@ fn init_default_group(
     Box::pin(async move {
         let get_inventory_item_data_context = maker_group_context.clone();
         let get_inventory_item_data_group_context = maker_group_context.clone();
-        let get_inventory_item_data_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.clone());
+        let get_inventory_item_data_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.config_listener_environment("stream", get_inventory_item_data_config.stream.id, &get_inventory_item_data_config.stream.name));
         let get_inventory_item_data_error_sender = maker_error_sender.clone();
         let get_inventory_item_data_future = async move {
             let result = (get_inventory_item_data_maker)(
@@ -111,7 +111,7 @@ fn init_default_group(
         let mut get_inventory_item_data = None;
         let map_inventory_item_error_context = maker_group_context.clone();
         let map_inventory_item_error_group_context = maker_group_context.clone();
-        let map_inventory_item_error_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.clone());
+        let map_inventory_item_error_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.config_listener_environment("stream", map_inventory_item_error_config.stream.id, &map_inventory_item_error_config.stream.name));
         let map_inventory_item_error_error_sender = maker_error_sender.clone();
         let map_inventory_item_error_future = async move {
             let result = (map_inventory_item_error_maker)(
@@ -132,7 +132,7 @@ fn init_default_group(
         let mut map_inventory_item_error = None;
         let process_inventory_item_context = maker_group_context.clone();
         let process_inventory_item_group_context = maker_group_context.clone();
-        let process_inventory_item_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.clone());
+        let process_inventory_item_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.config_listener_environment("endpoint", process_inventory_item_config.id, &process_inventory_item_config.name));
         let process_inventory_item_error_sender = maker_error_sender.clone();
         let process_inventory_item_future = async move {
             let result = (process_inventory_item_maker)(

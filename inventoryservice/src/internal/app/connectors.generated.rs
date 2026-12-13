@@ -89,6 +89,11 @@ impl ServiceDataConnectors {
         Ok(())
     }
 
+    pub fn validate_reload(&self, config: &Config, snapshot: &servicelib::runtime::config::RuntimeConfig) -> Result<(), String> {
+        let _ = (config, snapshot);
+        Ok(())
+    }
+
     pub fn reload(&self, config: &Config) -> Result<(), String> {
         let _ = config;
         Ok(())

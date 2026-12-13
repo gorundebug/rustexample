@@ -126,6 +126,13 @@ impl ServiceDataConnectors {
         Ok(())
     }
 
+    pub fn validate_reload(&self, config: &Config, snapshot: &servicelib::runtime::config::RuntimeConfig) -> Result<(), String> {
+        let _ = (config, snapshot);
+        self.inventory_data_sink.validate_reload(snapshot, &config.inventory_address)
+            .map_err(|error| error.to_string())?;
+        Ok(())
+    }
+
     pub fn reload(&self, config: &Config) -> Result<(), String> {
         let _ = config;
         self.inventory_data_sink.reload_address(config.inventory_address.clone())

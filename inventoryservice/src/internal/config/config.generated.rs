@@ -237,7 +237,7 @@ pub struct Endpoints {
 impl Default for Endpoints {
     fn default() -> Self {
         Self {
-            process_order_item: GrpcEndpointConfig {
+            process_order_item: GrpcEndpointConfig { properties: Default::default(),
                 id: PROCESS_ORDER_ITEM_ENDPOINT_ID, name: "Process Order Item".to_owned(), id_data_connector: INVENTORY_SERVICE_API_CONNECTOR_ID,
                 tracing_enabled: false,
                 grpc_method_type: GrpcMethodType::NoStreaming,
@@ -257,6 +257,8 @@ impl Endpoints {
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub struct Config {
+    #[serde(flatten)]
+    pub properties: servicelib::runtime::config::Properties,
     pub inventory_priority_workers_executors_count: usize,
     pub inventory_service_api_address: String,
     pub inventory_service_api_connections_count: usize,
@@ -287,13 +289,32 @@ impl Default for Config {
             streams: Streams::default(),
             endpoints: Endpoints::default(),
             custom: CustomConfig::default(),
+            properties: Default::default(),
         }
     }
 }
 
 impl Config {
+    fn record_properties(&self, section: &str, name: &str) -> servicelib::runtime::config::Properties {
+        // YAML record keys are model identifiers, not display names.
+        let key = match (section, name) {
+            ("services", "Inventory Service") => "inventoryService",
+            ("dataConnectors", "Inventory Service API") => "inventoryServiceApi",
+            ("pools", "Inventory Priority Workers") => "inventoryPriorityWorkers",
+            ("modules", "inventory_service_api") => "inventoryServiceApi",
+            ("modules", "model") => "model",
+            ("modules", "order_service_api") => "orderServiceApi",
+            ("types", "InventoryFailure") => "inventoryFailure",
+            ("types", "OrderItem") => "orderItem",
+            ("types", "OrderItemResult") => "orderItemResult",
+            _ => name,
+        };
+        self.properties.object(section).expect("configuration section validated")
+            .and_then(|records|records.object(key).expect("configuration record validated"))
+            .unwrap_or_default()
+    }
     pub fn service(&self) -> ServiceConfig {
-        ServiceConfig {
+        let mut record = ServiceConfig {
             id: INVENTORY_SERVICE_ID,
             name: "Inventory Service".to_owned(),
             http_host: self.http_host.clone(),
@@ -315,11 +336,14 @@ impl Config {
             environment: self.environment.clone(),
             shutdown_timeout: 30000,
             ..ServiceConfig::default()
-        }
+        };
+        record.set_properties_from(&self.record_properties("services", "Inventory Service"));
+        record
     }
 }
 
 impl ServiceConfigContract for Config {
+    fn properties(&self) -> servicelib::runtime::config::Properties { self.properties.clone() }
     fn apply_environment(&mut self) -> Result<(), String> {
         apply_usize("INVENTORY_PRIORITY_WORKERS_EXECUTORS_COUNT", &mut self.inventory_priority_workers_executors_count)?;
         apply_string("INVENTORY_SERVICE_API_ADDRESS", &mut self.inventory_service_api_address);
@@ -333,6 +357,12 @@ impl ServiceConfigContract for Config {
         self.custom.apply_environment()
     }
     fn validate(&self) -> Result<(), String> {
+        for section in ["services", "dataConnectors", "pools", "links", "modules", "types"] {
+            if let Some(records) = self.properties.object(section).map_err(|e|e.to_string())? {
+                for name in records.keys() { records.object(name).map_err(|e|e.to_string())?; }
+            }
+        }
+
         if self.http_port == 0 || self.grpc_port == 0 {
             return Err("httpPort and grpcPort must be positive".to_owned());
         }
@@ -352,45 +382,58 @@ impl ServiceConfigContract for Config {
     }
     fn streams(&self) -> Vec<RuntimeStreamConfig> { self.streams.runtime_configs() }
     fn data_connectors(&self) -> Vec<RuntimeDataConnectorConfig> {
-        vec![
-            GrpcDataConnectorConfig {
+        let mut records: Vec<RuntimeDataConnectorConfig> = vec![
+            GrpcDataConnectorConfig { properties: Default::default(),
                 id: INVENTORY_SERVICE_API_CONNECTOR_ID, name: "Inventory Service API".to_owned(),
                 address: self.inventory_service_api_address.clone(),
                 connections_count: self.inventory_service_api_connections_count,
             }.into(),
-        ]
+        ];
+        for record in &mut records {
+            let properties = self.record_properties("dataConnectors", record.name());
+            record.set_properties_from(&properties);
+        }
+        records
     }
     fn endpoints(&self) -> Vec<RuntimeEndpointConfig> {
         self.endpoints.runtime_configs()
     }
     fn pools(&self) -> Vec<PoolConfig> {
-        vec![
-            PoolConfig { name: "Inventory Priority Workers".to_owned(), executors_count: self.inventory_priority_workers_executors_count, queue_capacity: 0 },
-        ]
+        let mut records: Vec<PoolConfig> = vec![
+            PoolConfig { properties: Default::default(), name: "Inventory Priority Workers".to_owned(), executors_count: self.inventory_priority_workers_executors_count, queue_capacity: 0 },
+        ];
+        for record in &mut records {
+            record.set_properties_from(&self.record_properties("pools", &record.name));
+        }
+        records
     }
     fn links(&self) -> Vec<LinkConfig> {
         vec![
-            LinkConfig {
+            { let mut record = LinkConfig { properties: Default::default(),
                 from: GET_INVENTORY_ITEM_DATA_STREAM_ID, to: MERGE_INVENTORY_RESULT_STREAM_ID,
                 call_semantics: CallSemantics::FunctionCall,
                 r#async: false,
-            },
-            LinkConfig {
+            }; record.set_properties_from(&self.record_properties("links", "73To76")); record },
+            { let mut record = LinkConfig { properties: Default::default(),
                 from: PROCESS_INVENTORY_ITEM_STREAM_ID, to: GET_INVENTORY_ITEM_DATA_STREAM_ID,
                 call_semantics: CallSemantics::FunctionCall,
                 r#async: false,
-            },
+            }; record.set_properties_from(&self.record_properties("links", "77To73")); record },
         ]
     }
     fn modules(&self) -> Vec<ModuleConfig> {
-        vec![
+        let mut records: Vec<ModuleConfig> = vec![
             ModuleConfig { name: "inventory_service_api".to_owned(), path: "github.com/gorundebug/rustexample-inventory-service-api".to_owned(), properties: Default::default() },
             ModuleConfig { name: "model".to_owned(), path: "github.com/gorundebug/rustexample-model".to_owned(), properties: Default::default() },
             ModuleConfig { name: "order_service_api".to_owned(), path: "github.com/gorundebug/rustexample-order-service-api".to_owned(), properties: Default::default() },
-        ]
+        ];
+        for record in &mut records {
+            record.set_properties_from(&self.record_properties("modules", &record.name));
+        }
+        records
     }
     fn types(&self) -> Vec<TypeConfig> {
-        vec![
+        let mut records: Vec<TypeConfig> = vec![
             TypeConfig {
                 name: "InventoryFailure".to_owned(), data_type: DataType::Struct,
                 type_definition: "InventoryFailure".to_owned(), type_import: "crate::internal::types::inventory_failure".to_owned(),
@@ -415,7 +458,11 @@ impl ServiceConfigContract for Config {
                 definition_format: TypeDefinitionFormat::Native, public_type: false,
                 transfer_by_value: false, use_alias: false, properties: Default::default(),
             },
-        ]
+        ];
+        for record in &mut records {
+            record.set_properties_from(&self.record_properties("types", &record.name));
+        }
+        records
     }
 }
 

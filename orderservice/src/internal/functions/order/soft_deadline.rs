@@ -42,10 +42,16 @@ pub async fn make_soft_deadline(
     let margin = std::sync::Arc::new(std::sync::atomic::AtomicU64::new(_config.duration.as_millis() as u64));
     let update = margin.clone();
     let id = _config.stream.id;
-    _environment.register_config_listener(std::sync::Arc::new(move |snapshot| {
-        if let Some(duration) = snapshot.stream_by_id(id).and_then(|cfg| cfg.delay().map(|delay| delay.duration)) {
+    let parse = move |snapshot: &servicelib::runtime::config::RuntimeConfig| {
+        snapshot.stream_by_id(id).and_then(|cfg| cfg.delay().map(|delay| delay.duration))
+            .ok_or_else(|| servicelib::runtime::environment::RuntimeError::InvalidConfiguration("delay stream missing or changed type".into()))
+    };
+    _environment.register_config_listener(std::sync::Arc::new(servicelib::runtime::environment::ConfigListenerFunctions {
+        verify: move |snapshot: &servicelib::runtime::config::RuntimeConfig| parse(snapshot).map(|_| ()),
+        apply: move |snapshot: &servicelib::runtime::config::RuntimeConfig| {
+            let duration = parse(snapshot).expect("ApplyConfig: verified config failed parsing");
             update.store(duration.as_millis() as u64, std::sync::atomic::Ordering::Relaxed);
-        }
+        },
     }));
     Ok(SoftDeadline { margin })
 }
