@@ -411,12 +411,12 @@ impl ServiceConfigContract for Config {
         vec![
             { let mut record = LinkConfig { properties: Default::default(),
                 from: GET_INVENTORY_ITEM_DATA_STREAM_ID, to: MERGE_INVENTORY_RESULT_STREAM_ID,
-                call_semantics: CallSemantics::FunctionCall,
+                call_semantics: CallSemantics::ParallelCall,
                 r#async: false,
             }; record.set_properties_from(&self.record_properties("links", "73To76")); record },
             { let mut record = LinkConfig { properties: Default::default(),
                 from: PROCESS_INVENTORY_ITEM_STREAM_ID, to: GET_INVENTORY_ITEM_DATA_STREAM_ID,
-                call_semantics: CallSemantics::FunctionCall,
+                call_semantics: CallSemantics::PriorityTaskPool { pool_name: "Inventory Priority Workers".to_owned(), priority: 10 },
                 r#async: false,
             }; record.set_properties_from(&self.record_properties("links", "77To73")); record },
         ]
