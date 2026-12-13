@@ -2,8 +2,8 @@ use servicelib::{
     MessageContext,
     operators::map::MapFunction,
     runtime::{
-        common::RuntimeStream,
-        environment::{RuntimeEnvironment, RuntimeResult},
+        common::Stream,
+        environment::{ServiceEnvironment, RuntimeResult},
     },
 };
 
@@ -15,7 +15,7 @@ impl MapFunction<InventoryFailure, OrderItemResult> for GetInventoryItemError {
     async fn map(
         &self,
         context: MessageContext,
-        _stream: &dyn RuntimeStream,
+        _stream: &dyn Stream,
         value: &InventoryFailure,
         out: &impl servicelib::runtime::collector::Collect<OrderItemResult>,
     ) {
@@ -40,7 +40,7 @@ pub struct GetInventoryItemErrorDependencies {}
 pub async fn make_get_inventory_item_error(
     _context: MessageContext,
     _config: servicelib::runtime::config::MapStreamConfig,
-    _environment: RuntimeEnvironment,
+    _environment: std::sync::Arc<dyn ServiceEnvironment>,
     _dependencies: Option<GetInventoryItemErrorDependencies>,
 ) -> RuntimeResult<GetInventoryItemError> {
     Ok(GetInventoryItemError)

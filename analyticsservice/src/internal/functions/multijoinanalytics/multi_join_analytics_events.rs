@@ -2,8 +2,8 @@ use servicelib::{
     MessageContext,
     operators::{MultiJoinFunction, downcast_join_values},
     runtime::{
-        common::RuntimeStream,
-        environment::{RuntimeEnvironment, RuntimeResult},
+        common::Stream,
+        environment::{ServiceEnvironment, RuntimeResult},
         store::JoinValues,
     },
 };
@@ -16,7 +16,7 @@ impl MultiJoinFunction<String, AnalyticsResult> for MultiJoinAnalyticsEvents {
     async fn multi_join(
         &self,
         context: MessageContext,
-        _stream: &dyn RuntimeStream,
+        _stream: &dyn Stream,
         key: String,
         values: JoinValues,
         out: &impl servicelib::runtime::collector::Collect<AnalyticsResult>,
@@ -50,7 +50,7 @@ pub struct MultiJoinAnalyticsEventsDependencies {}
 pub async fn make_multi_join_analytics_events(
     _context: MessageContext,
     _config: servicelib::runtime::config::MultiJoinStreamConfig,
-    _environment: RuntimeEnvironment,
+    _environment: std::sync::Arc<dyn ServiceEnvironment>,
     _dependencies: Option<MultiJoinAnalyticsEventsDependencies>,
 ) -> RuntimeResult<MultiJoinAnalyticsEvents> {
     Ok(MultiJoinAnalyticsEvents)

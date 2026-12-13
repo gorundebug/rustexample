@@ -366,7 +366,7 @@ fn init_default_group(
     Box::pin(async move {
         let advance_cycle_analytics_context = maker_group_context.clone();
         let advance_cycle_analytics_group_context = maker_group_context.clone();
-        let advance_cycle_analytics_environment = environment.clone();
+        let advance_cycle_analytics_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.clone());
         let advance_cycle_analytics_error_sender = maker_error_sender.clone();
         let advance_cycle_analytics_future = async move {
             let result = (advance_cycle_analytics_maker)(
@@ -387,7 +387,7 @@ fn init_default_group(
         let mut advance_cycle_analytics = None;
         let analytics_orders_context = maker_group_context.clone();
         let analytics_orders_group_context = maker_group_context.clone();
-        let analytics_orders_environment = environment.clone();
+        let analytics_orders_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.clone());
         let analytics_orders_error_sender = maker_error_sender.clone();
         let analytics_orders_future = async move {
             let result = (analytics_orders_maker)(
@@ -408,7 +408,7 @@ fn init_default_group(
         let mut analytics_orders = None;
         let analytics_payments_context = maker_group_context.clone();
         let analytics_payments_group_context = maker_group_context.clone();
-        let analytics_payments_environment = environment.clone();
+        let analytics_payments_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.clone());
         let analytics_payments_error_sender = maker_error_sender.clone();
         let analytics_payments_future = async move {
             let result = (analytics_payments_maker)(
@@ -429,7 +429,7 @@ fn init_default_group(
         let mut analytics_payments = None;
         let analytics_schedule_context = maker_group_context.clone();
         let analytics_schedule_group_context = maker_group_context.clone();
-        let analytics_schedule_environment = environment.clone();
+        let analytics_schedule_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.clone());
         let analytics_schedule_error_sender = maker_error_sender.clone();
         let analytics_schedule_future = async move {
             let result = (analytics_schedule_maker)(
@@ -450,7 +450,7 @@ fn init_default_group(
         let mut analytics_schedule = None;
         let analytics_shipments_context = maker_group_context.clone();
         let analytics_shipments_group_context = maker_group_context.clone();
-        let analytics_shipments_environment = environment.clone();
+        let analytics_shipments_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.clone());
         let analytics_shipments_error_sender = maker_error_sender.clone();
         let analytics_shipments_future = async move {
             let result = (analytics_shipments_maker)(
@@ -471,7 +471,7 @@ fn init_default_group(
         let mut analytics_shipments = None;
         let build_substream_analytics_result_context = maker_group_context.clone();
         let build_substream_analytics_result_group_context = maker_group_context.clone();
-        let build_substream_analytics_result_environment = environment.clone();
+        let build_substream_analytics_result_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.clone());
         let build_substream_analytics_result_error_sender = maker_error_sender.clone();
         let build_substream_analytics_result_future = async move {
             let result = (build_substream_analytics_result_maker)(
@@ -492,7 +492,7 @@ fn init_default_group(
         let mut build_substream_analytics_result = None;
         let complete_cycle_analytics_context = maker_group_context.clone();
         let complete_cycle_analytics_group_context = maker_group_context.clone();
-        let complete_cycle_analytics_environment = environment.clone();
+        let complete_cycle_analytics_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.clone());
         let complete_cycle_analytics_error_sender = maker_error_sender.clone();
         let complete_cycle_analytics_future = async move {
             let result = (complete_cycle_analytics_maker)(
@@ -513,7 +513,7 @@ fn init_default_group(
         let mut complete_cycle_analytics = None;
         let consume_order_processed_context = maker_group_context.clone();
         let consume_order_processed_group_context = maker_group_context.clone();
-        let consume_order_processed_environment = environment.clone();
+        let consume_order_processed_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.clone());
         let consume_order_processed_error_sender = maker_error_sender.clone();
         let consume_order_processed_future = async move {
             let result = (consume_order_processed_maker)(
@@ -534,7 +534,7 @@ fn init_default_group(
         let mut consume_order_processed = None;
         let continue_cycle_analytics_context = maker_group_context.clone();
         let continue_cycle_analytics_group_context = maker_group_context.clone();
-        let continue_cycle_analytics_environment = environment.clone();
+        let continue_cycle_analytics_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.clone());
         let continue_cycle_analytics_error_sender = maker_error_sender.clone();
         let continue_cycle_analytics_future = async move {
             let result = (continue_cycle_analytics_maker)(
@@ -555,7 +555,7 @@ fn init_default_group(
         let mut continue_cycle_analytics = None;
         let count_order_processed_context = maker_group_context.clone();
         let count_order_processed_group_context = maker_group_context.clone();
-        let count_order_processed_environment = environment.clone();
+        let count_order_processed_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.clone());
         let count_order_processed_error_sender = maker_error_sender.clone();
         let count_order_processed_future = async move {
             let result = (count_order_processed_maker)(
@@ -576,7 +576,7 @@ fn init_default_group(
         let mut count_order_processed = None;
         let cycle_analytics_input_context = maker_group_context.clone();
         let cycle_analytics_input_group_context = maker_group_context.clone();
-        let cycle_analytics_input_environment = environment.clone();
+        let cycle_analytics_input_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.clone());
         let cycle_analytics_input_error_sender = maker_error_sender.clone();
         let cycle_analytics_input_future = async move {
             let result = (cycle_analytics_input_maker)(
@@ -597,7 +597,7 @@ fn init_default_group(
         let mut cycle_analytics_input = None;
         let invoke_analytics_substream_context = maker_group_context.clone();
         let invoke_analytics_substream_group_context = maker_group_context.clone();
-        let invoke_analytics_substream_environment = environment.clone();
+        let invoke_analytics_substream_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.clone());
         let invoke_analytics_substream_error_sender = maker_error_sender.clone();
         let invoke_analytics_substream_future = async move {
             let result = (invoke_analytics_substream_maker)(
@@ -618,7 +618,7 @@ fn init_default_group(
         let mut invoke_analytics_substream = None;
         let join_order_payment_analytics_context = maker_group_context.clone();
         let join_order_payment_analytics_group_context = maker_group_context.clone();
-        let join_order_payment_analytics_environment = environment.clone();
+        let join_order_payment_analytics_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.clone());
         let join_order_payment_analytics_error_sender = maker_error_sender.clone();
         let join_order_payment_analytics_future = async move {
             let result = (join_order_payment_analytics_maker)(
@@ -639,7 +639,7 @@ fn init_default_group(
         let mut join_order_payment_analytics = None;
         let key_orders_for_join_context = maker_group_context.clone();
         let key_orders_for_join_group_context = maker_group_context.clone();
-        let key_orders_for_join_environment = environment.clone();
+        let key_orders_for_join_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.clone());
         let key_orders_for_join_error_sender = maker_error_sender.clone();
         let key_orders_for_join_future = async move {
             let result = (key_orders_for_join_maker)(
@@ -660,7 +660,7 @@ fn init_default_group(
         let mut key_orders_for_join = None;
         let key_orders_for_multi_join_context = maker_group_context.clone();
         let key_orders_for_multi_join_group_context = maker_group_context.clone();
-        let key_orders_for_multi_join_environment = environment.clone();
+        let key_orders_for_multi_join_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.clone());
         let key_orders_for_multi_join_error_sender = maker_error_sender.clone();
         let key_orders_for_multi_join_future = async move {
             let result = (key_orders_for_multi_join_maker)(
@@ -681,7 +681,7 @@ fn init_default_group(
         let mut key_orders_for_multi_join = None;
         let key_payments_for_join_context = maker_group_context.clone();
         let key_payments_for_join_group_context = maker_group_context.clone();
-        let key_payments_for_join_environment = environment.clone();
+        let key_payments_for_join_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.clone());
         let key_payments_for_join_error_sender = maker_error_sender.clone();
         let key_payments_for_join_future = async move {
             let result = (key_payments_for_join_maker)(
@@ -702,7 +702,7 @@ fn init_default_group(
         let mut key_payments_for_join = None;
         let key_payments_for_multi_join_context = maker_group_context.clone();
         let key_payments_for_multi_join_group_context = maker_group_context.clone();
-        let key_payments_for_multi_join_environment = environment.clone();
+        let key_payments_for_multi_join_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.clone());
         let key_payments_for_multi_join_error_sender = maker_error_sender.clone();
         let key_payments_for_multi_join_future = async move {
             let result = (key_payments_for_multi_join_maker)(
@@ -723,7 +723,7 @@ fn init_default_group(
         let mut key_payments_for_multi_join = None;
         let key_shipments_for_multi_join_context = maker_group_context.clone();
         let key_shipments_for_multi_join_group_context = maker_group_context.clone();
-        let key_shipments_for_multi_join_environment = environment.clone();
+        let key_shipments_for_multi_join_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.clone());
         let key_shipments_for_multi_join_error_sender = maker_error_sender.clone();
         let key_shipments_for_multi_join_future = async move {
             let result = (key_shipments_for_multi_join_maker)(
@@ -744,7 +744,7 @@ fn init_default_group(
         let mut key_shipments_for_multi_join = None;
         let multi_join_analytics_events_context = maker_group_context.clone();
         let multi_join_analytics_events_group_context = maker_group_context.clone();
-        let multi_join_analytics_events_environment = environment.clone();
+        let multi_join_analytics_events_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.clone());
         let multi_join_analytics_events_error_sender = maker_error_sender.clone();
         let multi_join_analytics_events_future = async move {
             let result = (multi_join_analytics_events_maker)(
@@ -765,7 +765,7 @@ fn init_default_group(
         let mut multi_join_analytics_events = None;
         let route_analytics_result_context = maker_group_context.clone();
         let route_analytics_result_group_context = maker_group_context.clone();
-        let route_analytics_result_environment = environment.clone();
+        let route_analytics_result_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.clone());
         let route_analytics_result_error_sender = maker_error_sender.clone();
         let route_analytics_result_future = async move {
             let result = (route_analytics_result_maker)(
@@ -786,7 +786,7 @@ fn init_default_group(
         let mut route_analytics_result = None;
         let substream_analytics_input_context = maker_group_context.clone();
         let substream_analytics_input_group_context = maker_group_context.clone();
-        let substream_analytics_input_environment = environment.clone();
+        let substream_analytics_input_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.clone());
         let substream_analytics_input_error_sender = maker_error_sender.clone();
         let substream_analytics_input_future = async move {
             let result = (substream_analytics_input_maker)(
@@ -807,7 +807,7 @@ fn init_default_group(
         let mut substream_analytics_input = None;
         let write_cycle_analytics_context = maker_group_context.clone();
         let write_cycle_analytics_group_context = maker_group_context.clone();
-        let write_cycle_analytics_environment = environment.clone();
+        let write_cycle_analytics_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.clone());
         let write_cycle_analytics_error_sender = maker_error_sender.clone();
         let write_cycle_analytics_future = async move {
             let result = (write_cycle_analytics_maker)(
@@ -828,7 +828,7 @@ fn init_default_group(
         let mut write_cycle_analytics = None;
         let write_high_value_analytics_context = maker_group_context.clone();
         let write_high_value_analytics_group_context = maker_group_context.clone();
-        let write_high_value_analytics_environment = environment.clone();
+        let write_high_value_analytics_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.clone());
         let write_high_value_analytics_error_sender = maker_error_sender.clone();
         let write_high_value_analytics_future = async move {
             let result = (write_high_value_analytics_maker)(
@@ -849,7 +849,7 @@ fn init_default_group(
         let mut write_high_value_analytics = None;
         let write_joined_analytics_context = maker_group_context.clone();
         let write_joined_analytics_group_context = maker_group_context.clone();
-        let write_joined_analytics_environment = environment.clone();
+        let write_joined_analytics_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.clone());
         let write_joined_analytics_error_sender = maker_error_sender.clone();
         let write_joined_analytics_future = async move {
             let result = (write_joined_analytics_maker)(
@@ -870,7 +870,7 @@ fn init_default_group(
         let mut write_joined_analytics = None;
         let write_standard_analytics_context = maker_group_context.clone();
         let write_standard_analytics_group_context = maker_group_context.clone();
-        let write_standard_analytics_environment = environment.clone();
+        let write_standard_analytics_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.clone());
         let write_standard_analytics_error_sender = maker_error_sender.clone();
         let write_standard_analytics_future = async move {
             let result = (write_standard_analytics_maker)(
@@ -891,7 +891,7 @@ fn init_default_group(
         let mut write_standard_analytics = None;
         let write_substream_analytics_context = maker_group_context.clone();
         let write_substream_analytics_group_context = maker_group_context.clone();
-        let write_substream_analytics_environment = environment.clone();
+        let write_substream_analytics_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.clone());
         let write_substream_analytics_error_sender = maker_error_sender.clone();
         let write_substream_analytics_future = async move {
             let result = (write_substream_analytics_maker)(

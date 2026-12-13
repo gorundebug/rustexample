@@ -4,8 +4,8 @@ use servicelib::{
     MessageContext,
     operators::MapFunction,
     runtime::{
-        common::RuntimeStream,
-        environment::{RuntimeEnvironment, RuntimeResult},
+        common::Stream,
+        environment::{ServiceEnvironment, RuntimeResult},
     },
 };
 
@@ -18,7 +18,7 @@ impl MapFunction<Order, OrderState> for MapToOrderState {
     async fn map(
         &self,
         context: MessageContext,
-        _stream: &dyn RuntimeStream,
+        _stream: &dyn Stream,
         value: &Order,
         out: &impl servicelib::runtime::collector::Collect<OrderState>,
     ) {
@@ -42,7 +42,7 @@ pub struct MapToOrderStateDependencies {}
 pub async fn make_map_to_order_state(
     _context: MessageContext,
     _config: servicelib::runtime::config::MapStreamConfig,
-    _environment: RuntimeEnvironment,
+    _environment: std::sync::Arc<dyn ServiceEnvironment>,
     _dependencies: Option<MapToOrderStateDependencies>,
 ) -> RuntimeResult<MapToOrderState> {
     Ok(MapToOrderState)

@@ -7,8 +7,8 @@ use servicelib::{
     MessageContext,
     operators::ProcessFunction,
     runtime::{
-        common::RuntimeStream,
-        environment::{RuntimeEnvironment, RuntimeResult},
+        common::Stream,
+        environment::{ServiceEnvironment, RuntimeResult},
     },
 };
 
@@ -29,7 +29,7 @@ impl ProcessFunction<OrderProcessed, OrderProcessed, String> for CountOrderProce
     async fn process(
         &self,
         context: MessageContext,
-        _stream: &dyn RuntimeStream,
+        _stream: &dyn Stream,
         value: &OrderProcessed,
         out: &impl servicelib::runtime::collector::Collect<OrderProcessed>,
         _error: &impl servicelib::runtime::collector::Collect<String>,
@@ -50,7 +50,7 @@ pub struct CountOrderProcessedDependencies {}
 pub async fn make_count_order_processed(
     _context: MessageContext,
     _config: servicelib::runtime::config::ProcessStreamConfig,
-    _environment: RuntimeEnvironment,
+    _environment: std::sync::Arc<dyn ServiceEnvironment>,
     _dependencies: Option<CountOrderProcessedDependencies>,
 ) -> RuntimeResult<CountOrderProcessed> {
     Ok(CountOrderProcessed::default())

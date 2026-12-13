@@ -9,82 +9,82 @@ use super::substreams_generated::ServiceSubStreams;
 pub struct ServiceMakers {
     pub substreams: ServiceSubStreams,
     pub advance_cycle_analytics: Arc<dyn Fn(
-        MessageContext, servicelib::runtime::config::MapStreamConfig, RuntimeEnvironment,
+        MessageContext, servicelib::runtime::config::MapStreamConfig, Arc<dyn servicelib::runtime::environment::ServiceEnvironment>,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<AdvanceCycleAnalytics>> + Send>> + Send + Sync>,
     pub analytics_orders: Arc<dyn Fn(
-        MessageContext, servicelib::runtime::config::CustomEndpointConfig, RuntimeEnvironment,
+        MessageContext, servicelib::runtime::config::CustomEndpointConfig, Arc<dyn servicelib::runtime::environment::ServiceEnvironment>,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<AnalyticsOrdersSource>> + Send>> + Send + Sync>,
     pub analytics_payments: Arc<dyn Fn(
-        MessageContext, servicelib::runtime::config::CustomEndpointConfig, RuntimeEnvironment,
+        MessageContext, servicelib::runtime::config::CustomEndpointConfig, Arc<dyn servicelib::runtime::environment::ServiceEnvironment>,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<AnalyticsPaymentsSource>> + Send>> + Send + Sync>,
     pub analytics_schedule: Arc<dyn Fn(
-        MessageContext, servicelib::runtime::config::CronEndpointConfig, RuntimeEnvironment,
+        MessageContext, servicelib::runtime::config::CronEndpointConfig, Arc<dyn servicelib::runtime::environment::ServiceEnvironment>,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<AnalyticsScheduleSource>> + Send>> + Send + Sync>,
     pub analytics_shipments: Arc<dyn Fn(
-        MessageContext, servicelib::runtime::config::CustomEndpointConfig, RuntimeEnvironment,
+        MessageContext, servicelib::runtime::config::CustomEndpointConfig, Arc<dyn servicelib::runtime::environment::ServiceEnvironment>,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<AnalyticsShipmentsSource>> + Send>> + Send + Sync>,
     pub build_substream_analytics_result: Arc<dyn Fn(
-        MessageContext, servicelib::runtime::config::MapStreamConfig, RuntimeEnvironment,
+        MessageContext, servicelib::runtime::config::MapStreamConfig, Arc<dyn servicelib::runtime::environment::ServiceEnvironment>,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<BuildSubstreamAnalyticsResult>> + Send>> + Send + Sync>,
     pub complete_cycle_analytics: Arc<dyn Fn(
-        MessageContext, servicelib::runtime::config::FilterStreamConfig, RuntimeEnvironment,
+        MessageContext, servicelib::runtime::config::FilterStreamConfig, Arc<dyn servicelib::runtime::environment::ServiceEnvironment>,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<CompleteCycleAnalytics>> + Send>> + Send + Sync>,
     pub consume_order_processed: Arc<dyn Fn(
-        MessageContext, servicelib::runtime::config::KafkaEndpointConfig, RuntimeEnvironment,
+        MessageContext, servicelib::runtime::config::KafkaEndpointConfig, Arc<dyn servicelib::runtime::environment::ServiceEnvironment>,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<OrderProcessedEndpointSource>> + Send>> + Send + Sync>,
     pub continue_cycle_analytics: Arc<dyn Fn(
-        MessageContext, servicelib::runtime::config::FilterStreamConfig, RuntimeEnvironment,
+        MessageContext, servicelib::runtime::config::FilterStreamConfig, Arc<dyn servicelib::runtime::environment::ServiceEnvironment>,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<ContinueCycleAnalytics>> + Send>> + Send + Sync>,
     pub count_order_processed: Arc<dyn Fn(
-        MessageContext, servicelib::runtime::config::ProcessStreamConfig, RuntimeEnvironment,
+        MessageContext, servicelib::runtime::config::ProcessStreamConfig, Arc<dyn servicelib::runtime::environment::ServiceEnvironment>,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<CountOrderProcessed>> + Send>> + Send + Sync>,
     pub cycle_analytics_input: Arc<dyn Fn(
-        MessageContext, servicelib::runtime::config::CustomEndpointConfig, RuntimeEnvironment,
+        MessageContext, servicelib::runtime::config::CustomEndpointConfig, Arc<dyn servicelib::runtime::environment::ServiceEnvironment>,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<CycleAnalyticsInputSource>> + Send>> + Send + Sync>,
     pub invoke_analytics_substream: Arc<dyn Fn(
-        MessageContext, servicelib::runtime::config::MapStreamConfig, RuntimeEnvironment,
+        MessageContext, servicelib::runtime::config::MapStreamConfig, Arc<dyn servicelib::runtime::environment::ServiceEnvironment>,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<InvokeAnalyticsSubstream>> + Send>> + Send + Sync>,
     pub join_order_payment_analytics: Arc<dyn Fn(
-        MessageContext, servicelib::runtime::config::JoinStreamConfig, RuntimeEnvironment,
+        MessageContext, servicelib::runtime::config::JoinStreamConfig, Arc<dyn servicelib::runtime::environment::ServiceEnvironment>,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<JoinOrderPaymentAnalytics>> + Send>> + Send + Sync>,
     pub key_orders_for_join: Arc<dyn Fn(
-        MessageContext, servicelib::runtime::config::KeyByStreamConfig, RuntimeEnvironment,
+        MessageContext, servicelib::runtime::config::KeyByStreamConfig, Arc<dyn servicelib::runtime::environment::ServiceEnvironment>,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<KeyOrdersForJoin>> + Send>> + Send + Sync>,
     pub key_orders_for_multi_join: Arc<dyn Fn(
-        MessageContext, servicelib::runtime::config::KeyByStreamConfig, RuntimeEnvironment,
+        MessageContext, servicelib::runtime::config::KeyByStreamConfig, Arc<dyn servicelib::runtime::environment::ServiceEnvironment>,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<KeyOrdersForMultiJoin>> + Send>> + Send + Sync>,
     pub key_payments_for_join: Arc<dyn Fn(
-        MessageContext, servicelib::runtime::config::KeyByStreamConfig, RuntimeEnvironment,
+        MessageContext, servicelib::runtime::config::KeyByStreamConfig, Arc<dyn servicelib::runtime::environment::ServiceEnvironment>,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<KeyPaymentsForJoin>> + Send>> + Send + Sync>,
     pub key_payments_for_multi_join: Arc<dyn Fn(
-        MessageContext, servicelib::runtime::config::KeyByStreamConfig, RuntimeEnvironment,
+        MessageContext, servicelib::runtime::config::KeyByStreamConfig, Arc<dyn servicelib::runtime::environment::ServiceEnvironment>,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<KeyPaymentsForMultiJoin>> + Send>> + Send + Sync>,
     pub key_shipments_for_multi_join: Arc<dyn Fn(
-        MessageContext, servicelib::runtime::config::KeyByStreamConfig, RuntimeEnvironment,
+        MessageContext, servicelib::runtime::config::KeyByStreamConfig, Arc<dyn servicelib::runtime::environment::ServiceEnvironment>,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<KeyShipmentsForMultiJoin>> + Send>> + Send + Sync>,
     pub multi_join_analytics_events: Arc<dyn Fn(
-        MessageContext, servicelib::runtime::config::MultiJoinStreamConfig, RuntimeEnvironment,
+        MessageContext, servicelib::runtime::config::MultiJoinStreamConfig, Arc<dyn servicelib::runtime::environment::ServiceEnvironment>,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<MultiJoinAnalyticsEvents>> + Send>> + Send + Sync>,
     pub route_analytics_result: Arc<dyn Fn(
-        MessageContext, servicelib::runtime::config::CaseStreamConfig, RuntimeEnvironment,
+        MessageContext, servicelib::runtime::config::CaseStreamConfig, Arc<dyn servicelib::runtime::environment::ServiceEnvironment>,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<RouteAnalyticsResult>> + Send>> + Send + Sync>,
     pub substream_analytics_input: Arc<dyn Fn(
-        MessageContext, servicelib::runtime::config::CustomEndpointConfig, RuntimeEnvironment,
+        MessageContext, servicelib::runtime::config::CustomEndpointConfig, Arc<dyn servicelib::runtime::environment::ServiceEnvironment>,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<SubstreamAnalyticsInputSource>> + Send>> + Send + Sync>,
     pub write_cycle_analytics: Arc<dyn Fn(
-        MessageContext, servicelib::runtime::config::CustomEndpointConfig, RuntimeEnvironment,
+        MessageContext, servicelib::runtime::config::CustomEndpointConfig, Arc<dyn servicelib::runtime::environment::ServiceEnvironment>,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<CycleAnalyticsResultSink>> + Send>> + Send + Sync>,
     pub write_high_value_analytics: Arc<dyn Fn(
-        MessageContext, servicelib::runtime::config::CustomEndpointConfig, RuntimeEnvironment,
+        MessageContext, servicelib::runtime::config::CustomEndpointConfig, Arc<dyn servicelib::runtime::environment::ServiceEnvironment>,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<HighValueAnalyticsSink>> + Send>> + Send + Sync>,
     pub write_joined_analytics: Arc<dyn Fn(
-        MessageContext, servicelib::runtime::config::CustomEndpointConfig, RuntimeEnvironment,
+        MessageContext, servicelib::runtime::config::CustomEndpointConfig, Arc<dyn servicelib::runtime::environment::ServiceEnvironment>,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<JoinedAnalyticsSink>> + Send>> + Send + Sync>,
     pub write_standard_analytics: Arc<dyn Fn(
-        MessageContext, servicelib::runtime::config::CustomEndpointConfig, RuntimeEnvironment,
+        MessageContext, servicelib::runtime::config::CustomEndpointConfig, Arc<dyn servicelib::runtime::environment::ServiceEnvironment>,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<StandardAnalyticsSink>> + Send>> + Send + Sync>,
     pub write_substream_analytics: Arc<dyn Fn(
-        MessageContext, servicelib::runtime::config::CustomEndpointConfig, RuntimeEnvironment,
+        MessageContext, servicelib::runtime::config::CustomEndpointConfig, Arc<dyn servicelib::runtime::environment::ServiceEnvironment>,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<SubstreamAnalyticsResultSink>> + Send>> + Send + Sync>,
     pub order_events_data_source: ServiceInfrastructureMaker<KafkaDataConnectorConfig, Arc<RdkafkaKafkaDataSource>>,
     pub local_cron_data_source: ServiceInfrastructureMaker<CronDataConnectorConfig, Arc<CronDataSource>>,

@@ -4,8 +4,8 @@ use servicelib::{
     CallableSubStream, MessageContext, Payload, SubStreamCollectorFunc,
     operators::MapFunction,
     runtime::{
-        common::RuntimeStream,
-        environment::{RuntimeEnvironment, RuntimeResult},
+        common::Stream,
+        environment::{ServiceEnvironment, RuntimeResult},
     },
 };
 
@@ -26,7 +26,7 @@ impl MapFunction<AnalyticsEvent, AnalyticsResult> for InvokeAnalyticsSubstream {
     async fn map(
         &self,
         context: MessageContext,
-        _stream: &dyn RuntimeStream,
+        _stream: &dyn Stream,
         value: &AnalyticsEvent,
         out: &impl servicelib::runtime::collector::Collect<AnalyticsResult>,
     ) {
@@ -68,7 +68,7 @@ pub struct InvokeAnalyticsSubstreamDependencies {}
 pub async fn make_invoke_analytics_substream(
     _context: MessageContext,
     _config: servicelib::runtime::config::MapStreamConfig,
-    _environment: RuntimeEnvironment,
+    _environment: std::sync::Arc<dyn ServiceEnvironment>,
     _dependencies: Option<InvokeAnalyticsSubstreamDependencies>,
 ) -> RuntimeResult<InvokeAnalyticsSubstream> {
     Err(

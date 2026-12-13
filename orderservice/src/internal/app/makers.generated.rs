@@ -7,28 +7,28 @@ use super::imports::*;
 #[derive(Clone)]
 pub struct ServiceMakers {
     pub map_order_item_result_to_order_state: Arc<dyn Fn(
-        MessageContext, servicelib::runtime::config::MapStreamConfig, RuntimeEnvironment,
+        MessageContext, servicelib::runtime::config::MapStreamConfig, Arc<dyn servicelib::runtime::environment::ServiceEnvironment>,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<MapOrderItemResultToOrderState>> + Send>> + Send + Sync>,
     pub map_to_order_processed: Arc<dyn Fn(
-        MessageContext, servicelib::runtime::config::MapStreamConfig, RuntimeEnvironment,
+        MessageContext, servicelib::runtime::config::MapStreamConfig, Arc<dyn servicelib::runtime::environment::ServiceEnvironment>,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<MapToOrderProcessed>> + Send>> + Send + Sync>,
     pub map_to_order_state: Arc<dyn Fn(
-        MessageContext, servicelib::runtime::config::MapStreamConfig, RuntimeEnvironment,
+        MessageContext, servicelib::runtime::config::MapStreamConfig, Arc<dyn servicelib::runtime::environment::ServiceEnvironment>,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<MapToOrderState>> + Send>> + Send + Sync>,
     pub process_order: Arc<dyn Fn(
-        MessageContext, servicelib::runtime::config::HttpEndpointConfig, RuntimeEnvironment,
+        MessageContext, servicelib::runtime::config::HttpEndpointConfig, Arc<dyn servicelib::runtime::environment::ServiceEnvironment>,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<ProcessOrderSource>> + Send>> + Send + Sync>,
     pub process_order_item: Arc<dyn Fn(
-        MessageContext, servicelib::runtime::config::GrpcEndpointConfig, RuntimeEnvironment,
+        MessageContext, servicelib::runtime::config::GrpcEndpointConfig, Arc<dyn servicelib::runtime::environment::ServiceEnvironment>,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<ProcessOrderItemSink>> + Send>> + Send + Sync>,
     pub process_order_items: Arc<dyn Fn(
-        MessageContext, servicelib::runtime::config::FlatMapStreamConfig, RuntimeEnvironment,
+        MessageContext, servicelib::runtime::config::FlatMapStreamConfig, Arc<dyn servicelib::runtime::environment::ServiceEnvironment>,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<ProcessOrderItems>> + Send>> + Send + Sync>,
     pub publish_order_processed: Arc<dyn Fn(
-        MessageContext, servicelib::runtime::config::KafkaEndpointConfig, RuntimeEnvironment,
+        MessageContext, servicelib::runtime::config::KafkaEndpointConfig, Arc<dyn servicelib::runtime::environment::ServiceEnvironment>,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<OrderProcessedEndpointSink>> + Send>> + Send + Sync>,
     pub soft_deadline: Arc<dyn Fn(
-        MessageContext, servicelib::runtime::config::DelayStreamConfig, RuntimeEnvironment,
+        MessageContext, servicelib::runtime::config::DelayStreamConfig, Arc<dyn servicelib::runtime::environment::ServiceEnvironment>,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<SoftDeadline>> + Send>> + Send + Sync>,
     pub order_service_api_data_source: ServiceInfrastructureMaker<HttpDataConnectorConfig, Arc<AxumDataSource>>,
     pub order_events_data_sink: ServiceInfrastructureMaker<KafkaDataConnectorConfig, Arc<RdkafkaKafkaDataSink>>,

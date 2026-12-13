@@ -10,7 +10,7 @@ use servicelib::{
     runtime::{
         common::{Consumer, Payload},
         datasource::StreamContext,
-        environment::{RuntimeEnvironment, RuntimeResult},
+        environment::{ServiceEnvironment, RuntimeResult},
     },
 };
 
@@ -91,7 +91,7 @@ pub struct AnalyticsShipmentsSourceDependencies {}
 pub async fn make_analytics_shipments_source(
     _context: MessageContext,
     _config: servicelib::runtime::config::CustomEndpointConfig,
-    _environment: RuntimeEnvironment,
+    _environment: std::sync::Arc<dyn ServiceEnvironment>,
     _dependencies: Option<AnalyticsShipmentsSourceDependencies>,
 ) -> RuntimeResult<AnalyticsShipmentsSource> {
     Ok(AnalyticsShipmentsSource)

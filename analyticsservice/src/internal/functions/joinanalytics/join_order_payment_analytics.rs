@@ -2,8 +2,8 @@ use servicelib::{
     MessageContext,
     operators::JoinFunction,
     runtime::{
-        common::RuntimeStream,
-        environment::{RuntimeEnvironment, RuntimeResult},
+        common::Stream,
+        environment::{ServiceEnvironment, RuntimeResult},
     },
 };
 
@@ -18,7 +18,7 @@ impl JoinFunction<String, AnalyticsEvent, AnalyticsEvent, AnalyticsResult>
     async fn join(
         &self,
         context: MessageContext,
-        _stream: &dyn RuntimeStream,
+        _stream: &dyn Stream,
         key: String,
         left: Vec<AnalyticsEvent>,
         right: Vec<AnalyticsEvent>,
@@ -46,7 +46,7 @@ pub struct JoinOrderPaymentAnalyticsDependencies {}
 pub async fn make_join_order_payment_analytics(
     _context: MessageContext,
     _config: servicelib::runtime::config::JoinStreamConfig,
-    _environment: RuntimeEnvironment,
+    _environment: std::sync::Arc<dyn ServiceEnvironment>,
     _dependencies: Option<JoinOrderPaymentAnalyticsDependencies>,
 ) -> RuntimeResult<JoinOrderPaymentAnalytics> {
     Ok(JoinOrderPaymentAnalytics)

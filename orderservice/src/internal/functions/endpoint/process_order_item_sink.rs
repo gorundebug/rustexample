@@ -7,7 +7,7 @@ use servicelib::{
     MessageContext, Payload,
     datasink::grpc::{EndpointHandler, HandlerResult, ResultContext, Sender, StreamContext},
     runtime::{
-        environment::{RuntimeEnvironment, RuntimeResult},
+        environment::{ServiceEnvironment, RuntimeResult},
     },
 };
 
@@ -139,7 +139,7 @@ pub struct ProcessOrderItemSinkDependencies {}
 pub async fn make_process_order_item_sink(
     _context: MessageContext,
     _config: servicelib::runtime::config::GrpcEndpointConfig,
-    _environment: RuntimeEnvironment,
+    _environment: std::sync::Arc<dyn ServiceEnvironment>,
     _dependencies: Option<ProcessOrderItemSinkDependencies>,
 ) -> RuntimeResult<ProcessOrderItemSink> {
     Ok(ProcessOrderItemSink)

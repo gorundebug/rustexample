@@ -2,7 +2,7 @@ use servicelib::{
     MessageContext,
     operators::BuildSwitchFunction,
     runtime::{
-        environment::{RuntimeEnvironment, RuntimeResult},
+        environment::{ServiceEnvironment, RuntimeResult},
     },
 };
 
@@ -21,7 +21,7 @@ pub struct RouteAnalyticsResultDependencies {}
 pub async fn make_route_analytics_result(
     _context: MessageContext,
     _config: servicelib::runtime::config::CaseStreamConfig,
-    _environment: RuntimeEnvironment,
+    _environment: std::sync::Arc<dyn ServiceEnvironment>,
     _dependencies: Option<RouteAnalyticsResultDependencies>,
 ) -> RuntimeResult<RouteAnalyticsResult> {
     Ok(RouteAnalyticsResult)

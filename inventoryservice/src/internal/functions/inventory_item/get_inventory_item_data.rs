@@ -7,8 +7,8 @@ use servicelib::{
     MessageContext,
     operators::process::ProcessFunction,
     runtime::{
-        common::RuntimeStream,
-        environment::{RuntimeEnvironment, RuntimeResult},
+        common::Stream,
+        environment::{ServiceEnvironment, RuntimeResult},
     },
 };
 
@@ -34,7 +34,7 @@ impl ProcessFunction<OrderItem, OrderItemResult, InventoryFailure> for GetInvent
     async fn process(
         &self,
         context: MessageContext,
-        _stream: &dyn RuntimeStream,
+        _stream: &dyn Stream,
         value: &OrderItem,
         out: &impl servicelib::runtime::collector::Collect<OrderItemResult>,
         error: &impl servicelib::runtime::collector::Collect<InventoryFailure>,
@@ -89,7 +89,7 @@ pub struct GetInventoryItemDataDependencies {}
 pub async fn make_get_inventory_item_data(
     _context: MessageContext,
     _config: servicelib::runtime::config::ProcessStreamConfig,
-    _environment: RuntimeEnvironment,
+    _environment: std::sync::Arc<dyn ServiceEnvironment>,
     _dependencies: Option<GetInventoryItemDataDependencies>,
 ) -> RuntimeResult<GetInventoryItemData> {
     Ok(GetInventoryItemData::default())

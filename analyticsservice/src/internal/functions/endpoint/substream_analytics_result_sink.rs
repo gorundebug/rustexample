@@ -4,8 +4,8 @@ use servicelib::{
     MessageContext,
     datasink::localsink::{EndpointHandler, HandlerResult},
     runtime::{
-        common::{Payload, RuntimeStream},
-        environment::{RuntimeEnvironment, RuntimeResult},
+        common::{Payload, Stream as BusinessStream},
+        environment::{ServiceEnvironment, RuntimeResult},
         stream::Stream,
     },
 };
@@ -23,14 +23,14 @@ impl EndpointHandler<(), AnalyticsResult, String> for SubstreamAnalyticsResultSi
     async fn begin_request(
         &self,
         context: MessageContext,
-        _stream: &dyn RuntimeStream,
+        _stream: &dyn BusinessStream,
     ) -> Result<(MessageContext, ()), Box<dyn std::error::Error + Send + Sync>> {
         Ok((context, ()))
     }
     async fn consume_message(
         &self,
         _context: MessageContext,
-        _stream: &dyn RuntimeStream,
+        _stream: &dyn BusinessStream,
         _state: &mut (),
         value: Payload<AnalyticsResult>,
         _result_stream: &Stream<String>,
@@ -45,7 +45,7 @@ impl EndpointHandler<(), AnalyticsResult, String> for SubstreamAnalyticsResultSi
     async fn end_request(
         &self,
         _context: MessageContext,
-        _stream: &dyn RuntimeStream,
+        _stream: &dyn BusinessStream,
         _result: &HandlerResult,
         _state: (),
     ) {
@@ -58,7 +58,7 @@ pub struct SubstreamAnalyticsResultSinkDependencies {}
 pub async fn make_substream_analytics_result_sink(
     _context: MessageContext,
     _config: servicelib::runtime::config::CustomEndpointConfig,
-    _environment: RuntimeEnvironment,
+    _environment: std::sync::Arc<dyn ServiceEnvironment>,
     _dependencies: Option<SubstreamAnalyticsResultSinkDependencies>,
 ) -> RuntimeResult<SubstreamAnalyticsResultSink> {
     Ok(SubstreamAnalyticsResultSink)

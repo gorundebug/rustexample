@@ -19,7 +19,7 @@ use servicelib::{
     },
     runtime::{
         datasource::StreamContext,
-        environment::{RuntimeEnvironment, RuntimeResult},
+        environment::{ServiceEnvironment, RuntimeResult},
     },
 };
 
@@ -263,7 +263,7 @@ pub struct ProcessOrderSourceDependencies {}
 pub async fn make_process_order_source(
     _context: MessageContext,
     _config: servicelib::runtime::config::HttpEndpointConfig,
-    _environment: RuntimeEnvironment,
+    _environment: std::sync::Arc<dyn ServiceEnvironment>,
     _dependencies: Option<ProcessOrderSourceDependencies>,
 ) -> RuntimeResult<ProcessOrderSource> {
     Ok(ProcessOrderSource {

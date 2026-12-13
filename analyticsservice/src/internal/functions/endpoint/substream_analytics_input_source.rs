@@ -10,7 +10,7 @@ use servicelib::{
     runtime::{
         common::{Consumer, Payload},
         datasource::StreamContext,
-        environment::{RuntimeEnvironment, RuntimeResult},
+        environment::{ServiceEnvironment, RuntimeResult},
     },
 };
 
@@ -90,7 +90,7 @@ pub struct SubstreamAnalyticsInputSourceDependencies {}
 pub async fn make_substream_analytics_input_source(
     _context: MessageContext,
     _config: servicelib::runtime::config::CustomEndpointConfig,
-    _environment: RuntimeEnvironment,
+    _environment: std::sync::Arc<dyn ServiceEnvironment>,
     _dependencies: Option<SubstreamAnalyticsInputSourceDependencies>,
 ) -> RuntimeResult<SubstreamAnalyticsInputSource> {
     Ok(SubstreamAnalyticsInputSource)

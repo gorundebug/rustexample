@@ -2,8 +2,8 @@ use servicelib::{
     MessageContext,
     operators::MapFunction,
     runtime::{
-        common::RuntimeStream,
-        environment::{RuntimeEnvironment, RuntimeResult},
+        common::Stream,
+        environment::{ServiceEnvironment, RuntimeResult},
     },
 };
 
@@ -17,7 +17,7 @@ impl MapFunction<OrderState, OrderProcessed> for MapToOrderProcessed {
     async fn map(
         &self,
         context: MessageContext,
-        _stream: &dyn RuntimeStream,
+        _stream: &dyn Stream,
         value: &OrderState,
         out: &impl servicelib::runtime::collector::Collect<OrderProcessed>,
     ) {
@@ -51,7 +51,7 @@ pub struct MapToOrderProcessedDependencies {}
 pub async fn make_map_to_order_processed(
     _context: MessageContext,
     _config: servicelib::runtime::config::MapStreamConfig,
-    _environment: RuntimeEnvironment,
+    _environment: std::sync::Arc<dyn ServiceEnvironment>,
     _dependencies: Option<MapToOrderProcessedDependencies>,
 ) -> RuntimeResult<MapToOrderProcessed> {
     Ok(MapToOrderProcessed)

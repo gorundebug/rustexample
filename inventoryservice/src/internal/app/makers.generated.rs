@@ -7,13 +7,13 @@ use super::imports::*;
 #[derive(Clone)]
 pub struct ServiceMakers {
     pub get_inventory_item_data: Arc<dyn Fn(
-        MessageContext, servicelib::runtime::config::ProcessStreamConfig, RuntimeEnvironment,
+        MessageContext, servicelib::runtime::config::ProcessStreamConfig, Arc<dyn servicelib::runtime::environment::ServiceEnvironment>,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<GetInventoryItemData>> + Send>> + Send + Sync>,
     pub map_inventory_item_error: Arc<dyn Fn(
-        MessageContext, servicelib::runtime::config::MapStreamConfig, RuntimeEnvironment,
+        MessageContext, servicelib::runtime::config::MapStreamConfig, Arc<dyn servicelib::runtime::environment::ServiceEnvironment>,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<GetInventoryItemError>> + Send>> + Send + Sync>,
     pub process_inventory_item: Arc<dyn Fn(
-        MessageContext, servicelib::runtime::config::GrpcEndpointConfig, RuntimeEnvironment,
+        MessageContext, servicelib::runtime::config::GrpcEndpointConfig, Arc<dyn servicelib::runtime::environment::ServiceEnvironment>,
     ) -> Pin<Box<dyn Future<Output = RuntimeResult<ProcessOrderItemSource>> + Send>> + Send + Sync>,
     pub inventory_service_api_data_source: ServiceInfrastructureMaker<GrpcDataConnectorConfig, Arc<TonicDataSource>>,
 }

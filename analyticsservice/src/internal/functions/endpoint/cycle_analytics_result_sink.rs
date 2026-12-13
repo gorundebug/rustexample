@@ -4,8 +4,8 @@ use servicelib::{
     MessageContext,
     datasink::localsink::{EndpointHandler, HandlerResult},
     runtime::{
-        common::{Payload, RuntimeStream},
-        environment::{RuntimeEnvironment, RuntimeResult},
+        common::{Payload, Stream as BusinessStream},
+        environment::{ServiceEnvironment, RuntimeResult},
         stream::Stream,
     },
 };
@@ -24,7 +24,7 @@ impl EndpointHandler<(), AnalyticsEvent, String> for CycleAnalyticsResultSink {
     async fn begin_request(
         &self,
         context: MessageContext,
-        _stream: &dyn RuntimeStream,
+        _stream: &dyn BusinessStream,
     ) -> Result<(MessageContext, ()), Box<dyn std::error::Error + Send + Sync>> {
         Ok((context, ()))
     }
@@ -32,7 +32,7 @@ impl EndpointHandler<(), AnalyticsEvent, String> for CycleAnalyticsResultSink {
     async fn consume_message(
         &self,
         _context: MessageContext,
-        _stream: &dyn RuntimeStream,
+        _stream: &dyn BusinessStream,
         _state: &mut (),
         value: Payload<AnalyticsEvent>,
         _result_stream: &Stream<String>,
@@ -48,7 +48,7 @@ impl EndpointHandler<(), AnalyticsEvent, String> for CycleAnalyticsResultSink {
     async fn end_request(
         &self,
         _context: MessageContext,
-        _stream: &dyn RuntimeStream,
+        _stream: &dyn BusinessStream,
         _result: &HandlerResult,
         _state: (),
     ) {
@@ -61,7 +61,7 @@ pub struct CycleAnalyticsResultSinkDependencies {}
 pub async fn make_cycle_analytics_result_sink(
     _context: MessageContext,
     _config: servicelib::runtime::config::CustomEndpointConfig,
-    _environment: RuntimeEnvironment,
+    _environment: std::sync::Arc<dyn ServiceEnvironment>,
     _dependencies: Option<CycleAnalyticsResultSinkDependencies>,
 ) -> RuntimeResult<CycleAnalyticsResultSink> {
     Ok(CycleAnalyticsResultSink)

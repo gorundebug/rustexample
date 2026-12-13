@@ -2,8 +2,8 @@ use servicelib::{
     MessageContext,
     operators::MapFunction,
     runtime::{
-        common::RuntimeStream,
-        environment::{RuntimeEnvironment, RuntimeResult},
+        common::Stream,
+        environment::{ServiceEnvironment, RuntimeResult},
     },
 };
 
@@ -16,7 +16,7 @@ impl MapFunction<AnalyticsEvent, AnalyticsEvent> for AdvanceCycleAnalytics {
     async fn map(
         &self,
         context: MessageContext,
-        _stream: &dyn RuntimeStream,
+        _stream: &dyn Stream,
         value: &AnalyticsEvent,
         out: &impl servicelib::runtime::collector::Collect<AnalyticsEvent>,
     ) {
@@ -32,7 +32,7 @@ pub struct AdvanceCycleAnalyticsDependencies {}
 pub async fn make_advance_cycle_analytics(
     _context: MessageContext,
     _config: servicelib::runtime::config::MapStreamConfig,
-    _environment: RuntimeEnvironment,
+    _environment: std::sync::Arc<dyn ServiceEnvironment>,
     _dependencies: Option<AdvanceCycleAnalyticsDependencies>,
 ) -> RuntimeResult<AdvanceCycleAnalytics> {
     Ok(AdvanceCycleAnalytics)

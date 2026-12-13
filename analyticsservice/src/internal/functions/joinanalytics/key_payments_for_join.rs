@@ -2,9 +2,9 @@ use servicelib::{
     MessageContext,
     operators::KeyByFunction,
     runtime::{
-        common::RuntimeStream,
+        common::Stream,
         datastruct::KeyValue,
-        environment::{RuntimeEnvironment, RuntimeResult},
+        environment::{ServiceEnvironment, RuntimeResult},
     },
 };
 
@@ -17,7 +17,7 @@ impl KeyByFunction<AnalyticsEvent, String, AnalyticsEvent> for KeyPaymentsForJoi
     async fn key_by(
         &self,
         context: MessageContext,
-        _stream: &dyn RuntimeStream,
+        _stream: &dyn Stream,
         value: &AnalyticsEvent,
         out: &impl servicelib::runtime::collector::Collect<KeyValue<String, AnalyticsEvent>>,
     ) {
@@ -38,7 +38,7 @@ pub struct KeyPaymentsForJoinDependencies {}
 pub async fn make_key_payments_for_join(
     _context: MessageContext,
     _config: servicelib::runtime::config::KeyByStreamConfig,
-    _environment: RuntimeEnvironment,
+    _environment: std::sync::Arc<dyn ServiceEnvironment>,
     _dependencies: Option<KeyPaymentsForJoinDependencies>,
 ) -> RuntimeResult<KeyPaymentsForJoin> {
     Ok(KeyPaymentsForJoin)

@@ -2,8 +2,8 @@ use servicelib::{
     MessageContext,
     operators::FilterFunction,
     runtime::{
-        common::RuntimeStream,
-        environment::{RuntimeEnvironment, RuntimeResult},
+        common::Stream,
+        environment::{ServiceEnvironment, RuntimeResult},
     },
 };
 
@@ -16,7 +16,7 @@ impl FilterFunction<AnalyticsEvent> for CompleteCycleAnalytics {
     async fn filter(
         &self,
         _context: MessageContext,
-        _stream: &dyn RuntimeStream,
+        _stream: &dyn Stream,
         value: &AnalyticsEvent,
     ) -> bool {
         value.value >= 3
@@ -29,7 +29,7 @@ pub struct CompleteCycleAnalyticsDependencies {}
 pub async fn make_complete_cycle_analytics(
     _context: MessageContext,
     _config: servicelib::runtime::config::FilterStreamConfig,
-    _environment: RuntimeEnvironment,
+    _environment: std::sync::Arc<dyn ServiceEnvironment>,
     _dependencies: Option<CompleteCycleAnalyticsDependencies>,
 ) -> RuntimeResult<CompleteCycleAnalytics> {
     Ok(CompleteCycleAnalytics)

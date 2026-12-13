@@ -2,8 +2,8 @@ use servicelib::{
     MessageContext,
     operators::FlatMapFunction,
     runtime::{
-        common::RuntimeStream,
-        environment::{RuntimeEnvironment, RuntimeResult},
+        common::Stream,
+        environment::{ServiceEnvironment, RuntimeResult},
     },
 };
 
@@ -17,7 +17,7 @@ impl FlatMapFunction<Order, OrderItem> for ProcessOrderItems {
     async fn flat_map(
         &self,
         context: MessageContext,
-        _stream: &dyn RuntimeStream,
+        _stream: &dyn Stream,
         value: &Order,
         out: &impl servicelib::runtime::collector::Collect<OrderItem>,
     ) {
@@ -35,7 +35,7 @@ pub struct ProcessOrderItemsDependencies {}
 pub async fn make_process_order_items(
     _context: MessageContext,
     _config: servicelib::runtime::config::FlatMapStreamConfig,
-    _environment: RuntimeEnvironment,
+    _environment: std::sync::Arc<dyn ServiceEnvironment>,
     _dependencies: Option<ProcessOrderItemsDependencies>,
 ) -> RuntimeResult<ProcessOrderItems> {
     Ok(ProcessOrderItems)

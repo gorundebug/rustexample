@@ -3,7 +3,7 @@ use async_trait::async_trait;
 use servicelib::{
     MessageContext, ScheduleEndpointFunction, ScheduleTrigger,
     runtime::{
-        environment::{RuntimeEnvironment, RuntimeResult},
+        environment::{ServiceEnvironment, RuntimeResult},
         datasource::StreamContext,
         schedule::HandlerResult,
     },
@@ -45,7 +45,7 @@ pub struct AnalyticsScheduleSourceDependencies {}
 pub async fn make_analytics_schedule_source(
     _context: MessageContext,
     _config: servicelib::runtime::config::CronEndpointConfig,
-    _environment: RuntimeEnvironment,
+    _environment: std::sync::Arc<dyn ServiceEnvironment>,
     _dependencies: Option<AnalyticsScheduleSourceDependencies>,
 ) -> RuntimeResult<AnalyticsScheduleSource> {
     Ok(AnalyticsScheduleSource)

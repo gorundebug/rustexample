@@ -7,7 +7,7 @@ use servicelib::{
     MessageContext, Payload,
     datasource::grpc::{EndpointHandler, HandlerResult, ResultContext, Sender, StreamContext},
     runtime::{
-        environment::{RuntimeEnvironment, RuntimeResult},
+        environment::{ServiceEnvironment, RuntimeResult},
     },
 };
 
@@ -129,7 +129,7 @@ pub struct ProcessOrderItemSourceDependencies {}
 pub async fn make_process_order_item_source(
     _context: MessageContext,
     _config: servicelib::runtime::config::GrpcEndpointConfig,
-    _environment: RuntimeEnvironment,
+    _environment: std::sync::Arc<dyn ServiceEnvironment>,
     _dependencies: Option<ProcessOrderItemSourceDependencies>,
 ) -> RuntimeResult<ProcessOrderItemSource> {
     Ok(ProcessOrderItemSource)
