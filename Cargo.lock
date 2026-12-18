@@ -31,7 +31,7 @@ dependencies = [
 
 [[package]]
 name = "analytics_service"
-version = "0.2.200"
+version = "0.2.201"
 dependencies = [
  "async-trait",
  "croner",
@@ -715,9 +715,9 @@ dependencies = [
 
 [[package]]
 name = "block-buffer"
-version = "0.12.2"
+version = "0.12.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b0f73270c90b44a606fe795a9343b4dcdde2ba004e100a2657480afc6c70dfd7"
+checksum = "43e7eabd7bc4da18c621ff9b7b3c6709f373bc4894616cdc37a72d4cf98b5e88"
 dependencies = [
  "hybrid-array",
 ]
@@ -779,9 +779,9 @@ dependencies = [
 
 [[package]]
 name = "cc"
-version = "1.14.0"
+version = "1.15.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e2c83b047f9bcb5587644e37662f4d130495e397921920a78a9f7508bb9f9fc9"
+checksum = "6bcc41d6ea6a5a81790848dd0b869637a838ca83a3947105d9d9e415cb25f915"
 dependencies = [
  "find-msvc-tools",
  "jobserver",
@@ -1219,7 +1219,7 @@ version = "0.11.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f1dd6dbb5841937940781866fa1281a1ff7bd3bf827091440879f9994983d5c2"
 dependencies = [
- "block-buffer 0.12.2",
+ "block-buffer 0.12.3",
  "const-oid 0.10.3",
  "crypto-common 0.2.2",
  "ctutils",
@@ -1383,7 +1383,7 @@ dependencies = [
 
 [[package]]
 name = "example-model"
-version = "0.2.200"
+version = "0.2.201"
 dependencies = [
  "serde",
  "servicelib-gorundebug",
@@ -2145,7 +2145,7 @@ dependencies = [
 
 [[package]]
 name = "inventory-service-api"
-version = "0.2.200"
+version = "0.2.201"
 dependencies = [
  "prost 0.13.5",
  "protoc-bin-vendored",
@@ -2156,7 +2156,7 @@ dependencies = [
 
 [[package]]
 name = "inventory_service"
-version = "0.2.200"
+version = "0.2.201"
 dependencies = [
  "async-trait",
  "example-model",
@@ -2805,7 +2805,7 @@ dependencies = [
 
 [[package]]
 name = "order-service-api"
-version = "0.2.200"
+version = "0.2.201"
 dependencies = [
  "ammonia",
  "async-trait",
@@ -2830,7 +2830,7 @@ dependencies = [
 
 [[package]]
 name = "order_service"
-version = "0.2.200"
+version = "0.2.201"
 dependencies = [
  "async-trait",
  "axum 0.8.9",
@@ -3992,7 +3992,7 @@ dependencies = [
 
 [[package]]
 name = "servicelib-gorundebug"
-version = "0.2.200"
+version = "0.2.201"
 dependencies = [
  "arc-swap",
  "async-nats",
@@ -4763,9 +4763,9 @@ dependencies = [
 
 [[package]]
 name = "toml_edit"
-version = "0.25.21+spec-1.1.0"
+version = "0.25.22+spec-1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "88497dab46de5bf343ec66b05c251e48c6213f3e9170c70a70a823f7abe886a4"
+checksum = "6b9e2f174230a9e221833335599d494f42b5888d57ba05bad4ea1eea52708a79"
 dependencies = [
  "indexmap 2.15.0",
  "toml_datetime",
