@@ -36,8 +36,8 @@ impl ServiceBindings {
         let _ = config;
         let clients = ServiceClients::init_clients(&infrastructure);
         let ServiceStreams {
-            analytics_schedule,
             consume_order_processed,
+            analytics_schedule,
             analytics_orders,
             analytics_payments,
             analytics_shipments,
@@ -53,6 +53,8 @@ impl ServiceBindings {
             complete_cycle_analytics,
             continue_cycle_analytics,
             write_cycle_analytics,
+            invoke_analytics_substream,
+            write_substream_analytics,
             key_orders_for_join,
             key_payments_for_join,
             join_order_payment_analytics,
@@ -68,8 +70,6 @@ impl ServiceBindings {
             write_standard_analytics,
             analyze_analytics_substream,
             build_substream_analytics_result,
-            invoke_analytics_substream,
-            write_substream_analytics,
         } = streams;
     infrastructure.order_events_data_source.add_endpoint(
         consume_order_processed.as_ref().clone(),
@@ -102,6 +102,9 @@ impl ServiceBindings {
         &write_cycle_analytics, &config.endpoints.cycle_analytics_result, functions.write_cycle_analytics,
     )?;
     make_custom_sink_endpoint_consumer(
+        &write_substream_analytics, &config.endpoints.substream_analytics_result, functions.write_substream_analytics,
+    )?;
+    make_custom_sink_endpoint_consumer(
         &write_joined_analytics, &config.endpoints.joined_analytics, functions.write_joined_analytics,
     )?;
     make_custom_sink_endpoint_consumer(
@@ -110,15 +113,12 @@ impl ServiceBindings {
     make_custom_sink_endpoint_consumer(
         &write_standard_analytics, &config.endpoints.standard_analytics, functions.write_standard_analytics,
     )?;
-    make_custom_sink_endpoint_consumer(
-        &write_substream_analytics, &config.endpoints.substream_analytics_result, functions.write_substream_analytics,
-    )?;
 
         Ok(ServiceRuntime {
             clients,
             streams: ServiceStreams {
-            analytics_schedule,
             consume_order_processed,
+            analytics_schedule,
             analytics_orders,
             analytics_payments,
             analytics_shipments,
@@ -134,6 +134,8 @@ impl ServiceBindings {
             complete_cycle_analytics,
             continue_cycle_analytics,
             write_cycle_analytics,
+            invoke_analytics_substream,
+            write_substream_analytics,
             key_orders_for_join,
             key_payments_for_join,
             join_order_payment_analytics,
@@ -149,8 +151,6 @@ impl ServiceBindings {
             write_standard_analytics,
             analyze_analytics_substream,
             build_substream_analytics_result,
-            invoke_analytics_substream,
-            write_substream_analytics,
             },
             handlers: ServiceHandlers {
             },

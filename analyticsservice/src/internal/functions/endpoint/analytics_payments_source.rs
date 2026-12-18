@@ -96,3 +96,23 @@ pub async fn make_analytics_payments_source(
 ) -> RuntimeResult<AnalyticsPaymentsSource> {
     Ok(AnalyticsPaymentsSource)
 }
+
+#[cfg(test)]
+#[path = "../test_support.rs"]
+mod test_support;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use super::test_support::*;
+
+    #[tokio::test]
+    async fn produces_canonical_events() {
+        let out = Arc::new(Recording::<AnalyticsEvent>::default());
+        AnalyticsPaymentsSource.start(context(), out.clone()).await.unwrap();
+        AnalyticsPaymentsSource.stop(context()).await;
+        let actual = out.take();
+        let values = actual.iter().map(|value| (value.key.as_str(), value.value, value.kind.as_str())).collect::<Vec<_>>();
+        assert_eq!(values, vec![("high-value", 20, "payment"), ("standard", 2, "payment")]);
+    }
+}

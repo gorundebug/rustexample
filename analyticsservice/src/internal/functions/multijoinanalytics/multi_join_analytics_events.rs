@@ -55,3 +55,34 @@ pub async fn make_multi_join_analytics_events(
 ) -> RuntimeResult<MultiJoinAnalyticsEvents> {
     Ok(MultiJoinAnalyticsEvents)
 }
+
+#[cfg(test)]
+#[path = "../test_support.rs"]
+mod test_support;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use super::test_support::*;
+
+    use std::sync::Arc;
+    use servicelib::runtime::store::DynValue;
+
+    #[tokio::test]
+    async fn waits_for_three_sides() {
+        let out = Recording::default();
+        let stream = stream();
+        let group = |value, kind: &str| -> Vec<DynValue> {
+            vec![Arc::new(AnalyticsEvent { key: "order-1".into(), value, kind: kind.into() })]
+        };
+        let orders = group(10, "order");
+        let payments = group(20, "payment");
+        let shipments = group(30, "shipment");
+        assert!(!MultiJoinAnalyticsEvents.multi_join(context(), &stream, "order-1".into(), vec![orders.clone(), payments.clone()], &out).await);
+        assert!(out.take().is_empty());
+        assert!(MultiJoinAnalyticsEvents.multi_join(context(), &stream, "order-1".into(), vec![orders, payments, shipments], &out).await);
+        let results = out.take();
+        assert_eq!(results.len(), 1);
+        assert_eq!((&results[0].key[..], results[0].total, &results[0].kind[..]), ("order-1", 60, "multi"));
+    }
+}

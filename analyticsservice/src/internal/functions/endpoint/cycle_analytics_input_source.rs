@@ -100,3 +100,23 @@ pub async fn make_cycle_analytics_input_source(
 ) -> RuntimeResult<CycleAnalyticsInputSource> {
     Ok(CycleAnalyticsInputSource)
 }
+
+#[cfg(test)]
+#[path = "../test_support.rs"]
+mod test_support;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use super::test_support::*;
+
+    #[tokio::test]
+    async fn produces_canonical_events() {
+        let out = Arc::new(Recording::<AnalyticsEvent>::default());
+        CycleAnalyticsInputSource.start(context(), out.clone()).await.unwrap();
+        CycleAnalyticsInputSource.stop(context()).await;
+        let actual = out.take();
+        let values = actual.iter().map(|value| (value.key.as_str(), value.value, value.kind.as_str())).collect::<Vec<_>>();
+        assert_eq!(values, vec![("cycle", 0, "cycle")]);
+    }
+}

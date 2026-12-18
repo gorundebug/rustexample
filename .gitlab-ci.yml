@@ -1,0 +1,5 @@
+stages:
+  - quality
+
+include:
+  - local: .gitlab-ci.architecture.generated.yml

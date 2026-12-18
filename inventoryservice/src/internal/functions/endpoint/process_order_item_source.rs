@@ -6,9 +6,7 @@ use tokio::sync::Mutex;
 use servicelib::{
     MessageContext, Payload,
     datasource::grpc::{EndpointHandler, HandlerResult, ResultContext, Sender, StreamContext},
-    runtime::{
-        environment::{ServiceEnvironment, RuntimeResult},
-    },
+    runtime::environment::{RuntimeResult, ServiceEnvironment},
 };
 
 use example_model::types::{OrderItem, OrderItemResult};
@@ -133,4 +131,161 @@ pub async fn make_process_order_item_source(
     _dependencies: Option<ProcessOrderItemSourceDependencies>,
 ) -> RuntimeResult<ProcessOrderItemSource> {
     Ok(ProcessOrderItemSource)
+}
+
+#[cfg(test)]
+#[path = "../test_support.rs"]
+mod test_support;
+
+#[cfg(test)]
+mod tests {
+    use super::test_support::*;
+    use super::*;
+
+    #[tokio::test]
+    async fn preserves_request_context_and_correlates_item_id() {
+        let stream = input(Arc::new(Recording::default()));
+        let (ctx, state) = ProcessOrderItemSource
+            .begin_request(context(), stream.clone())
+            .await
+            .unwrap();
+        assert_eq!(ctx.stream_id(), Some("request-1"));
+        let state = Arc::new(Mutex::new(state));
+        let result = OrderItemResult {
+            item_id: "item-1".into(),
+            ..Default::default()
+        };
+        assert_eq!(
+            ProcessOrderItemSource
+                .get_message_id(&ctx, &stream, state, &result)
+                .await,
+            "item-1"
+        );
+    }
+
+    #[tokio::test]
+    async fn unary_endpoint_returns_correlated_reservation_and_propagates_cancellation() {
+        use servicelib::{
+            Consumer,
+            api::GrpcMethodType,
+            datasource::grpc::make_grpc_no_streaming_endpoint_consumer,
+            operators::InputStream,
+            runtime::{
+                config::{
+                    CallSemantics, GrpcDataConnectorConfig, GrpcEndpointConfig, InputStreamConfig,
+                    RuntimeConfig, StreamConfig,
+                },
+                environment::RuntimeEnvironment,
+                stream::Stream,
+            },
+        };
+        struct Pipeline {
+            results: Stream<OrderItemResult>,
+        }
+        impl Consumer<OrderItem> for Pipeline {
+            async fn consume(&self, context: MessageContext, item: Payload<OrderItem>) {
+                assert_eq!(item.order_id, "order-1");
+                assert_eq!(item.sku, "SKU-001");
+                assert_eq!(item.quantity, 2);
+                assert_eq!(item.unit_price, 0.0);
+                if item.item_id == "cancel" {
+                    context.cancel();
+                    return;
+                }
+                let reserved = item.item_id == "confirmed";
+                self.results
+                    .emit(
+                        context,
+                        Payload::new(OrderItemResult {
+                            order_id: item.order_id.clone(),
+                            item_id: item.item_id.clone(),
+                            available_qty: if reserved { 2 } else { 1 },
+                            reserved,
+                            status: if reserved {
+                                "CONFIRMED"
+                            } else {
+                                "OUT_OF_STOCK"
+                            }
+                            .into(),
+                            ..Default::default()
+                        }),
+                    )
+                    .await;
+            }
+        }
+        let env = RuntimeEnvironment::default();
+        let config = InputStreamConfig {
+            stream: StreamConfig::new(1, "inventory input"),
+            endpoint_id: 4,
+        };
+        env.publish_runtime_config(Arc::new(
+            RuntimeConfig::from_parts(
+                CallSemantics::FunctionCall,
+                [],
+                [config.clone().into()],
+                [],
+                [GrpcDataConnectorConfig {
+                    properties: Default::default(),
+                    id: 10,
+                    name: "inventory".into(),
+                    address: "http://localhost".into(),
+                    connections_count: 1,
+                }
+                .into()],
+                [GrpcEndpointConfig {
+                    properties: Default::default(),
+                    id: 4,
+                    name: "reserve".into(),
+                    id_data_connector: 10,
+                    tracing_enabled: false,
+                    grpc_method_type: GrpcMethodType::NoStreaming,
+                }
+                .into()],
+                [],
+            )
+            .unwrap(),
+        ))
+        .unwrap();
+        let input = InputStream::new(&config, env.clone());
+        let results = Stream::new(&StreamConfig::new(2, "result"), env);
+        input.set_source(&results).unwrap();
+        input
+            .stream()
+            .try_set_consumer(Arc::new(Pipeline { results }), 2)
+            .unwrap();
+        let endpoint =
+            make_grpc_no_streaming_endpoint_consumer(input, ProcessOrderItemSource).unwrap();
+        for (id, reserved, status, available) in [
+            ("confirmed", true, "CONFIRMED", 2),
+            ("unavailable", false, "OUT_OF_STOCK", 1),
+        ] {
+            let response = endpoint
+                .handle(
+                    context(),
+                    ProcessOrderItemRequest {
+                        order_id: "order-1".into(),
+                        item_id: id.into(),
+                        sku: "SKU-001".into(),
+                        quantity: 2,
+                    },
+                )
+                .await
+                .unwrap();
+            assert_eq!(response.reserved, reserved);
+            assert_eq!(response.status, status);
+            assert_eq!(response.available_qty, available);
+        }
+        let failure = endpoint
+            .handle(
+                context(),
+                ProcessOrderItemRequest {
+                    order_id: "order-1".into(),
+                    item_id: "cancel".into(),
+                    sku: "SKU-001".into(),
+                    quantity: 2,
+                },
+            )
+            .await;
+        assert!(failure.is_err());
+    }
 }

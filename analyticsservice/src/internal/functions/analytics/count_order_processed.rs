@@ -55,3 +55,32 @@ pub async fn make_count_order_processed(
 ) -> RuntimeResult<CountOrderProcessed> {
     Ok(CountOrderProcessed::default())
 }
+
+#[cfg(test)]
+#[path = "../test_support.rs"]
+mod test_support;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use super::test_support::*;
+
+    #[tokio::test]
+    async fn counts_confirmed_and_failed_orders_and_forwards_them() {
+        let function = CountOrderProcessed::default();
+        let out = Recording::default();
+        let errors = Recording::default();
+        let stream = stream();
+        let confirmed = OrderProcessed { order_id: "order-1".into(), status: "CONFIRMED".into(), total_items: 1, confirmed_items: 1, ..Default::default() };
+        let failed = OrderProcessed { order_id: "order-2".into(), status: "FAILED".into(), total_items: 1, confirmed_items: 0, ..Default::default() };
+        function.process(context(), &stream, &confirmed, &out, &errors).await;
+        function.process(context(), &stream, &failed, &out, &errors).await;
+        let results = out.take();
+        assert_eq!(results.len(), 2);
+        assert_eq!((&results[0].order_id[..], &results[0].status[..]), ("order-1", "CONFIRMED"));
+        assert_eq!((&results[1].order_id[..], &results[1].status[..]), ("order-2", "FAILED"));
+        assert_eq!(function.counters.successful.load(Ordering::Relaxed), 1);
+        assert_eq!(function.counters.unsuccessful.load(Ordering::Relaxed), 1);
+        assert!(errors.take().is_empty());
+    }
+}

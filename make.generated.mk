@@ -49,7 +49,7 @@ export ORDER_SERVICE_DEBUG_PORT
 
 DEPENDENCY_DOCKER_TARGETS := $(LANG_DOCKER_BUILD_TARGETS) $(LANG_DOCKER_DEV_BUILD_TARGETS) \
 	$(LANG_DOCKER_VERIFY_TARGETS) $(DEBUG_TARGETS) docker-build docker-build-local docker-build-dev docker-up docker-start docker-up-dev docker-bundle-build \
-	grafana-dashboards kubernetes-up kubernetes-build kubernetes-services-up kubernetes-deploy \
+	grafana-dashboards kubernetes-up kubernetes-build kubernetes-services-up kubernetes-deploy architecture-check \
 	golang-race-build golang-race-up golang-race-start
 DEPENDENCY_HOST_TARGETS := $(LANG_HOST_PREP_TARGETS)
 include dependency-proxy.generated.mk
@@ -72,7 +72,7 @@ GLAB := $(TOOLS_DIR)/glab
 
 .DEFAULT_GOAL := all
 
-.PHONY: all init git-init build test lint lint-fix fmt gen clean ci tools \
+.PHONY: all init git-init build test lint architecture-check lint-fix fmt gen clean ci tools \
 	run integration-test act docker-build docker-build-local docker-build-dev docker-up docker-start docker-up-dev \
 	docker-down docker-down-dev docker-restart docker-clean grafana-dashboards merge help \
 	kubernetes-up kubernetes-build kubernetes-services-up kubernetes-deploy kubernetes-test \
@@ -94,7 +94,10 @@ build: $(LANG_BUILD_TARGETS) ## [mixed] Build all services using each language b
 
 test: $(LANG_TEST_TARGETS) ## [mixed] Run all tests using each language backend
 
-lint: $(LANG_LINT_TARGETS) ## Run all language linters and type checks
+lint: architecture-check $(LANG_LINT_TARGETS) ## Run architecture checks, language linters and type checks
+
+architecture-check: ## Check modeled code and task progress (ARCHITECTURE_CHECK_ARGS=--help)
+	@bash scripts/architecture-check.generated.sh $(ARCHITECTURE_CHECK_ARGS)
 
 lint-fix: $(LANG_LINT_FIX_TARGETS) ## Auto-fix lint and formatting issues
 

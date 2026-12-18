@@ -95,3 +95,23 @@ pub async fn make_substream_analytics_input_source(
 ) -> RuntimeResult<SubstreamAnalyticsInputSource> {
     Ok(SubstreamAnalyticsInputSource)
 }
+
+#[cfg(test)]
+#[path = "../test_support.rs"]
+mod test_support;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use super::test_support::*;
+
+    #[tokio::test]
+    async fn produces_canonical_events() {
+        let out = Arc::new(Recording::<AnalyticsEvent>::default());
+        SubstreamAnalyticsInputSource.start(context(), out.clone()).await.unwrap();
+        SubstreamAnalyticsInputSource.stop(context()).await;
+        let actual = out.take();
+        let values = actual.iter().map(|value| (value.key.as_str(), value.value, value.kind.as_str())).collect::<Vec<_>>();
+        assert_eq!(values, vec![("substream", 7, "input")]);
+    }
+}

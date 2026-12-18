@@ -27,13 +27,13 @@ When no request deadline exists, use the configured duration itself. Never wait 
 
 ## Checklist
 
-- [ ] Read [`spec/rules.md`](../rules.md), especially the `Rust` section
-- [ ] Open `orderservice/src/internal/functions/order/soft_deadline.rs` and preserve its generated contract
-- [ ] Inspect input type `Order` in `orderservice/src/internal/types/order.rs`
-- [ ] Inspect output type `Order` in `orderservice/src/internal/types/order.rs`
-- [ ] Implement the Rust function without changing its generated trait contract
-- [ ] Preserve `MessageContext` and await collector, sender and result operations
-- [ ] Add meaningful `#[cfg(test)]` coverage in the user-owned function module
-- [ ] Run `cargo test --workspace --all-targets`
-- [ ] Re-read this checklist
-- [ ] Append to `spec/progress.md`: `- [x] orderservice/task5.md — SoftDeadline — Rust — done`
+- [x] Read [`spec/rules.md`](../rules.md), especially the `Rust` section
+- [x] Open `orderservice/src/internal/functions/order/soft_deadline.rs` and preserve its generated contract
+- [x] Inspect input type `Order` in `orderservice/src/internal/types/order.rs`
+- [x] Inspect output type `Order` in `orderservice/src/internal/types/order.rs`
+- [x] Implement the Rust function without changing its generated trait contract
+- [x] Preserve `MessageContext` and await collector, sender and result operations
+- [x] Add meaningful `#[cfg(test)]` coverage in the user-owned function module
+- [x] Run `cargo test --workspace --all-targets`
+- [x] Re-read this checklist
+- [x] Append to `spec/progress.md`: `- [x] orderservice/task5.md — SoftDeadline — Rust — done`

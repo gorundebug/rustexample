@@ -37,3 +37,24 @@ pub async fn make_advance_cycle_analytics(
 ) -> RuntimeResult<AdvanceCycleAnalytics> {
     Ok(AdvanceCycleAnalytics)
 }
+
+#[cfg(test)]
+#[path = "../test_support.rs"]
+mod test_support;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use super::test_support::*;
+
+    #[tokio::test]
+    async fn advances_without_mutating_input() {
+        let out = Recording::default();
+        let value = AnalyticsEvent { key: "cycle".into(), value: 1, kind: "cycle".into() };
+        AdvanceCycleAnalytics.map(context(), &stream(), &value, &out).await;
+        let results = out.take();
+        assert_eq!(results.len(), 1);
+        assert_eq!((&results[0].key[..], results[0].value, &results[0].kind[..]), ("cycle", 2, "cycle"));
+        assert_eq!(value.value, 1);
+    }
+}

@@ -8,7 +8,7 @@ use servicelib::{
     operators::process::ProcessFunction,
     runtime::{
         common::Stream,
-        environment::{ServiceEnvironment, RuntimeResult},
+        environment::{RuntimeResult, ServiceEnvironment},
     },
 };
 
@@ -55,10 +55,13 @@ impl ProcessFunction<OrderItem, OrderItemResult, InventoryFailure> for GetInvent
             out.collect(context, result).await;
         } else {
             error
-                .collect(context, InventoryFailure {
-                    item: value.clone(),
-                    available_qty: available,
-                })
+                .collect(
+                    context,
+                    InventoryFailure {
+                        item: value.clone(),
+                        available_qty: available,
+                    },
+                )
                 .await;
         }
     }
@@ -96,8 +99,49 @@ pub async fn make_get_inventory_item_data(
 }
 
 #[cfg(test)]
+#[path = "../test_support.rs"]
+mod test_support;
+
+#[cfg(test)]
 mod tests {
+    use super::test_support::*;
     use super::*;
+
+    #[tokio::test]
+    async fn process_preserves_identity_price_and_remaining_stock() {
+        let function = GetInventoryItemData::default();
+        let output = Recording::<OrderItemResult>::default();
+        let error = Recording::<InventoryFailure>::default();
+        let item = OrderItem {
+            order_id: "order-1".into(),
+            item_id: "item-1".into(),
+            sku: "SKU-003".into(),
+            quantity: 20,
+            unit_price: 12.5,
+        };
+        let stream = stream();
+        function
+            .process(context(), &stream, &item, &output, &error)
+            .await;
+        let results = output.take();
+        assert_eq!(results.len(), 1);
+        assert_eq!(results[0].order_id, item.order_id);
+        assert_eq!(results[0].item_id, item.item_id);
+        assert_eq!(results[0].unit_price, item.unit_price);
+        assert_eq!(results[0].available_qty, 20);
+        assert!(results[0].reserved);
+        assert_eq!(results[0].status, "CONFIRMED");
+        assert!(error.take().is_empty());
+        function
+            .process(context(), &stream, &item, &output, &error)
+            .await;
+        assert!(output.take().is_empty());
+        let failures = error.take();
+        assert_eq!(failures.len(), 1);
+        assert_eq!(failures[0].item.item_id, item.item_id);
+        assert_eq!(failures[0].item.unit_price, item.unit_price);
+        assert_eq!(failures[0].available_qty, 5);
+    }
 
     #[test]
     fn rejected_reservation_preserves_stock() {

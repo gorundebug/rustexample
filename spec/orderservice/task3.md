@@ -37,15 +37,15 @@ If the inventory call fails, the caller returns a non-reserved PROCESSING_ERROR 
 
 ## Checklist
 
-- [ ] Read [`spec/rules.md`](../rules.md), especially the `Rust` section
-- [ ] Open `orderservice/src/internal/functions/endpoint/process_order_item_sink.rs` and preserve its generated contract
-- [ ] Read `inventory_service_api/proto/inventoryserviceapi/processorderitem/processorderitem.proto`; change the source contract rather than generated bindings
-- [ ] Inspect input type `OrderItem` in `model_rust/src/types/order_item.rs`
-- [ ] Inspect output type `OrderItemResult` in `model_rust/src/types/order_item_result.rs`
-- [ ] Implement the Rust function without changing its generated trait contract
-- [ ] Preserve `MessageContext` and await collector, sender and result operations
-- [ ] Add meaningful `#[cfg(test)]` coverage in the user-owned function module
-- [ ] Run `cargo test --workspace --all-targets`
-- [ ] Verify the endpoint/result lifecycle, including completion and error paths
-- [ ] Re-read this checklist
-- [ ] Append to `spec/progress.md`: `- [x] orderservice/task3.md — ProcessOrderItemSink — Rust — done`
+- [x] Read [`spec/rules.md`](../rules.md), especially the `Rust` section
+- [x] Open `orderservice/src/internal/functions/endpoint/process_order_item_sink.rs` and preserve its generated contract
+- [x] Read `inventory_service_api/proto/inventoryserviceapi/processorderitem/processorderitem.proto`; change the source contract rather than generated bindings
+- [x] Inspect input type `OrderItem` in `model_rust/src/types/order_item.rs`
+- [x] Inspect output type `OrderItemResult` in `model_rust/src/types/order_item_result.rs`
+- [x] Implement the Rust function without changing its generated trait contract
+- [x] Preserve `MessageContext` and await collector, sender and result operations
+- [x] Add meaningful `#[cfg(test)]` coverage in the user-owned function module
+- [x] Run `cargo test --workspace --all-targets`
+- [x] Verify the endpoint/result lifecycle, including completion and error paths
+- [x] Re-read this checklist
+- [x] Append to `spec/progress.md`: `- [x] orderservice/task3.md — ProcessOrderItemSink — Rust — done`

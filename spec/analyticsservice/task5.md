@@ -24,12 +24,12 @@ Produce a deterministic payment analytics event for the canonical join examples.
 
 ## Checklist
 
-- [ ] Read [`spec/rules.md`](../rules.md), especially the `Rust` section
-- [ ] Open `analyticsservice/src/internal/functions/endpoint/analytics_payments_source.rs` and preserve its generated contract
-- [ ] Inspect emitted message type `AnalyticsEvent` in `analyticsservice/src/internal/types/analytics_event.rs`
-- [ ] Implement the Rust function without changing its generated trait contract
-- [ ] Preserve `MessageContext` and await collector, sender and result operations
-- [ ] Add meaningful `#[cfg(test)]` coverage in the user-owned function module
-- [ ] Run `cargo test --workspace --all-targets`
-- [ ] Re-read this checklist
-- [ ] Append to `spec/progress.md`: `- [x] analyticsservice/task5.md — AnalyticsPaymentsSource — Rust — done`
+- [x] Read [`spec/rules.md`](../rules.md), especially the `Rust` section
+- [x] Open `analyticsservice/src/internal/functions/endpoint/analytics_payments_source.rs` and preserve its generated contract
+- [x] Inspect emitted message type `AnalyticsEvent` in `analyticsservice/src/internal/types/analytics_event.rs`
+- [x] Implement the Rust function without changing its generated trait contract
+- [x] Preserve `MessageContext` and await collector, sender and result operations
+- [x] Add meaningful `#[cfg(test)]` coverage in the user-owned function module
+- [x] Run `cargo test --workspace --all-targets`
+- [x] Re-read this checklist
+- [x] Append to `spec/progress.md`: `- [x] analyticsservice/task5.md — AnalyticsPaymentsSource — Rust — done`

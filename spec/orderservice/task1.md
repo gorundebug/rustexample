@@ -38,15 +38,15 @@ Calculate the total from processed item prices, falling back to the submitted to
 
 ## Checklist
 
-- [ ] Read [`spec/rules.md`](../rules.md), especially the `Rust` section
-- [ ] Open `orderservice/src/internal/functions/endpoint/process_order_source.rs` and preserve its generated contract
-- [ ] Read `order_service_api/openapi/orderserviceapi/processorder/processorder.yaml`; change the source contract rather than generated bindings
-- [ ] Inspect emitted message type `Order` in `orderservice/src/internal/types/order.rs`
-- [ ] Inspect graph result type `OrderState` in `orderservice/src/internal/types/order_state.rs`
-- [ ] Implement the Rust function without changing its generated trait contract
-- [ ] Preserve `MessageContext` and await collector, sender and result operations
-- [ ] Add meaningful `#[cfg(test)]` coverage in the user-owned function module
-- [ ] Run `cargo test --workspace --all-targets`
-- [ ] Verify the endpoint/result lifecycle, including completion and error paths
-- [ ] Re-read this checklist
-- [ ] Append to `spec/progress.md`: `- [x] orderservice/task1.md — ProcessOrderSource — Rust — done`
+- [x] Read [`spec/rules.md`](../rules.md), especially the `Rust` section
+- [x] Open `orderservice/src/internal/functions/endpoint/process_order_source.rs` and preserve its generated contract
+- [x] Read `order_service_api/openapi/orderserviceapi/processorder/processorder.yaml`; change the source contract rather than generated bindings
+- [x] Inspect emitted message type `Order` in `orderservice/src/internal/types/order.rs`
+- [x] Inspect graph result type `OrderState` in `orderservice/src/internal/types/order_state.rs`
+- [x] Implement the Rust function without changing its generated trait contract
+- [x] Preserve `MessageContext` and await collector, sender and result operations
+- [x] Add meaningful `#[cfg(test)]` coverage in the user-owned function module
+- [x] Run `cargo test --workspace --all-targets`
+- [x] Verify the endpoint/result lifecycle, including completion and error paths
+- [x] Re-read this checklist
+- [x] Append to `spec/progress.md`: `- [x] orderservice/task1.md — ProcessOrderSource — Rust — done`

@@ -51,3 +51,27 @@ pub async fn make_join_order_payment_analytics(
 ) -> RuntimeResult<JoinOrderPaymentAnalytics> {
     Ok(JoinOrderPaymentAnalytics)
 }
+
+#[cfg(test)]
+#[path = "../test_support.rs"]
+mod test_support;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use super::test_support::*;
+
+    #[tokio::test]
+    async fn waits_for_both_sides() {
+        let out = Recording::default();
+        let stream = stream();
+        let orders = vec![AnalyticsEvent { key: "order-1".into(), value: 10, kind: "order".into() }];
+        let payments = vec![AnalyticsEvent { key: "order-1".into(), value: 20, kind: "payment".into() }];
+        assert!(!JoinOrderPaymentAnalytics.join(context(), &stream, "order-1".into(), orders.clone(), vec![], &out).await);
+        assert!(out.take().is_empty());
+        assert!(JoinOrderPaymentAnalytics.join(context(), &stream, "order-1".into(), orders, payments, &out).await);
+        let results = out.take();
+        assert_eq!(results.len(), 1);
+        assert_eq!((&results[0].key[..], results[0].total, &results[0].kind[..]), ("order-1", 30, "join"));
+    }
+}

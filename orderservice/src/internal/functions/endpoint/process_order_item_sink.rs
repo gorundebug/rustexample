@@ -144,3 +144,57 @@ pub async fn make_process_order_item_sink(
 ) -> RuntimeResult<ProcessOrderItemSink> {
     Ok(ProcessOrderItemSink)
 }
+
+#[cfg(test)]
+#[path = "../test_support.rs"]
+mod test_support;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use super::test_support::*;
+
+    use servicelib::{operators::SinkStreamWithResult, runtime::{config::{SinkStreamConfig, StreamConfig}, environment::RuntimeEnvironment}};
+
+    struct RequestSender(Mutex<Vec<ProcessOrderItemRequest>>);
+    #[async_trait]
+    impl Sender<ProcessOrderItemRequest> for RequestSender {
+        async fn send(&self, ctx: MessageContext, request: ProcessOrderItemRequest) -> HandlerResult {
+            assert_eq!(ctx.stream_id(), Some("request-1"));
+            self.0.lock().await.push(request);
+            Ok(())
+        }
+    }
+    #[tokio::test]
+    async fn preserves_item_identity_on_response() {
+        let sink = SinkStreamWithResult::<OrderItem, OrderItemResult, OrderState>::new(&SinkStreamConfig { stream: StreamConfig::new(1, "test"), endpoint_id: 1 }, RuntimeEnvironment::default()).unwrap();
+        let out = Arc::new(Recording::default());
+        sink.stream().set_consumer(out.clone(), 2);
+        let stream = StreamContext::new(Arc::downgrade(&sink));
+        let (ctx, state) = ProcessOrderItemSink.begin_request(context(), stream.clone()).await.unwrap();
+        let state = Arc::new(Mutex::new(state));
+        let sender = RequestSender(Mutex::new(vec![]));
+        let item = OrderItem { order_id: "order-1".into(), item_id: "item-1".into(), sku: "SKU".into(), quantity: 2, unit_price: 12.5 };
+        ProcessOrderItemSink.consume_message(ctx.clone(), stream.clone(), state.clone(), Payload::new(item), &sender, ResultContext::default()).await.unwrap();
+        let sent = sender.0.lock().await;
+        assert_eq!(sent.len(), 1);
+        assert_eq!((&sent[0].order_id[..], &sent[0].item_id[..], sent[0].quantity), ("order-1", "item-1", 2));
+        drop(sent);
+        ProcessOrderItemSink.handle_response(ctx.clone(), stream.clone(), state.clone(), ProcessOrderItemResponse { available_qty: 3, reserved: true, status: "CONFIRMED".into() }).await.unwrap();
+        let results = out.take();
+        assert_eq!(results.len(), 1);
+        assert_eq!((&results[0].order_id[..], &results[0].item_id[..], results[0].unit_price), ("order-1", "item-1", 12.5));
+        assert!(results[0].reserved);
+        let error: HandlerResult = Err("inventory unavailable".into());
+        ProcessOrderItemSink.end_request(ctx, stream, &error, state).await;
+        let failures = out.take();
+        assert_eq!(failures.len(), 1);
+        let failure = &failures[0];
+        assert_eq!(failure.order_id, "order-1");
+        assert_eq!(failure.item_id, "item-1");
+        assert_eq!(failure.unit_price, 12.5);
+        assert!(!failure.reserved);
+        assert_eq!(failure.status, "PROCESSING_ERROR");
+        assert_eq!(failure.error, "inventory unavailable");
+    }
+}

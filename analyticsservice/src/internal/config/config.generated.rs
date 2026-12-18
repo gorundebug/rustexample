@@ -24,9 +24,9 @@ use servicelib::runtime::config::{
 use super::custom::CustomConfig;
 
 pub const ANALYTICS_SERVICE_ID: i32 = 1;
-pub const ANALYTICS_SCHEDULE_STREAM_ID: i32 = 1;
-pub const CONSUME_ORDER_PROCESSED_STREAM_ID: i32 = 2;
-pub const COUNT_ORDER_PROCESSED_STREAM_ID: i32 = 3;
+pub const CONSUME_ORDER_PROCESSED_STREAM_ID: i32 = 1;
+pub const COUNT_ORDER_PROCESSED_STREAM_ID: i32 = 2;
+pub const ANALYTICS_SCHEDULE_STREAM_ID: i32 = 3;
 pub const ANALYTICS_ORDERS_STREAM_ID: i32 = 4;
 pub const ANALYTICS_PAYMENTS_STREAM_ID: i32 = 5;
 pub const ANALYTICS_SHIPMENTS_STREAM_ID: i32 = 6;
@@ -40,24 +40,24 @@ pub const CYCLE_ANALYTICS_LINK_STREAM_ID: i32 = 13;
 pub const MERGE_CYCLE_ANALYTICS_STREAM_ID: i32 = 14;
 pub const SPLIT_CYCLE_ANALYTICS_STREAM_ID: i32 = 15;
 pub const WRITE_CYCLE_ANALYTICS_STREAM_ID: i32 = 16;
-pub const JOIN_ORDER_PAYMENT_ANALYTICS_STREAM_ID: i32 = 17;
-pub const KEY_ORDERS_FOR_JOIN_STREAM_ID: i32 = 18;
-pub const KEY_PAYMENTS_FOR_JOIN_STREAM_ID: i32 = 19;
-pub const WRITE_JOINED_ANALYTICS_STREAM_ID: i32 = 20;
-pub const HIGH_VALUE_ANALYTICS_STREAM_ID: i32 = 21;
-pub const KEY_ORDERS_FOR_MULTI_JOIN_STREAM_ID: i32 = 22;
-pub const KEY_PAYMENTS_FOR_MULTI_JOIN_STREAM_ID: i32 = 23;
-pub const KEY_SHIPMENTS_FOR_MULTI_JOIN_STREAM_ID: i32 = 24;
-pub const MULTI_JOIN_ANALYTICS_EVENTS_STREAM_ID: i32 = 25;
-pub const ROUTE_ANALYTICS_RESULT_STREAM_ID: i32 = 26;
-pub const STANDARD_ANALYTICS_STREAM_ID: i32 = 27;
-pub const WRITE_HIGH_VALUE_ANALYTICS_STREAM_ID: i32 = 28;
-pub const WRITE_STANDARD_ANALYTICS_STREAM_ID: i32 = 29;
-pub const ANALYZE_ANALYTICS_SUBSTREAM_STREAM_ID: i32 = 30;
-pub const BUILD_SUBSTREAM_ANALYTICS_RESULT_STREAM_ID: i32 = 31;
-pub const INVOKE_ANALYTICS_SUBSTREAM_STREAM_ID: i32 = 32;
-pub const SUBSTREAM_ANALYTICS_INPUT_STREAM_ID: i32 = 33;
-pub const WRITE_SUBSTREAM_ANALYTICS_STREAM_ID: i32 = 34;
+pub const INVOKE_ANALYTICS_SUBSTREAM_STREAM_ID: i32 = 17;
+pub const SUBSTREAM_ANALYTICS_INPUT_STREAM_ID: i32 = 18;
+pub const WRITE_SUBSTREAM_ANALYTICS_STREAM_ID: i32 = 19;
+pub const JOIN_ORDER_PAYMENT_ANALYTICS_STREAM_ID: i32 = 20;
+pub const KEY_ORDERS_FOR_JOIN_STREAM_ID: i32 = 21;
+pub const KEY_PAYMENTS_FOR_JOIN_STREAM_ID: i32 = 22;
+pub const WRITE_JOINED_ANALYTICS_STREAM_ID: i32 = 23;
+pub const HIGH_VALUE_ANALYTICS_STREAM_ID: i32 = 24;
+pub const KEY_ORDERS_FOR_MULTI_JOIN_STREAM_ID: i32 = 25;
+pub const KEY_PAYMENTS_FOR_MULTI_JOIN_STREAM_ID: i32 = 26;
+pub const KEY_SHIPMENTS_FOR_MULTI_JOIN_STREAM_ID: i32 = 27;
+pub const MULTI_JOIN_ANALYTICS_EVENTS_STREAM_ID: i32 = 28;
+pub const ROUTE_ANALYTICS_RESULT_STREAM_ID: i32 = 29;
+pub const STANDARD_ANALYTICS_STREAM_ID: i32 = 30;
+pub const WRITE_HIGH_VALUE_ANALYTICS_STREAM_ID: i32 = 31;
+pub const WRITE_STANDARD_ANALYTICS_STREAM_ID: i32 = 32;
+pub const ANALYZE_ANALYTICS_SUBSTREAM_STREAM_ID: i32 = 33;
+pub const BUILD_SUBSTREAM_ANALYTICS_RESULT_STREAM_ID: i32 = 34;
 
 pub const ANALYTICS_FUNCTIONS_CONNECTOR_ID: i32 = 1;
 pub const LOCAL_CRON_CONNECTOR_ID: i32 = 3;
@@ -79,9 +79,9 @@ pub const ORDER_PROCESSED_ENDPOINT_ID: i32 = 14;
 #[derive(Clone, Debug, Serialize)]
 #[serde(default, rename_all = "camelCase")]
 pub struct Streams {
-    pub analytics_schedule: InputStreamConfig,
     pub consume_order_processed: InputStreamConfig,
     pub count_order_processed: ProcessStreamConfig,
+    pub analytics_schedule: InputStreamConfig,
     pub analytics_orders: InputStreamConfig,
     pub analytics_payments: InputStreamConfig,
     pub analytics_shipments: InputStreamConfig,
@@ -95,6 +95,9 @@ pub struct Streams {
     pub merge_cycle_analytics: MergeStreamConfig,
     pub split_cycle_analytics: SplitStreamConfig,
     pub write_cycle_analytics: SinkStreamConfig,
+    pub invoke_analytics_substream: MapStreamConfig,
+    pub substream_analytics_input: InputStreamConfig,
+    pub write_substream_analytics: SinkStreamConfig,
     pub join_order_payment_analytics: JoinStreamConfig,
     pub key_orders_for_join: KeyByStreamConfig,
     pub key_payments_for_join: KeyByStreamConfig,
@@ -110,17 +113,14 @@ pub struct Streams {
     pub write_standard_analytics: SinkStreamConfig,
     pub analyze_analytics_substream: SubStreamConfig,
     pub build_substream_analytics_result: MapStreamConfig,
-    pub invoke_analytics_substream: MapStreamConfig,
-    pub substream_analytics_input: InputStreamConfig,
-    pub write_substream_analytics: SinkStreamConfig,
 }
 
 // Preserve Serde's field order for positional formats and diagnostics. The
 // sorted lookup table avoids generating a giant string-matching function.
 const STREAM_CONFIG_FIELDS: &[&str] = &[
-    "analyticsSchedule",
     "consumeOrderProcessed",
     "countOrderProcessed",
+    "analyticsSchedule",
     "analyticsOrders",
     "analyticsPayments",
     "analyticsShipments",
@@ -134,6 +134,9 @@ const STREAM_CONFIG_FIELDS: &[&str] = &[
     "mergeCycleAnalytics",
     "splitCycleAnalytics",
     "writeCycleAnalytics",
+    "invokeAnalyticsSubstream",
+    "substreamAnalyticsInput",
+    "writeSubstreamAnalytics",
     "joinOrderPaymentAnalytics",
     "keyOrdersForJoin",
     "keyPaymentsForJoin",
@@ -149,46 +152,43 @@ const STREAM_CONFIG_FIELDS: &[&str] = &[
     "writeStandardAnalytics",
     "analyzeAnalyticsSubstream",
     "buildSubstreamAnalyticsResult",
-    "invokeAnalyticsSubstream",
-    "substreamAnalyticsInput",
-    "writeSubstreamAnalytics",
 ];
 
 const STREAM_CONFIG_FIELD_LOOKUP: &[(&str, usize)] = &[
     ("advanceCycleAnalytics", 8),
     ("analyticsOrders", 3),
     ("analyticsPayments", 4),
-    ("analyticsSchedule", 0),
+    ("analyticsSchedule", 2),
     ("analyticsShipments", 5),
-    ("analyzeAnalyticsSubstream", 29),
-    ("buildSubstreamAnalyticsResult", 30),
+    ("analyzeAnalyticsSubstream", 32),
+    ("buildSubstreamAnalyticsResult", 33),
     ("completeCycleAnalytics", 9),
-    ("consumeOrderProcessed", 1),
+    ("consumeOrderProcessed", 0),
     ("continueCycleAnalytics", 10),
-    ("countOrderProcessed", 2),
+    ("countOrderProcessed", 1),
     ("cycleAnalyticsInput", 11),
     ("cycleAnalyticsLink", 12),
-    ("highValueAnalytics", 20),
-    ("invokeAnalyticsSubstream", 31),
-    ("joinOrderPaymentAnalytics", 16),
-    ("keyOrdersForJoin", 17),
-    ("keyOrdersForMultiJoin", 21),
-    ("keyPaymentsForJoin", 18),
-    ("keyPaymentsForMultiJoin", 22),
-    ("keyShipmentsForMultiJoin", 23),
+    ("highValueAnalytics", 23),
+    ("invokeAnalyticsSubstream", 16),
+    ("joinOrderPaymentAnalytics", 19),
+    ("keyOrdersForJoin", 20),
+    ("keyOrdersForMultiJoin", 24),
+    ("keyPaymentsForJoin", 21),
+    ("keyPaymentsForMultiJoin", 25),
+    ("keyShipmentsForMultiJoin", 26),
     ("mergeCycleAnalytics", 13),
-    ("multiJoinAnalyticsEvents", 24),
-    ("routeAnalyticsResult", 25),
+    ("multiJoinAnalyticsEvents", 27),
+    ("routeAnalyticsResult", 28),
     ("splitAnalyticsOrders", 6),
     ("splitAnalyticsPayments", 7),
     ("splitCycleAnalytics", 14),
-    ("standardAnalytics", 26),
-    ("substreamAnalyticsInput", 32),
+    ("standardAnalytics", 29),
+    ("substreamAnalyticsInput", 17),
     ("writeCycleAnalytics", 15),
-    ("writeHighValueAnalytics", 27),
-    ("writeJoinedAnalytics", 19),
-    ("writeStandardAnalytics", 28),
-    ("writeSubstreamAnalytics", 33),
+    ("writeHighValueAnalytics", 30),
+    ("writeJoinedAnalytics", 22),
+    ("writeStandardAnalytics", 31),
+    ("writeSubstreamAnalytics", 18),
 ];
 
 struct StreamConfigField(Option<usize>);
@@ -292,9 +292,9 @@ impl Streams {
         &mut self, index: usize, map: &mut M,
     ) -> Result<(), M::Error> {
         match index {
-            0 => self.analytics_schedule = map.next_value::<InputStreamConfig>()?,
-            1 => self.consume_order_processed = map.next_value::<InputStreamConfig>()?,
-            2 => self.count_order_processed = map.next_value::<ProcessStreamConfig>()?,
+            0 => self.consume_order_processed = map.next_value::<InputStreamConfig>()?,
+            1 => self.count_order_processed = map.next_value::<ProcessStreamConfig>()?,
+            2 => self.analytics_schedule = map.next_value::<InputStreamConfig>()?,
             3 => self.analytics_orders = map.next_value::<InputStreamConfig>()?,
             4 => self.analytics_payments = map.next_value::<InputStreamConfig>()?,
             5 => self.analytics_shipments = map.next_value::<InputStreamConfig>()?,
@@ -308,22 +308,22 @@ impl Streams {
             13 => self.merge_cycle_analytics = map.next_value::<MergeStreamConfig>()?,
             14 => self.split_cycle_analytics = map.next_value::<SplitStreamConfig>()?,
             15 => self.write_cycle_analytics = map.next_value::<SinkStreamConfig>()?,
-            16 => self.join_order_payment_analytics = map.next_value::<JoinStreamConfig>()?,
-            17 => self.key_orders_for_join = map.next_value::<KeyByStreamConfig>()?,
-            18 => self.key_payments_for_join = map.next_value::<KeyByStreamConfig>()?,
-            19 => self.write_joined_analytics = map.next_value::<SinkStreamConfig>()?,
-            20 => self.high_value_analytics = map.next_value::<WhenStreamConfig>()?,
-            21 => self.key_orders_for_multi_join = map.next_value::<KeyByStreamConfig>()?,
-            22 => self.key_payments_for_multi_join = map.next_value::<KeyByStreamConfig>()?,
-            23 => self.key_shipments_for_multi_join = map.next_value::<KeyByStreamConfig>()?,
-            24 => self.multi_join_analytics_events = map.next_value::<MultiJoinStreamConfig>()?,
-            25 => self.route_analytics_result = map.next_value::<CaseStreamConfig>()?,
-            26 => self.standard_analytics = map.next_value::<WhenStreamConfig>()?,
-            27 => self.write_high_value_analytics = map.next_value::<SinkStreamConfig>()?,
-            28 => self.write_standard_analytics = map.next_value::<SinkStreamConfig>()?,
-            29 => self.analyze_analytics_substream = map.next_value::<SubStreamConfig>()?,
-            30 => self.build_substream_analytics_result = map.next_value::<MapStreamConfig>()?,
-            31 => self.invoke_analytics_substream = map.next_value::<MapStreamConfig>()?,
+            16 => self.invoke_analytics_substream = map.next_value::<MapStreamConfig>()?,
+            17 => self.substream_analytics_input = map.next_value::<InputStreamConfig>()?,
+            18 => self.write_substream_analytics = map.next_value::<SinkStreamConfig>()?,
+            19 => self.join_order_payment_analytics = map.next_value::<JoinStreamConfig>()?,
+            20 => self.key_orders_for_join = map.next_value::<KeyByStreamConfig>()?,
+            21 => self.key_payments_for_join = map.next_value::<KeyByStreamConfig>()?,
+            22 => self.write_joined_analytics = map.next_value::<SinkStreamConfig>()?,
+            23 => self.high_value_analytics = map.next_value::<WhenStreamConfig>()?,
+            24 => self.key_orders_for_multi_join = map.next_value::<KeyByStreamConfig>()?,
+            25 => self.key_payments_for_multi_join = map.next_value::<KeyByStreamConfig>()?,
+            26 => self.key_shipments_for_multi_join = map.next_value::<KeyByStreamConfig>()?,
+            27 => self.multi_join_analytics_events = map.next_value::<MultiJoinStreamConfig>()?,
+            28 => self.route_analytics_result = map.next_value::<CaseStreamConfig>()?,
+            29 => self.standard_analytics = map.next_value::<WhenStreamConfig>()?,
+            30 => self.write_high_value_analytics = map.next_value::<SinkStreamConfig>()?,
+            31 => self.write_standard_analytics = map.next_value::<SinkStreamConfig>()?,
             _ => unreachable!("stream field index belongs to another part"),
         }
         Ok(())
@@ -334,13 +334,13 @@ impl Streams {
         &mut self, seq: &mut S,
     ) -> Result<(), S::Error> {
         if let Some(value) = seq.next_element::<InputStreamConfig>()? {
-            self.analytics_schedule = value;
-        }
-        if let Some(value) = seq.next_element::<InputStreamConfig>()? {
             self.consume_order_processed = value;
         }
         if let Some(value) = seq.next_element::<ProcessStreamConfig>()? {
             self.count_order_processed = value;
+        }
+        if let Some(value) = seq.next_element::<InputStreamConfig>()? {
+            self.analytics_schedule = value;
         }
         if let Some(value) = seq.next_element::<InputStreamConfig>()? {
             self.analytics_orders = value;
@@ -381,6 +381,15 @@ impl Streams {
         if let Some(value) = seq.next_element::<SinkStreamConfig>()? {
             self.write_cycle_analytics = value;
         }
+        if let Some(value) = seq.next_element::<MapStreamConfig>()? {
+            self.invoke_analytics_substream = value;
+        }
+        if let Some(value) = seq.next_element::<InputStreamConfig>()? {
+            self.substream_analytics_input = value;
+        }
+        if let Some(value) = seq.next_element::<SinkStreamConfig>()? {
+            self.write_substream_analytics = value;
+        }
         if let Some(value) = seq.next_element::<JoinStreamConfig>()? {
             self.join_order_payment_analytics = value;
         }
@@ -420,15 +429,6 @@ impl Streams {
         if let Some(value) = seq.next_element::<SinkStreamConfig>()? {
             self.write_standard_analytics = value;
         }
-        if let Some(value) = seq.next_element::<SubStreamConfig>()? {
-            self.analyze_analytics_substream = value;
-        }
-        if let Some(value) = seq.next_element::<MapStreamConfig>()? {
-            self.build_substream_analytics_result = value;
-        }
-        if let Some(value) = seq.next_element::<MapStreamConfig>()? {
-            self.invoke_analytics_substream = value;
-        }
         Ok(())
     }
     #[inline(never)]
@@ -436,8 +436,8 @@ impl Streams {
         &mut self, index: usize, map: &mut M,
     ) -> Result<(), M::Error> {
         match index {
-            32 => self.substream_analytics_input = map.next_value::<InputStreamConfig>()?,
-            33 => self.write_substream_analytics = map.next_value::<SinkStreamConfig>()?,
+            32 => self.analyze_analytics_substream = map.next_value::<SubStreamConfig>()?,
+            33 => self.build_substream_analytics_result = map.next_value::<MapStreamConfig>()?,
             _ => unreachable!("stream field index belongs to another part"),
         }
         Ok(())
@@ -447,11 +447,11 @@ impl Streams {
     fn read_stream_seq_part_1<'de, S: serde::de::SeqAccess<'de>>(
         &mut self, seq: &mut S,
     ) -> Result<(), S::Error> {
-        if let Some(value) = seq.next_element::<InputStreamConfig>()? {
-            self.substream_analytics_input = value;
+        if let Some(value) = seq.next_element::<SubStreamConfig>()? {
+            self.analyze_analytics_substream = value;
         }
-        if let Some(value) = seq.next_element::<SinkStreamConfig>()? {
-            self.write_substream_analytics = value;
+        if let Some(value) = seq.next_element::<MapStreamConfig>()? {
+            self.build_substream_analytics_result = value;
         }
         Ok(())
     }
@@ -460,12 +460,6 @@ impl Streams {
 impl Default for Streams {
     fn default() -> Self {
         Self {
-            analytics_schedule: InputStreamConfig { stream: StreamConfig::new(ANALYTICS_SCHEDULE_STREAM_ID, "Analytics Schedule").with_graph(
-    ANALYTICS_SERVICE_ID, 0, [],
-    Some("AutomationJob"),
-    None::<String>,
-    -1905_f64, -497_f64,
-).with_pipeline("analytics"), endpoint_id: ANALYTICS_SCHEDULE_ENDPOINT_ID },
             consume_order_processed: InputStreamConfig { stream: StreamConfig::new(CONSUME_ORDER_PROCESSED_STREAM_ID, "Consume Order Processed").with_graph(
     ANALYTICS_SERVICE_ID, COUNT_ORDER_PROCESSED_STREAM_ID, [],
     Some("OrderProcessed"),
@@ -478,6 +472,12 @@ impl Default for Streams {
     None::<String>,
     -1695_f64, -518_f64,
 ).with_pipeline("analytics"), pattern: ProcessPattern::Undefined },
+            analytics_schedule: InputStreamConfig { stream: StreamConfig::new(ANALYTICS_SCHEDULE_STREAM_ID, "Analytics Schedule").with_graph(
+    ANALYTICS_SERVICE_ID, 0, [],
+    Some("AutomationJob"),
+    None::<String>,
+    -1905_f64, -497_f64,
+).with_pipeline("analyticsSchedule"), endpoint_id: ANALYTICS_SCHEDULE_ENDPOINT_ID },
             analytics_orders: InputStreamConfig { stream: StreamConfig::new(ANALYTICS_ORDERS_STREAM_ID, "Analytics Orders").with_graph(
     ANALYTICS_SERVICE_ID, 0, [],
     Some("AnalyticsEvent"),
@@ -556,6 +556,24 @@ impl Default for Streams {
     None::<String>,
     -545_f64, -2204_f64,
 ).with_pipeline("cycleAnalytics"), endpoint_id: CYCLE_ANALYTICS_RESULT_ENDPOINT_ID },
+            invoke_analytics_substream: MapStreamConfig::from(StreamConfig::new(INVOKE_ANALYTICS_SUBSTREAM_STREAM_ID, "Invoke Analytics Substream").with_graph(
+    ANALYTICS_SERVICE_ID, SUBSTREAM_ANALYTICS_INPUT_STREAM_ID, [],
+    Some("AnalyticsResult"),
+    None::<String>,
+    -1740_f64, -2530_f64,
+).with_pipeline("invokeSubstreamAnalytics")),
+            substream_analytics_input: InputStreamConfig { stream: StreamConfig::new(SUBSTREAM_ANALYTICS_INPUT_STREAM_ID, "Substream Analytics Input").with_graph(
+    ANALYTICS_SERVICE_ID, 0, [],
+    Some("AnalyticsEvent"),
+    None::<String>,
+    -2362_f64, -2530_f64,
+).with_pipeline("invokeSubstreamAnalytics"), endpoint_id: SUBSTREAM_ANALYTICS_INPUT_ENDPOINT_ID },
+            write_substream_analytics: SinkStreamConfig { stream: StreamConfig::new(WRITE_SUBSTREAM_ANALYTICS_STREAM_ID, "Write Substream Analytics").with_graph(
+    ANALYTICS_SERVICE_ID, INVOKE_ANALYTICS_SUBSTREAM_STREAM_ID, [],
+    Some("AnalyticsResult"),
+    None::<String>,
+    -1110_f64, -2530_f64,
+).with_pipeline("invokeSubstreamAnalytics"), endpoint_id: SUBSTREAM_ANALYTICS_RESULT_ENDPOINT_ID },
             join_order_payment_analytics: JoinStreamConfig { stream: StreamConfig::new(JOIN_ORDER_PAYMENT_ANALYTICS_STREAM_ID, "Join Order Payment Analytics").with_graph(
     ANALYTICS_SERVICE_ID, KEY_ORDERS_FOR_JOIN_STREAM_ID, [KEY_PAYMENTS_FOR_JOIN_STREAM_ID],
     Some("AnalyticsResult"),
@@ -646,24 +664,6 @@ impl Default for Streams {
     None::<String>,
     -1110_f64, -2860_f64,
 ).with_pipeline("substreamAnalytics")),
-            invoke_analytics_substream: MapStreamConfig::from(StreamConfig::new(INVOKE_ANALYTICS_SUBSTREAM_STREAM_ID, "Invoke Analytics Substream").with_graph(
-    ANALYTICS_SERVICE_ID, SUBSTREAM_ANALYTICS_INPUT_STREAM_ID, [],
-    Some("AnalyticsResult"),
-    None::<String>,
-    -1740_f64, -2530_f64,
-).with_pipeline("substreamAnalytics")),
-            substream_analytics_input: InputStreamConfig { stream: StreamConfig::new(SUBSTREAM_ANALYTICS_INPUT_STREAM_ID, "Substream Analytics Input").with_graph(
-    ANALYTICS_SERVICE_ID, 0, [],
-    Some("AnalyticsEvent"),
-    None::<String>,
-    -2362_f64, -2530_f64,
-).with_pipeline("substreamAnalytics"), endpoint_id: SUBSTREAM_ANALYTICS_INPUT_ENDPOINT_ID },
-            write_substream_analytics: SinkStreamConfig { stream: StreamConfig::new(WRITE_SUBSTREAM_ANALYTICS_STREAM_ID, "Write Substream Analytics").with_graph(
-    ANALYTICS_SERVICE_ID, INVOKE_ANALYTICS_SUBSTREAM_STREAM_ID, [],
-    Some("AnalyticsResult"),
-    None::<String>,
-    -1110_f64, -2530_f64,
-).with_pipeline("substreamAnalytics"), endpoint_id: SUBSTREAM_ANALYTICS_RESULT_ENDPOINT_ID },
         }
     }
 }
@@ -671,9 +671,9 @@ impl Default for Streams {
 impl Streams {
     fn runtime_configs(&self) -> Vec<RuntimeStreamConfig> {
         vec![
-            self.analytics_schedule.clone().into(),
             self.consume_order_processed.clone().into(),
             self.count_order_processed.clone().into(),
+            self.analytics_schedule.clone().into(),
             self.analytics_orders.clone().into(),
             self.analytics_payments.clone().into(),
             self.analytics_shipments.clone().into(),
@@ -687,6 +687,9 @@ impl Streams {
             self.merge_cycle_analytics.clone().into(),
             self.split_cycle_analytics.clone().into(),
             self.write_cycle_analytics.clone().into(),
+            self.invoke_analytics_substream.clone().into(),
+            self.substream_analytics_input.clone().into(),
+            self.write_substream_analytics.clone().into(),
             self.join_order_payment_analytics.clone().into(),
             self.key_orders_for_join.clone().into(),
             self.key_payments_for_join.clone().into(),
@@ -702,9 +705,6 @@ impl Streams {
             self.write_standard_analytics.clone().into(),
             self.analyze_analytics_substream.clone().into(),
             self.build_substream_analytics_result.clone().into(),
-            self.invoke_analytics_substream.clone().into(),
-            self.substream_analytics_input.clone().into(),
-            self.write_substream_analytics.clone().into(),
         ]
     }
 }

@@ -47,3 +47,25 @@ pub async fn make_map_to_order_state(
 ) -> RuntimeResult<MapToOrderState> {
     Ok(MapToOrderState)
 }
+
+#[cfg(test)]
+#[path = "../test_support.rs"]
+mod test_support;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use super::test_support::*;
+
+    #[tokio::test]
+    async fn timeout_preserves_order_identity_and_total() {
+        let order = Order { id: "order-1".into(), customer_id: String::new(), items: vec![], total_amount: 24.0, created_at: Utc::now(), trace_id: String::new() };
+        let out = Recording::default();
+        MapToOrderState.map(context(), &stream(), &order, &out).await;
+        let results = out.take();
+        assert_eq!(results.len(), 1);
+        assert_eq!((&results[0].order_id[..], &results[0].status[..]), ("order-1", "TIMED_OUT"));
+        assert_eq!(results[0].total_amount, 24.0);
+        assert!(results[0].confirmed_items.is_empty());
+    }
+}

@@ -2845,6 +2845,7 @@ dependencies = [
  "servicelib-gorundebug",
  "tokio",
  "tonic",
+ "tower 0.5.3",
  "tracing",
  "uuid",
 ]

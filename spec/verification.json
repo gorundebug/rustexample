@@ -1,0 +1,1173 @@
+{
+  "schemaVersion": "1.0",
+  "tasks": {
+    "analyticsservice/rust/analytics/CountOrderProcessed/operator": {
+      "commands": [
+        "cargo test --workspace --all-targets"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "cbb972b24572358426294abf577f293bf8c711173c826a39f487614ffb322171"
+    },
+    "analyticsservice/rust/cron/AnalyticsScheduleSource/source": {
+      "commands": [
+        "cargo test --workspace --all-targets"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "228a6bab3c7a66517aecf47ee0372382c4bc65d7dbd5e48e5d8ba2994283af3d"
+    },
+    "analyticsservice/rust/cycleanalytics/AdvanceCycleAnalytics/operator": {
+      "commands": [
+        "cargo test --workspace --all-targets"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "0f7511c9e0ced0de0e12b52bca4761e90f7f62f0bcf7e2e22ff3d622c3012d25"
+    },
+    "analyticsservice/rust/cycleanalytics/CompleteCycleAnalytics/operator": {
+      "commands": [
+        "cargo test --workspace --all-targets"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "f2c7ccd81885f2b2d1a669336656b3f5ea82178b6597de3d0e8181401c499bec"
+    },
+    "analyticsservice/rust/cycleanalytics/ContinueCycleAnalytics/operator": {
+      "commands": [
+        "cargo test --workspace --all-targets"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "b290cf638143ec09cae1a0d12f9c39548a3847da1445915d102e23b3e8d5a9a7"
+    },
+    "analyticsservice/rust/endpoint/AnalyticsOrdersSource/source": {
+      "commands": [
+        "cargo test --workspace --all-targets"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "7641b8c1b587a29e33fa0d37553a1b41baa5673c9c9314cfec6f53f6b601de0b"
+    },
+    "analyticsservice/rust/endpoint/AnalyticsPaymentsSource/source": {
+      "commands": [
+        "cargo test --workspace --all-targets"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "fe07d41f0f4fdd7e5355aa4f3fc22395881b7dc5394a7b1e3c3b7a80df28514d"
+    },
+    "analyticsservice/rust/endpoint/AnalyticsShipmentsSource/source": {
+      "commands": [
+        "cargo test --workspace --all-targets"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "bb2f87a46e7961956887d0ec2bbf3177c42feae5f83787898a8b643858903425"
+    },
+    "analyticsservice/rust/endpoint/CycleAnalyticsInputSource/source": {
+      "commands": [
+        "cargo test --workspace --all-targets"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "78fcc30ca5cc6f4ecc254f52bb0ab3324caa82022bf2fd52a0f6bbaf25156eb8"
+    },
+    "analyticsservice/rust/endpoint/CycleAnalyticsResultSink/sink": {
+      "commands": [
+        "cargo test --workspace --all-targets"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "aad38e8af7768886876c2c2e7d7bc2943103d98cf6935226b3bbca1fe3c78c03"
+    },
+    "analyticsservice/rust/endpoint/HighValueAnalyticsSink/sink": {
+      "commands": [
+        "cargo test --workspace --all-targets"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "709cc381fb03fae670ad841760c469b45bbfa2af2332f702d9e270c021a4916c"
+    },
+    "analyticsservice/rust/endpoint/JoinedAnalyticsSink/sink": {
+      "commands": [
+        "cargo test --workspace --all-targets"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "72f62b0f9ef79032071ee7f6ff5d6f3d0d9c7a38f43db136691452c5ffe08e32"
+    },
+    "analyticsservice/rust/endpoint/OrderProcessedEndpointSource/source": {
+      "commands": [
+        "cargo test --workspace --all-targets"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "ee48e2beecef7df384f2ed164273020f3e4059c39db87655ceb1cd6cfd3cc5e7"
+    },
+    "analyticsservice/rust/endpoint/StandardAnalyticsSink/sink": {
+      "commands": [
+        "cargo test --workspace --all-targets"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "e5368416145c29316801ddb74b9fd85f0d22d12f3f0c506be465390ce964ad46"
+    },
+    "analyticsservice/rust/endpoint/SubstreamAnalyticsInputSource/source": {
+      "commands": [
+        "cargo test --workspace --all-targets"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "29940f400cad026852ff1d8e5ba46b38ef953116bc9beea55c466fa67841f3c5"
+    },
+    "analyticsservice/rust/endpoint/SubstreamAnalyticsResultSink/sink": {
+      "commands": [
+        "cargo test --workspace --all-targets"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "a952e0946e8e17457909b0627fafd592514511ff09f93f2c8a5cc85811e831ab"
+    },
+    "analyticsservice/rust/joinanalytics/JoinOrderPaymentAnalytics/operator": {
+      "commands": [
+        "cargo test --workspace --all-targets"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "edec8fd30e91169fa0ce2c5ef211081cf515255dff342edfc7122b246b6e4bec"
+    },
+    "analyticsservice/rust/joinanalytics/KeyOrdersForJoin/operator": {
+      "commands": [
+        "cargo test --workspace --all-targets"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "9ee665ed4b7c7df679095cb8253c1567e07559e1b21b91c3073130489c98b72e"
+    },
+    "analyticsservice/rust/joinanalytics/KeyPaymentsForJoin/operator": {
+      "commands": [
+        "cargo test --workspace --all-targets"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "b4e0e926db17b6b281d1957b4bbf62c3ca78a2fe2a4006606aa1f8bc0adf46e0"
+    },
+    "analyticsservice/rust/multijoinanalytics/KeyOrdersForMultiJoin/operator": {
+      "commands": [
+        "cargo test --workspace --all-targets"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "84880383af93e9136d99fdd76537cdd06cb94aa49d98099fd32e21679450e3a9"
+    },
+    "analyticsservice/rust/multijoinanalytics/KeyPaymentsForMultiJoin/operator": {
+      "commands": [
+        "cargo test --workspace --all-targets"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "50ec01ff4bb84880121198d2509c5a6dce818448dbfb39538dfbc2f235bbf15d"
+    },
+    "analyticsservice/rust/multijoinanalytics/KeyShipmentsForMultiJoin/operator": {
+      "commands": [
+        "cargo test --workspace --all-targets"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "55054be71f490fd9ed7758502fb2d594980c5600007348354b1864b51b5bf44f"
+    },
+    "analyticsservice/rust/multijoinanalytics/MultiJoinAnalyticsEvents/operator": {
+      "commands": [
+        "cargo test --workspace --all-targets"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "666b952729ef463d2c9320f0a950845c488fd18be609a93d326190bac1d3a772"
+    },
+    "analyticsservice/rust/multijoinanalytics/RouteAnalyticsResult/operator": {
+      "commands": [
+        "cargo test --workspace --all-targets"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "afd830cc10d93c676c3af951f531857de6b478374b6bab41bedb490dcf597434"
+    },
+    "analyticsservice/rust/substreamanalytics/BuildSubstreamAnalyticsResult/operator": {
+      "commands": [
+        "cargo test --workspace --all-targets"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "950f99bd90d190f82eaa84ecff44de124975bc227e5ad57519b1fc5d4e092c3f"
+    },
+    "analyticsservice/rust/substreamanalytics/InvokeAnalyticsSubstream/operator": {
+      "commands": [
+        "cargo test --workspace --all-targets"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "163be0124f47a5c60ea00a837f8ea8b69804cebe7a956157dda871dad27c7934"
+    },
+    "automationservice/golang/activity/ActivityJobEndpointSink/sink": {
+      "commands": [
+        "make test"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "10beb80467c6a607ec5ec3761e9ca62de0bdb74c86367c31e3cd84934a2b33a5"
+    },
+    "automationservice/golang/activity/ActivityJobEndpointSource/source": {
+      "commands": [
+        "make test"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "ea670cd9b0dda1c1a030d65a97d69156aa30ac42b3ef500d0ff0e418f680f938"
+    },
+    "automationservice/golang/activity/FanoutActivityAEndpointSink/sink": {
+      "commands": [
+        "make test"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "b19882d2ac1bb828f1e7c00e4f1f57d0860ea9529561e8c866e134b8dd6a8ed5"
+    },
+    "automationservice/golang/activity/FanoutActivityAEndpointSource/source": {
+      "commands": [
+        "make test"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "8a1eade4f46e1c4bec7b4f214ac3187efe20477e712f0ab5c307c960328ee4a6"
+    },
+    "automationservice/golang/activity/FanoutActivityBEndpointSink/sink": {
+      "commands": [
+        "make test"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "77e78b3a34b5c50a8668c1fbc347a0866cd3769ef02a48d2c7a2fa61a896c815"
+    },
+    "automationservice/golang/activity/FanoutActivityBEndpointSource/source": {
+      "commands": [
+        "make test"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "d62d1cfaf93f01c281ed6db5d92696cba9ce67e139a4462e5f9efef0434a3fa3"
+    },
+    "automationservice/golang/activity/FanoutActivityCEndpointSink/sink": {
+      "commands": [
+        "make test"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "8093f33257a4c5539d55be5eb7216942c88d2010de3453d9fb4d59f7436562a8"
+    },
+    "automationservice/golang/activity/FanoutActivityCEndpointSource/source": {
+      "commands": [
+        "make test"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "af7deb0b57385705318121354c81c52b93d13aae7cbbf954d83ff4aea7e79b28"
+    },
+    "automationservice/golang/activity/SequentialActivityAEndpointSink/sink": {
+      "commands": [
+        "make test"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "22984070143d5f83b6b2c55c0830c9d88e7002ee6ecb7126016bb8e3d79a455f"
+    },
+    "automationservice/golang/activity/SequentialActivityAEndpointSource/source": {
+      "commands": [
+        "make test"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "583bc71183dc7378ccba62bf0862f87bfcfec0ee40178667b14fff54e01cae79"
+    },
+    "automationservice/golang/activity/SequentialActivityBEndpointSink/sink": {
+      "commands": [
+        "make test"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "ab7ffbaaaa9de6b3c305374b230c39e0238d81ccba210a89b62a4f6c5b1f6c64"
+    },
+    "automationservice/golang/activity/SequentialActivityBEndpointSource/source": {
+      "commands": [
+        "make test"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "10234e17780451f70cbdd825b3719e92c81997a049727f781edb501deda1101a"
+    },
+    "automationservice/golang/activity/TemporalActivityScheduleSource/source": {
+      "commands": [
+        "make test"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "045dd2a8b6ed321d4bafcf861c8f7cb918d3c1e5b0ebd2b8db4fce09a9e307de"
+    },
+    "automationservice/golang/automation/ActivityPause/operator": {
+      "commands": [
+        "make test"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "70163cd746a719c46b9f0f53195d563784168977ae97e26e1dc750ccdebc7c0b"
+    },
+    "automationservice/golang/automation/ObserveActivityResult/operator": {
+      "commands": [
+        "make test"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "17152748909ad210bd765318e7913d43a296505e6260267772d9606cccdaf381"
+    },
+    "automationservice/golang/automation/ObserveFanoutActivityB/operator": {
+      "commands": [
+        "make test"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "986c7235fbd802b57ff1137ec90a520cd3d4e701812c097c39ce3070723940ea"
+    },
+    "automationservice/golang/automation/ObserveFanoutActivityC/operator": {
+      "commands": [
+        "make test"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "55db1ecce000eb949272eba242e83027dd815316f57c1b440450c0a400aac50f"
+    },
+    "automationservice/golang/automation/ObserveWorkflowResult/operator": {
+      "commands": [
+        "make test"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "fcd6b67e8749bee2928ac9f1a160a8b5fc817fd1e74914bc6504e00ea2b21d45"
+    },
+    "automationservice/golang/automation/ProcessActivityJob/operator": {
+      "commands": [
+        "make test"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "c12367bbcdbdbcebb8c4f641f0650ba69d5fdf1ce02aa2849a0bdf063591380a"
+    },
+    "automationservice/golang/automation/ProcessFanoutActivityA/operator": {
+      "commands": [
+        "make test"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "62f209a29318ffed3cefc53428ff910a6a8333d47c6645453626595630c7b227"
+    },
+    "automationservice/golang/automation/ProcessFanoutActivityB/operator": {
+      "commands": [
+        "make test"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "710b8dfd36c107cf669744d0e93f924704db13bbf994b8cdafa85f8a1ce27cd4"
+    },
+    "automationservice/golang/automation/ProcessFanoutActivityC/operator": {
+      "commands": [
+        "make test"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "bb134ee340055ee94172d945dbae75c8c1bf4644ed46e7f8e88e6ca197094add"
+    },
+    "automationservice/golang/automation/ProcessScheduledActivity/operator": {
+      "commands": [
+        "make test"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "c15533379e0e35aa918e8793415d77c5491deb2c395d2612f754a294e9219cb5"
+    },
+    "automationservice/golang/automation/ProcessScheduledWorkflow/operator": {
+      "commands": [
+        "make test"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "9a3dd3a61bd885562c0b13e803e83654d01832173a7cd8f91ce5b89de42d8e20"
+    },
+    "automationservice/golang/automation/ProcessSequentialActivityA/operator": {
+      "commands": [
+        "make test"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "1ac2dc261280ed0cb3e7d05cb454f2fbfda67f4767aa612c138c3e53831e7db8"
+    },
+    "automationservice/golang/automation/ProcessSequentialActivityB/operator": {
+      "commands": [
+        "make test"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "7c3c24814be1e995662256696c286ab2f25a55181ac3c313a5d595a3fa8e7f81"
+    },
+    "automationservice/golang/automation/ProcessWorkflowJob/operator": {
+      "commands": [
+        "make test"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "4955b6ea1a52fdcfd04bff0b675d393caeacabaf37cce2d91d3b8a9ce98aac10"
+    },
+    "automationservice/golang/automation/ScheduledActivityPause/operator": {
+      "commands": [
+        "make test"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "f1f9dc143a869d0da064d9adcd5fa949ee776ebac8ab0b5ea1e9b550b8ee3771"
+    },
+    "automationservice/golang/automation/ScheduledWorkflowPause/operator": {
+      "commands": [
+        "make test"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "14f07b93a0ce73c8228429d06a052c7ba2b96387d1f08a64a1850c91facdf8b7"
+    },
+    "automationservice/golang/automation/WorkflowPause/operator": {
+      "commands": [
+        "make test"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "874282f724e2ba468224ec33152952c7039dcd3d4bbba470cd198dd21e2a89a7"
+    },
+    "automationservice/golang/cron/LocalScheduleSource/source": {
+      "commands": [
+        "make test"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "d379c6c2b067137763ce3fccbe1ae2f520447c6b3708cf084b63c5abfb6d065d"
+    },
+    "automationservice/golang/workflow/FanoutWorkflowJobEndpointSink/sink": {
+      "commands": [
+        "make test"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "14aba130c6b9b1a84052e13e5edb4d0b7c87440867a3e668a202b6501c3c22f3"
+    },
+    "automationservice/golang/workflow/FanoutWorkflowJobEndpointSource/source": {
+      "commands": [
+        "make test"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "450b1953fea1a45a6ec9fb1f1c5be8d69e395e1de0faf1e4b05ed872755529f0"
+    },
+    "automationservice/golang/workflow/TemporalWorkflowScheduleSource/source": {
+      "commands": [
+        "make test"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "0959adf5826ca3eda342a774d485ad425a8ced18d751817ef36af95728d3320c"
+    },
+    "automationservice/golang/workflow/WorkflowJobEndpointSink/sink": {
+      "commands": [
+        "make test"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "b0e1fddccd9fa74f50589f481ebb382fd3a595b10d417c32eeec0a8b10877c5d"
+    },
+    "automationservice/golang/workflow/WorkflowJobEndpointSource/source": {
+      "commands": [
+        "make test"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "cb5425d6c9b89aff1fe6db629f82f58f4c575a4922b1cdd9d86cf11183c8b600"
+    },
+    "inventoryservice/rust/endpoint/ProcessOrderItemSource/source": {
+      "commands": [
+        "cargo test --workspace --all-targets"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "71cd85750ce9ec730d50f6d4a4c945d46189388e7483bc3e3fdf0f72feeec06f"
+    },
+    "inventoryservice/rust/inventoryItem/GetInventoryItemData/operator": {
+      "commands": [
+        "cargo test --workspace --all-targets"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "c904f9e982dcee320bc6cf2e6254c153562c6ca0b34ca922fd5abc505b8057e0"
+    },
+    "inventoryservice/rust/inventoryItem/GetInventoryItemError/operator": {
+      "commands": [
+        "cargo test --workspace --all-targets"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "0084c2f23e8a1569f6466dbc7c2952c3b3e505256480092a135fe8f781673b09"
+    },
+    "orderservice/rust/endpoint/OrderProcessedEndpointSink/sink": {
+      "commands": [
+        "cargo test --workspace --all-targets"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "9f724426137d5a2098b62bf9e0c6bbad363cf3623377ade635918173a3e04462"
+    },
+    "orderservice/rust/endpoint/ProcessOrderItemSink/sink": {
+      "commands": [
+        "cargo test --workspace --all-targets"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "c9c986271882f93950453344ff045be22cf569d2e234bb571fd82f94344f6bd9"
+    },
+    "orderservice/rust/endpoint/ProcessOrderSource/source": {
+      "commands": [
+        "cargo test --workspace --all-targets"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "fcf2fcf094b309c5509a894b3fd30731e6af84e3a5ff3ac0c04d9a6c4d09740e"
+    },
+    "orderservice/rust/order/MapOrderItemResultToOrderState/operator": {
+      "commands": [
+        "cargo test --workspace --all-targets"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "d7d70eb0cfeefb491172e82b400fed9bb2b5a12cd3dbd1022e66649bea00a960"
+    },
+    "orderservice/rust/order/MapToOrderProcessed/operator": {
+      "commands": [
+        "cargo test --workspace --all-targets"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "b38259f279ad2b47a8a230965ecc23ae7f8f67169be6c8654df6f13f133d60c7"
+    },
+    "orderservice/rust/order/MapToOrderState/operator": {
+      "commands": [
+        "cargo test --workspace --all-targets"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "e38b75ceebad6e90b2a1c01b6337d64486c6ad871ff0303969157721a780bf7e"
+    },
+    "orderservice/rust/order/ProcessOrderItems/operator": {
+      "commands": [
+        "cargo test --workspace --all-targets"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "3829d1862d3064f197550b886e1bf77fe8a2598caeeb38f29f63f1d328f8f343"
+    },
+    "orderservice/rust/order/SoftDeadline/operator": {
+      "commands": [
+        "cargo test --workspace --all-targets"
+      ],
+      "results": [
+        {
+          "argv": [
+            "make",
+            "test"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "sourceFingerprint": "6b59863d4a1cfb23842b407e8fc2e1a7db302a69f728cfa7f1faeba0d7798aa3",
+      "taskFingerprint": "18977f95813c91360a02360b84e119789411a8cccdf58237c9eb0eb5b8d11d7e"
+    }
+  }
+}

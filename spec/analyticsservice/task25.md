@@ -1,4 +1,4 @@
-# Task 25/26: `InvokeAnalyticsSubstream`
+# Task 25/26: `StandardAnalyticsSink`
 
 > Rules: [`spec/rules.md`](../rules.md)
 
@@ -7,31 +7,31 @@ Paths and commands below are relative to the generated project root.
 | Field | Value |
 |-------|-------|
 | Language | `Rust` |
-| Kind | `map` |
-| File | `analyticsservice/src/internal/functions/substreamanalytics/invoke_analytics_substream.rs` |
+| Kind | `custom-sink` |
+| File | `analyticsservice/src/internal/functions/endpoint/standard_analytics_sink.rs` |
 | Service | `Analytics Service` |
 
 
 ## Behaviour
 
-Invoke the service-local analytics SubStream and emit its returned result.
+Validate analytics results routed to the standard Case branch.
 
 
 
 
 ## Stream types
-- Input: `AnalyticsEvent` — `analyticsservice/src/internal/types/analytics_event.rs`
+- Input: `AnalyticsResult` — `analyticsservice/src/internal/types/analytics_result.rs`
 - Output: `AnalyticsResult` — `analyticsservice/src/internal/types/analytics_result.rs`
 
 ## Checklist
 
-- [ ] Read [`spec/rules.md`](../rules.md), especially the `Rust` section
-- [ ] Open `analyticsservice/src/internal/functions/substreamanalytics/invoke_analytics_substream.rs` and preserve its generated contract
-- [ ] Inspect input type `AnalyticsEvent` in `analyticsservice/src/internal/types/analytics_event.rs`
-- [ ] Inspect output type `AnalyticsResult` in `analyticsservice/src/internal/types/analytics_result.rs`
-- [ ] Implement the Rust function without changing its generated trait contract
-- [ ] Preserve `MessageContext` and await collector, sender and result operations
-- [ ] Add meaningful `#[cfg(test)]` coverage in the user-owned function module
-- [ ] Run `cargo test --workspace --all-targets`
-- [ ] Re-read this checklist
-- [ ] Append to `spec/progress.md`: `- [x] analyticsservice/task25.md — InvokeAnalyticsSubstream — Rust — done`
+- [x] Read [`spec/rules.md`](../rules.md), especially the `Rust` section
+- [x] Open `analyticsservice/src/internal/functions/endpoint/standard_analytics_sink.rs` and preserve its generated contract
+- [x] Inspect input type `AnalyticsResult` in `analyticsservice/src/internal/types/analytics_result.rs`
+- [x] Inspect output type `AnalyticsResult` in `analyticsservice/src/internal/types/analytics_result.rs`
+- [x] Implement the Rust function without changing its generated trait contract
+- [x] Preserve `MessageContext` and await collector, sender and result operations
+- [x] Add meaningful `#[cfg(test)]` coverage in the user-owned function module
+- [x] Run `cargo test --workspace --all-targets`
+- [x] Re-read this checklist
+- [x] Append to `spec/progress.md`: `- [x] analyticsservice/task25.md — StandardAnalyticsSink — Rust — done`

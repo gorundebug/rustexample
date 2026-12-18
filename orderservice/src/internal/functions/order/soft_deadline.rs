@@ -55,3 +55,22 @@ pub async fn make_soft_deadline(
     }));
     Ok(SoftDeadline { margin })
 }
+
+#[cfg(test)]
+#[path = "../test_support.rs"]
+mod test_support;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use super::test_support::*;
+
+    #[tokio::test]
+    async fn uses_configured_margin_and_never_waits_past_deadline() {
+        let function = SoftDeadline { margin: std::sync::Arc::new(std::sync::atomic::AtomicU64::new(250)) };
+        let order = Order { id: "order-1".into(), customer_id: String::new(), items: vec![], total_amount: 0.0, created_at: chrono::Utc::now(), trace_id: String::new() };
+        assert_eq!(function.duration(context(), &stream(), &order).await, Duration::from_millis(250));
+        let expired = MessageContext::with_deadline(tokio::time::Instant::now());
+        assert_eq!(function.duration(expired, &stream(), &order).await, Duration::ZERO);
+    }
+}

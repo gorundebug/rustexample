@@ -64,3 +64,13 @@ pub async fn make_order_processed_endpoint_sink(
 ) -> RuntimeResult<OrderProcessedEndpointSink> {
     Ok(OrderProcessedEndpointSink)
 }
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn chooses_stable_order_id_as_kafka_key() {
+        let value = OrderProcessed { order_id: "order-1".into(), ..Default::default() };
+        assert_eq!(OrderProcessedEndpointSink.get_stream_id(&MessageContext::default(), &value), "order-1");
+    }
+}

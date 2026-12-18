@@ -1,4 +1,4 @@
-# Task 19/26: `MultiJoinAnalyticsEvents`
+# Task 19/26: `KeyOrdersForMultiJoin`
 
 > Rules: [`spec/rules.md`](../rules.md)
 
@@ -7,32 +7,32 @@ Paths and commands below are relative to the generated project root.
 | Field | Value |
 |-------|-------|
 | Language | `Rust` |
-| Kind | `multiJoin` |
-| File | `analyticsservice/src/internal/functions/multijoinanalytics/multi_join_analytics_events.rs` |
+| Kind | `keyBy` |
+| File | `analyticsservice/src/internal/functions/multijoinanalytics/key_orders_for_multi_join.rs` |
 | Service | `Analytics Service` |
 
 
 ## Behaviour
 
-Combine matching order, payment, and shipment analytics events.
+Key the order analytics event for the multi-way join.
 
 
 
 
 ## Stream types
 - Input: `AnalyticsEvent` — `analyticsservice/src/internal/types/analytics_event.rs`
-- Output: `AnalyticsResult` — `analyticsservice/src/internal/types/analytics_result.rs`
+- Output: `AnalyticsEvent` — `analyticsservice/src/internal/types/analytics_event.rs`
 - Key: `AnalyticsKey` — `analyticsservice/src/internal/types/analytics_key.generated.rs`
 
 ## Checklist
 
-- [ ] Read [`spec/rules.md`](../rules.md), especially the `Rust` section
-- [ ] Open `analyticsservice/src/internal/functions/multijoinanalytics/multi_join_analytics_events.rs` and preserve its generated contract
-- [ ] Inspect input type `AnalyticsEvent` in `analyticsservice/src/internal/types/analytics_event.rs`
-- [ ] Inspect output type `AnalyticsResult` in `analyticsservice/src/internal/types/analytics_result.rs`
-- [ ] Implement the Rust function without changing its generated trait contract
-- [ ] Preserve `MessageContext` and await collector, sender and result operations
-- [ ] Add meaningful `#[cfg(test)]` coverage in the user-owned function module
-- [ ] Run `cargo test --workspace --all-targets`
-- [ ] Re-read this checklist
-- [ ] Append to `spec/progress.md`: `- [x] analyticsservice/task19.md — MultiJoinAnalyticsEvents — Rust — done`
+- [x] Read [`spec/rules.md`](../rules.md), especially the `Rust` section
+- [x] Open `analyticsservice/src/internal/functions/multijoinanalytics/key_orders_for_multi_join.rs` and preserve its generated contract
+- [x] Inspect input type `AnalyticsEvent` in `analyticsservice/src/internal/types/analytics_event.rs`
+- [x] Inspect output type `AnalyticsEvent` in `analyticsservice/src/internal/types/analytics_event.rs`
+- [x] Implement the Rust function without changing its generated trait contract
+- [x] Preserve `MessageContext` and await collector, sender and result operations
+- [x] Add meaningful `#[cfg(test)]` coverage in the user-owned function module
+- [x] Run `cargo test --workspace --all-targets`
+- [x] Re-read this checklist
+- [x] Append to `spec/progress.md`: `- [x] analyticsservice/task19.md — KeyOrdersForMultiJoin — Rust — done`

@@ -45,3 +45,28 @@ pub async fn make_get_inventory_item_error(
 ) -> RuntimeResult<GetInventoryItemError> {
     Ok(GetInventoryItemError)
 }
+
+#[cfg(test)]
+#[path = "../test_support.rs"]
+mod test_support;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use super::test_support::*;
+
+    #[tokio::test]
+    async fn preserves_request_identity_and_stock_failure() {
+        let item = example_model::types::OrderItem { order_id: "order-1".into(), item_id: "item-1".into(), sku: "SKU-1".into(), quantity: 3, unit_price: 12.5 };
+        let failure = InventoryFailure { item, available_qty: 2 };
+        let out = Recording::default();
+        GetInventoryItemError.map(context(), &stream(), &failure, &out).await;
+        let results = out.take();
+        assert_eq!(results.len(), 1);
+        let result = &results[0];
+        assert_eq!((&result.order_id[..], &result.item_id[..], &result.sku[..]), ("order-1", "item-1", "SKU-1"));
+        assert_eq!((result.requested_qty, result.available_qty, result.reserved), (3, 2, false));
+        assert_eq!(result.status, "OUT_OF_STOCK");
+        assert_eq!(result.unit_price, 12.5);
+    }
+}

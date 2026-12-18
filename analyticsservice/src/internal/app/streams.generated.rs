@@ -19,8 +19,8 @@ where
 }
 
 pub struct ServiceStreams {
-    pub analytics_schedule: Arc<InputStream<String, (), String>>,
     pub consume_order_processed: Arc<InputStream<OrderProcessed, OrderProcessed, String>>,
+    pub analytics_schedule: Arc<InputStream<String, (), String>>,
     pub analytics_orders: Arc<InputStream<AnalyticsEvent, (), String>>,
     pub analytics_payments: Arc<InputStream<AnalyticsEvent, (), String>>,
     pub analytics_shipments: Arc<InputStream<AnalyticsEvent, (), String>>,
@@ -36,6 +36,8 @@ pub struct ServiceStreams {
     pub complete_cycle_analytics: Stream<AnalyticsEvent>,
     pub continue_cycle_analytics: Stream<AnalyticsEvent>,
     pub write_cycle_analytics: Arc<SinkStream<AnalyticsEvent, String>>,
+    pub invoke_analytics_substream: Stream<AnalyticsResult>,
+    pub write_substream_analytics: Arc<SinkStream<AnalyticsResult, String>>,
     pub key_orders_for_join: Stream<KeyValue<String, AnalyticsEvent>>,
     pub key_payments_for_join: Stream<KeyValue<String, AnalyticsEvent>>,
     pub join_order_payment_analytics: Stream<AnalyticsResult>,
@@ -51,15 +53,13 @@ pub struct ServiceStreams {
     pub write_standard_analytics: Arc<SinkStream<AnalyticsResult, String>>,
     pub analyze_analytics_substream: Arc<SubStream<AnalyticsEvent, AnalyticsResult>>,
     pub build_substream_analytics_result: Stream<AnalyticsResult>,
-    pub invoke_analytics_substream: Stream<AnalyticsResult>,
-    pub write_substream_analytics: Arc<SinkStream<AnalyticsResult, String>>,
 }
 
 // Partial state exists only while the graph is being constructed.
 #[derive(Default)]
 struct ServiceStreamsBuilder {
-    analytics_schedule: Option<Arc<InputStream<String, (), String>>>,
     consume_order_processed: Option<Arc<InputStream<OrderProcessed, OrderProcessed, String>>>,
+    analytics_schedule: Option<Arc<InputStream<String, (), String>>>,
     analytics_orders: Option<Arc<InputStream<AnalyticsEvent, (), String>>>,
     analytics_payments: Option<Arc<InputStream<AnalyticsEvent, (), String>>>,
     analytics_shipments: Option<Arc<InputStream<AnalyticsEvent, (), String>>>,
@@ -75,6 +75,8 @@ struct ServiceStreamsBuilder {
     complete_cycle_analytics: Option<Stream<AnalyticsEvent>>,
     continue_cycle_analytics: Option<Stream<AnalyticsEvent>>,
     write_cycle_analytics: Option<Arc<SinkStream<AnalyticsEvent, String>>>,
+    invoke_analytics_substream: Option<Stream<AnalyticsResult>>,
+    write_substream_analytics: Option<Arc<SinkStream<AnalyticsResult, String>>>,
     key_orders_for_join: Option<Stream<KeyValue<String, AnalyticsEvent>>>,
     key_payments_for_join: Option<Stream<KeyValue<String, AnalyticsEvent>>>,
     join_order_payment_analytics: Option<Stream<AnalyticsResult>>,
@@ -90,8 +92,6 @@ struct ServiceStreamsBuilder {
     write_standard_analytics: Option<Arc<SinkStream<AnalyticsResult, String>>>,
     analyze_analytics_substream: Option<Arc<SubStream<AnalyticsEvent, AnalyticsResult>>>,
     build_substream_analytics_result: Option<Stream<AnalyticsResult>>,
-    invoke_analytics_substream: Option<Stream<AnalyticsResult>>,
-    write_substream_analytics: Option<Arc<SinkStream<AnalyticsResult, String>>>,
 }
 
 #[inline(never)]
@@ -110,8 +110,8 @@ fn stream_builder_take<T>(value: &mut Option<T>, name: &str) -> RuntimeResult<T>
 
 
 struct StreamCompletionPart0 {
-    analytics_schedule: Arc<InputStream<String, (), String>>,
     consume_order_processed: Arc<InputStream<OrderProcessed, OrderProcessed, String>>,
+    analytics_schedule: Arc<InputStream<String, (), String>>,
     analytics_orders: Arc<InputStream<AnalyticsEvent, (), String>>,
     analytics_payments: Arc<InputStream<AnalyticsEvent, (), String>>,
     analytics_shipments: Arc<InputStream<AnalyticsEvent, (), String>>,
@@ -127,6 +127,8 @@ struct StreamCompletionPart0 {
     complete_cycle_analytics: Stream<AnalyticsEvent>,
     continue_cycle_analytics: Stream<AnalyticsEvent>,
     write_cycle_analytics: Arc<SinkStream<AnalyticsEvent, String>>,
+    invoke_analytics_substream: Stream<AnalyticsResult>,
+    write_substream_analytics: Arc<SinkStream<AnalyticsResult, String>>,
     key_orders_for_join: Stream<KeyValue<String, AnalyticsEvent>>,
     key_payments_for_join: Stream<KeyValue<String, AnalyticsEvent>>,
     join_order_payment_analytics: Stream<AnalyticsResult>,
@@ -140,13 +142,11 @@ struct StreamCompletionPart0 {
     standard_analytics: Stream<AnalyticsResult>,
     write_high_value_analytics: Arc<SinkStream<AnalyticsResult, String>>,
     write_standard_analytics: Arc<SinkStream<AnalyticsResult, String>>,
-    analyze_analytics_substream: Arc<SubStream<AnalyticsEvent, AnalyticsResult>>,
-    build_substream_analytics_result: Stream<AnalyticsResult>,
 }
 
 struct StreamCompletionPart1 {
-    invoke_analytics_substream: Stream<AnalyticsResult>,
-    write_substream_analytics: Arc<SinkStream<AnalyticsResult, String>>,
+    analyze_analytics_substream: Arc<SubStream<AnalyticsEvent, AnalyticsResult>>,
+    build_substream_analytics_result: Stream<AnalyticsResult>,
 }
 
 
@@ -187,14 +187,14 @@ impl ServiceStreamsBuilder {
         self.cycle_analytics_link = Some(
             link::create(&config.streams.cycle_analytics_link, environment.clone())
         );
-        self.analytics_schedule = Some(
-            input::create(&config.streams.analytics_schedule, environment.clone())
-        );
         self.consume_order_processed = Some(
             input::create(&config.streams.consume_order_processed, environment.clone())
         );
         self.count_order_processed = Some(
             process::create(&config.streams.count_order_processed, environment.clone())
+        );
+        self.analytics_schedule = Some(
+            input::create(&config.streams.analytics_schedule, environment.clone())
         );
         self.analytics_orders = Some(
             input::create(&config.streams.analytics_orders, environment.clone())
@@ -231,6 +231,15 @@ impl ServiceStreamsBuilder {
         );
         self.write_cycle_analytics = Some(
             sink::create(&config.streams.write_cycle_analytics, environment.clone())?
+        );
+        self.substream_analytics_input = Some(
+            input::create(&config.streams.substream_analytics_input, environment.clone())
+        );
+        self.invoke_analytics_substream = Some(
+            map::create(&config.streams.invoke_analytics_substream, environment.clone())
+        );
+        self.write_substream_analytics = Some(
+            sink::create(&config.streams.write_substream_analytics, environment.clone())?
         );
         self.key_orders_for_join = Some(
             keyby::create(&config.streams.key_orders_for_join, environment.clone())
@@ -273,15 +282,6 @@ impl ServiceStreamsBuilder {
         self.write_standard_analytics = Some(
             sink::create(&config.streams.write_standard_analytics, environment.clone())?
         );
-        self.analyze_analytics_substream = Some(
-            substream::create(&config.streams.analyze_analytics_substream, environment.clone())
-        );
-        self.build_substream_analytics_result = Some(
-            map::create(&config.streams.build_substream_analytics_result, environment.clone())
-        );
-        self.substream_analytics_input = Some(
-            input::create(&config.streams.substream_analytics_input, environment.clone())
-        );
         Ok(())
     }
 
@@ -290,9 +290,6 @@ impl ServiceStreamsBuilder {
         let _ = (config, functions);
         let _collector_bound_consume_order_processed = (*stream_builder_ref(&self.consume_order_processed, "consume_order_processed")?).set_source_typed(&(*stream_builder_ref(&self.count_order_processed, "count_order_processed")?))?;
         let _collector_bound_cycle_analytics_link = (*stream_builder_ref(&self.cycle_analytics_link, "cycle_analytics_link")?).set_source_typed(&(*stream_builder_ref(&self.continue_cycle_analytics, "continue_cycle_analytics")?))?;
-        let _collector_bound_analyze_analytics_substream = (*stream_builder_ref(&self.analyze_analytics_substream, "analyze_analytics_substream")?).set_source_typed(&(*stream_builder_ref(&self.build_substream_analytics_result, "build_substream_analytics_result")?))?;
-        let operator_build_substream_analytics_result = Arc::new(servicelib::operators::map::MapStream::from_collector(_collector_bound_analyze_analytics_substream.clone(), functions.build_substream_analytics_result.clone()));
-        let _collector_build_substream_analytics_result = (*stream_builder_ref(&self.analyze_analytics_substream, "analyze_analytics_substream")?).stream().try_set_typed_consumer(Arc::clone(&operator_build_substream_analytics_result), config.streams.build_substream_analytics_result.stream.id)?;
         let operator_write_standard_analytics = Arc::clone(&(*stream_builder_ref(&self.write_standard_analytics, "write_standard_analytics")?));
         let _collector_write_standard_analytics = (*stream_builder_ref(&self.standard_analytics, "standard_analytics")?).try_set_typed_consumer(Arc::clone(&operator_write_standard_analytics), config.streams.write_standard_analytics.stream.id)?;
         let operator_write_high_value_analytics = Arc::clone(&(*stream_builder_ref(&self.write_high_value_analytics, "write_high_value_analytics")?));
@@ -318,6 +315,10 @@ impl ServiceStreamsBuilder {
         let _collector_key_payments_for_join = (*stream_builder_ref(&self.split_analytics_payments, "split_analytics_payments")?)[0].try_set_typed_consumer(Arc::clone(&operator_key_payments_for_join), config.streams.key_payments_for_join.stream.id)?;
         let operator_key_orders_for_join = Arc::new(servicelib::operators::keyby::KeyByStream::from_collector(_collector_join_order_payment_analytics_0.clone(), functions.key_orders_for_join.clone()));
         let _collector_key_orders_for_join = (*stream_builder_ref(&self.split_analytics_orders, "split_analytics_orders")?)[0].try_set_typed_consumer(Arc::clone(&operator_key_orders_for_join), config.streams.key_orders_for_join.stream.id)?;
+        let operator_write_substream_analytics = Arc::clone(&(*stream_builder_ref(&self.write_substream_analytics, "write_substream_analytics")?));
+        let _collector_write_substream_analytics = (*stream_builder_ref(&self.invoke_analytics_substream, "invoke_analytics_substream")?).try_set_typed_consumer(Arc::clone(&operator_write_substream_analytics), config.streams.write_substream_analytics.stream.id)?;
+        let operator_invoke_analytics_substream = Arc::new(servicelib::operators::map::MapStream::from_collector(_collector_write_substream_analytics.clone(), functions.invoke_analytics_substream.clone()));
+        let _collector_invoke_analytics_substream = (*stream_builder_ref(&self.substream_analytics_input, "substream_analytics_input")?).stream().try_set_typed_consumer(Arc::clone(&operator_invoke_analytics_substream), config.streams.invoke_analytics_substream.stream.id)?;
         let operator_write_cycle_analytics = Arc::clone(&(*stream_builder_ref(&self.write_cycle_analytics, "write_cycle_analytics")?));
         let _collector_write_cycle_analytics = (*stream_builder_ref(&self.complete_cycle_analytics, "complete_cycle_analytics")?).try_set_typed_consumer(Arc::clone(&operator_write_cycle_analytics), config.streams.write_cycle_analytics.stream.id)?;
         let operator_continue_cycle_analytics = Arc::new(servicelib::operators::filter::FilterStream::from_collector(_collector_bound_cycle_analytics_link.clone(), functions.continue_cycle_analytics.clone()));
@@ -348,11 +349,11 @@ impl ServiceStreamsBuilder {
         functions: &ServiceFunctions,
     ) -> RuntimeResult<()> {
         let _ = (config, environment, functions);
-        self.invoke_analytics_substream = Some(
-            map::create(&config.streams.invoke_analytics_substream, environment.clone())
+        self.analyze_analytics_substream = Some(
+            substream::create(&config.streams.analyze_analytics_substream, environment.clone())
         );
-        self.write_substream_analytics = Some(
-            sink::create(&config.streams.write_substream_analytics, environment.clone())?
+        self.build_substream_analytics_result = Some(
+            map::create(&config.streams.build_substream_analytics_result, environment.clone())
         );
         Ok(())
     }
@@ -360,10 +361,9 @@ impl ServiceStreamsBuilder {
     #[inline(never)]
     fn connect_part_1(&self, config: &Config, functions: &ServiceFunctions) -> RuntimeResult<()> {
         let _ = (config, functions);
-        let operator_write_substream_analytics = Arc::clone(&(*stream_builder_ref(&self.write_substream_analytics, "write_substream_analytics")?));
-        let _collector_write_substream_analytics = (*stream_builder_ref(&self.invoke_analytics_substream, "invoke_analytics_substream")?).try_set_typed_consumer(Arc::clone(&operator_write_substream_analytics), config.streams.write_substream_analytics.stream.id)?;
-        let operator_invoke_analytics_substream = Arc::new(servicelib::operators::map::MapStream::from_collector(_collector_write_substream_analytics.clone(), functions.invoke_analytics_substream.clone()));
-        let _collector_invoke_analytics_substream = (*stream_builder_ref(&self.substream_analytics_input, "substream_analytics_input")?).stream().try_set_typed_consumer(Arc::clone(&operator_invoke_analytics_substream), config.streams.invoke_analytics_substream.stream.id)?;
+        let _collector_bound_analyze_analytics_substream = (*stream_builder_ref(&self.analyze_analytics_substream, "analyze_analytics_substream")?).set_source_typed(&(*stream_builder_ref(&self.build_substream_analytics_result, "build_substream_analytics_result")?))?;
+        let operator_build_substream_analytics_result = Arc::new(servicelib::operators::map::MapStream::from_collector(_collector_bound_analyze_analytics_substream.clone(), functions.build_substream_analytics_result.clone()));
+        let _collector_build_substream_analytics_result = (*stream_builder_ref(&self.analyze_analytics_substream, "analyze_analytics_substream")?).stream().try_set_typed_consumer(Arc::clone(&operator_build_substream_analytics_result), config.streams.build_substream_analytics_result.stream.id)?;
         Ok(())
     }
 
@@ -371,8 +371,8 @@ impl ServiceStreamsBuilder {
     #[inline(never)]
     fn complete_part_0(&mut self) -> RuntimeResult<StreamCompletionPart0> {
         Ok(StreamCompletionPart0 {
-            analytics_schedule: stream_builder_take(&mut self.analytics_schedule, "analytics_schedule")?,
             consume_order_processed: stream_builder_take(&mut self.consume_order_processed, "consume_order_processed")?,
+            analytics_schedule: stream_builder_take(&mut self.analytics_schedule, "analytics_schedule")?,
             analytics_orders: stream_builder_take(&mut self.analytics_orders, "analytics_orders")?,
             analytics_payments: stream_builder_take(&mut self.analytics_payments, "analytics_payments")?,
             analytics_shipments: stream_builder_take(&mut self.analytics_shipments, "analytics_shipments")?,
@@ -388,6 +388,8 @@ impl ServiceStreamsBuilder {
             complete_cycle_analytics: stream_builder_take(&mut self.complete_cycle_analytics, "complete_cycle_analytics")?,
             continue_cycle_analytics: stream_builder_take(&mut self.continue_cycle_analytics, "continue_cycle_analytics")?,
             write_cycle_analytics: stream_builder_take(&mut self.write_cycle_analytics, "write_cycle_analytics")?,
+            invoke_analytics_substream: stream_builder_take(&mut self.invoke_analytics_substream, "invoke_analytics_substream")?,
+            write_substream_analytics: stream_builder_take(&mut self.write_substream_analytics, "write_substream_analytics")?,
             key_orders_for_join: stream_builder_take(&mut self.key_orders_for_join, "key_orders_for_join")?,
             key_payments_for_join: stream_builder_take(&mut self.key_payments_for_join, "key_payments_for_join")?,
             join_order_payment_analytics: stream_builder_take(&mut self.join_order_payment_analytics, "join_order_payment_analytics")?,
@@ -401,16 +403,14 @@ impl ServiceStreamsBuilder {
             standard_analytics: stream_builder_take(&mut self.standard_analytics, "standard_analytics")?,
             write_high_value_analytics: stream_builder_take(&mut self.write_high_value_analytics, "write_high_value_analytics")?,
             write_standard_analytics: stream_builder_take(&mut self.write_standard_analytics, "write_standard_analytics")?,
-            analyze_analytics_substream: stream_builder_take(&mut self.analyze_analytics_substream, "analyze_analytics_substream")?,
-            build_substream_analytics_result: stream_builder_take(&mut self.build_substream_analytics_result, "build_substream_analytics_result")?,
         })
     }
 
     #[inline(never)]
     fn complete_part_1(&mut self) -> RuntimeResult<StreamCompletionPart1> {
         Ok(StreamCompletionPart1 {
-            invoke_analytics_substream: stream_builder_take(&mut self.invoke_analytics_substream, "invoke_analytics_substream")?,
-            write_substream_analytics: stream_builder_take(&mut self.write_substream_analytics, "write_substream_analytics")?,
+            analyze_analytics_substream: stream_builder_take(&mut self.analyze_analytics_substream, "analyze_analytics_substream")?,
+            build_substream_analytics_result: stream_builder_take(&mut self.build_substream_analytics_result, "build_substream_analytics_result")?,
         })
     }
 
@@ -419,8 +419,8 @@ impl ServiceStreamsBuilder {
         let part_0 = self.complete_part_0()?;
         let part_1 = self.complete_part_1()?;
         Ok(ServiceStreams {
-            analytics_schedule: part_0.analytics_schedule,
             consume_order_processed: part_0.consume_order_processed,
+            analytics_schedule: part_0.analytics_schedule,
             analytics_orders: part_0.analytics_orders,
             analytics_payments: part_0.analytics_payments,
             analytics_shipments: part_0.analytics_shipments,
@@ -436,6 +436,8 @@ impl ServiceStreamsBuilder {
             complete_cycle_analytics: part_0.complete_cycle_analytics,
             continue_cycle_analytics: part_0.continue_cycle_analytics,
             write_cycle_analytics: part_0.write_cycle_analytics,
+            invoke_analytics_substream: part_0.invoke_analytics_substream,
+            write_substream_analytics: part_0.write_substream_analytics,
             key_orders_for_join: part_0.key_orders_for_join,
             key_payments_for_join: part_0.key_payments_for_join,
             join_order_payment_analytics: part_0.join_order_payment_analytics,
@@ -449,10 +451,8 @@ impl ServiceStreamsBuilder {
             standard_analytics: part_0.standard_analytics,
             write_high_value_analytics: part_0.write_high_value_analytics,
             write_standard_analytics: part_0.write_standard_analytics,
-            analyze_analytics_substream: part_0.analyze_analytics_substream,
-            build_substream_analytics_result: part_0.build_substream_analytics_result,
-            invoke_analytics_substream: part_1.invoke_analytics_substream,
-            write_substream_analytics: part_1.write_substream_analytics,
+            analyze_analytics_substream: part_1.analyze_analytics_substream,
+            build_substream_analytics_result: part_1.build_substream_analytics_result,
         })
     }
 }

@@ -10,7 +10,7 @@ use super::service_generated::{
     GeneratedService, ServiceFunctions, ServiceMakers,
 };
 use crate::internal::config::Config;
-use crate::internal::functions::InvokeAnalyticsSubstream;
+use crate::internal::functions::{InvokeAnalyticsSubstreamDependencies, make_invoke_analytics_substream};
 
 /// User-owned service extension surface. Generated graph and transport wiring
 /// live in `service.generated.rs`, so graph changes never add concrete entity
@@ -32,9 +32,11 @@ impl Service {
             .substreams
             .get_analyze_analytics_substream_substream();
         makers.invoke_analytics_substream =
-            std::sync::Arc::new(move |_context, _config, _environment| {
-                let substream = substream.clone();
-                Box::pin(async move { Ok(InvokeAnalyticsSubstream::new(substream)) })
+            std::sync::Arc::new(move |context, config, environment| {
+                let dependencies = InvokeAnalyticsSubstreamDependencies {
+                    analyze_analytics_substream: substream.clone(),
+                };
+                Box::pin(make_invoke_analytics_substream(context, config, environment, Some(dependencies)))
             });
         Ok(())
     }

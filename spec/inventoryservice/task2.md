@@ -29,13 +29,13 @@ The example starts with SKU-001: 100, SKU-002: 50, and SKU-003: 25.
 
 ## Checklist
 
-- [ ] Read [`spec/rules.md`](../rules.md), especially the `Rust` section
-- [ ] Open `inventoryservice/src/internal/functions/inventory_item/get_inventory_item_data.rs` and preserve its generated contract
-- [ ] Inspect input type `OrderItem` in `model_rust/src/types/order_item.rs`
-- [ ] Inspect output type `OrderItemResult` in `model_rust/src/types/order_item_result.rs`
-- [ ] Implement the Rust function without changing its generated trait contract
-- [ ] Preserve `MessageContext` and await collector, sender and result operations
-- [ ] Add meaningful `#[cfg(test)]` coverage in the user-owned function module
-- [ ] Run `cargo test --workspace --all-targets`
-- [ ] Re-read this checklist
-- [ ] Append to `spec/progress.md`: `- [x] inventoryservice/task2.md — GetInventoryItemData — Rust — done`
+- [x] Read [`spec/rules.md`](../rules.md), especially the `Rust` section
+- [x] Open `inventoryservice/src/internal/functions/inventory_item/get_inventory_item_data.rs` and preserve its generated contract
+- [x] Inspect input type `OrderItem` in `model_rust/src/types/order_item.rs`
+- [x] Inspect output type `OrderItemResult` in `model_rust/src/types/order_item_result.rs`
+- [x] Implement the Rust function without changing its generated trait contract
+- [x] Preserve `MessageContext` and await collector, sender and result operations
+- [x] Add meaningful `#[cfg(test)]` coverage in the user-owned function module
+- [x] Run `cargo test --workspace --all-targets`
+- [x] Re-read this checklist
+- [x] Append to `spec/progress.md`: `- [x] inventoryservice/task2.md — GetInventoryItemData — Rust — done`
