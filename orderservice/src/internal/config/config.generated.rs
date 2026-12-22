@@ -6,12 +6,12 @@ use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 
-use servicelib::api::{DataConnectorType, DataType, Environment, GrpcMethodType, HTTPMethodType, JoinStorageType, JoinType, KafkaSaslMechanism, KafkaSecurityProtocol, LogLevel, ProcessPattern, ScheduleMissedRunPolicy, ScheduleOverlapPolicy, TypeDefinitionFormat};
+use servicelib::api::{DataConnectorType, DataType, Environment, GrpcMethodType, HTTPMethodType, JoinType, KafkaSaslMechanism, KafkaSecurityProtocol, LogLevel, ProcessPattern, ScheduleMissedRunPolicy, ScheduleOverlapPolicy, TypeDefinitionFormat};
 use servicelib::runtime::config::{
     CallSemantics, Config as ServiceConfigContract, CycleLinkStreamConfig,
     DelayStreamConfig, FilterStreamConfig, FlatMapIterableStreamConfig,
     FlatMapStreamConfig, InputStreamConfig, JoinStreamConfig, KeyByStreamConfig,
-    LinkConfig, MapStreamConfig, MergeStreamConfig, MultiJoinStreamConfig,
+    LinkConfig, ConvertStreamConfig, MapStreamConfig, MergeStreamConfig, MultiJoinStreamConfig,
     ModuleConfig, PoolConfig, ProcessStreamConfig, RuntimeDataConnectorConfig,
     RuntimeEndpointConfig, RuntimeStreamConfig, ServiceConfig, SinkStreamConfig, QueryStreamConfig,
     SplitStreamConfig, StreamConfig, WhenStreamConfig, CaseStreamConfig, SubStreamConfig,
@@ -24,17 +24,18 @@ use servicelib::runtime::config::{
 use super::custom::CustomConfig;
 
 pub const ORDER_SERVICE_ID: i32 = 4;
-pub const MAP_ORDER_ITEM_RESULT_TO_ORDER_STATE_STREAM_ID: i32 = 79;
-pub const MAP_TO_ORDER_PROCESSED_STREAM_ID: i32 = 80;
-pub const MAP_TO_ORDER_STATE_STREAM_ID: i32 = 81;
-pub const MERGE_RESULTS_STREAM_ID: i32 = 82;
-pub const PROCESS_ORDER_STREAM_ID: i32 = 83;
-pub const PROCESS_ORDER_ITEM_STREAM_ID: i32 = 84;
-pub const PROCESS_ORDER_ITEMS_STREAM_ID: i32 = 85;
-pub const PUBLISH_ORDER_PROCESSED_STREAM_ID: i32 = 86;
-pub const SOFT_DEADLINE_STREAM_ID: i32 = 87;
-pub const SPLIT_ORDER_RESULT_STREAM_ID: i32 = 88;
-pub const SPLIT_PIPELINE_STREAM_ID: i32 = 89;
+pub const CONVERT_ORDER_STREAM_ID: i32 = 79;
+pub const MAP_ORDER_ITEM_RESULT_TO_ORDER_STATE_STREAM_ID: i32 = 80;
+pub const MAP_TO_ORDER_PROCESSED_STREAM_ID: i32 = 81;
+pub const MAP_TO_ORDER_STATE_STREAM_ID: i32 = 82;
+pub const MERGE_RESULTS_STREAM_ID: i32 = 83;
+pub const PROCESS_ORDER_STREAM_ID: i32 = 84;
+pub const PROCESS_ORDER_ITEM_STREAM_ID: i32 = 85;
+pub const PROCESS_ORDER_ITEMS_STREAM_ID: i32 = 86;
+pub const PUBLISH_ORDER_PROCESSED_STREAM_ID: i32 = 87;
+pub const SOFT_DEADLINE_STREAM_ID: i32 = 88;
+pub const SPLIT_ORDER_RESULT_STREAM_ID: i32 = 89;
+pub const SPLIT_PIPELINE_STREAM_ID: i32 = 90;
 
 pub const INVENTORY_SERVICE_API_CONNECTOR_ID: i32 = 2;
 pub const ORDER_EVENTS_CONNECTOR_ID: i32 = 4;
@@ -47,6 +48,7 @@ pub const PROCESS_ORDER_ENDPOINT_ID: i32 = 15;
 #[derive(Clone, Debug, Serialize)]
 #[serde(default, rename_all = "camelCase")]
 pub struct Streams {
+    pub convert_order: ConvertStreamConfig,
     pub map_order_item_result_to_order_state: MapStreamConfig,
     pub map_to_order_processed: MapStreamConfig,
     pub map_to_order_state: MapStreamConfig,
@@ -63,6 +65,7 @@ pub struct Streams {
 // Preserve Serde's field order for positional formats and diagnostics. The
 // sorted lookup table avoids generating a giant string-matching function.
 const STREAM_CONFIG_FIELDS: &[&str] = &[
+    "convertOrder",
     "mapOrderItemResultToOrderState",
     "mapToOrderProcessed",
     "mapToOrderState",
@@ -77,17 +80,18 @@ const STREAM_CONFIG_FIELDS: &[&str] = &[
 ];
 
 const STREAM_CONFIG_FIELD_LOOKUP: &[(&str, usize)] = &[
-    ("mapOrderItemResultToOrderState", 0),
-    ("mapToOrderProcessed", 1),
-    ("mapToOrderState", 2),
-    ("mergeResults", 3),
-    ("processOrder", 4),
-    ("processOrderItem", 5),
-    ("processOrderItems", 6),
-    ("publishOrderProcessed", 7),
-    ("softDeadline", 8),
-    ("splitOrderResult", 9),
-    ("splitPipeline", 10),
+    ("convertOrder", 0),
+    ("mapOrderItemResultToOrderState", 1),
+    ("mapToOrderProcessed", 2),
+    ("mapToOrderState", 3),
+    ("mergeResults", 4),
+    ("processOrder", 5),
+    ("processOrderItem", 6),
+    ("processOrderItems", 7),
+    ("publishOrderProcessed", 8),
+    ("softDeadline", 9),
+    ("splitOrderResult", 10),
+    ("splitPipeline", 11),
 ];
 
 struct StreamConfigField(Option<usize>);
@@ -119,7 +123,7 @@ impl<'de> Deserialize<'de> for StreamConfigField {
                     Ok(index) if index < STREAM_CONFIG_FIELDS.len() => Ok(StreamConfigField(Some(index))),
                     _ => Err(E::invalid_value(
                         serde::de::Unexpected::Unsigned(value),
-                        &"field index 0 <= i < 11",
+                        &"field index 0 <= i < 12",
                     )),
                 }
             }
@@ -141,7 +145,7 @@ impl<'de> serde::de::Visitor<'de> for StreamsVisitor<'_> {
 
     #[inline(never)]
     fn visit_map<M: serde::de::MapAccess<'de>>(self, mut map: M) -> Result<(), M::Error> {
-        let mut seen = [false; 11];
+        let mut seen = [false; 12];
         while let Some(StreamConfigField(index)) = map.next_key::<StreamConfigField>()? {
             if let Some(index) = index {
                 if seen[index] {
@@ -189,17 +193,18 @@ impl Streams {
         &mut self, index: usize, map: &mut M,
     ) -> Result<(), M::Error> {
         match index {
-            0 => self.map_order_item_result_to_order_state = map.next_value::<MapStreamConfig>()?,
-            1 => self.map_to_order_processed = map.next_value::<MapStreamConfig>()?,
-            2 => self.map_to_order_state = map.next_value::<MapStreamConfig>()?,
-            3 => self.merge_results = map.next_value::<MergeStreamConfig>()?,
-            4 => self.process_order = map.next_value::<InputStreamConfig>()?,
-            5 => self.process_order_item = map.next_value::<SinkStreamConfig>()?,
-            6 => self.process_order_items = map.next_value::<FlatMapStreamConfig>()?,
-            7 => self.publish_order_processed = map.next_value::<SinkStreamConfig>()?,
-            8 => self.soft_deadline = map.next_value::<DelayStreamConfig>()?,
-            9 => self.split_order_result = map.next_value::<SplitStreamConfig>()?,
-            10 => self.split_pipeline = map.next_value::<SplitStreamConfig>()?,
+            0 => self.convert_order = map.next_value::<ConvertStreamConfig>()?,
+            1 => self.map_order_item_result_to_order_state = map.next_value::<MapStreamConfig>()?,
+            2 => self.map_to_order_processed = map.next_value::<MapStreamConfig>()?,
+            3 => self.map_to_order_state = map.next_value::<MapStreamConfig>()?,
+            4 => self.merge_results = map.next_value::<MergeStreamConfig>()?,
+            5 => self.process_order = map.next_value::<InputStreamConfig>()?,
+            6 => self.process_order_item = map.next_value::<SinkStreamConfig>()?,
+            7 => self.process_order_items = map.next_value::<FlatMapStreamConfig>()?,
+            8 => self.publish_order_processed = map.next_value::<SinkStreamConfig>()?,
+            9 => self.soft_deadline = map.next_value::<DelayStreamConfig>()?,
+            10 => self.split_order_result = map.next_value::<SplitStreamConfig>()?,
+            11 => self.split_pipeline = map.next_value::<SplitStreamConfig>()?,
             _ => unreachable!("stream field index belongs to another part"),
         }
         Ok(())
@@ -209,6 +214,9 @@ impl Streams {
     fn read_stream_seq_part_0<'de, S: serde::de::SeqAccess<'de>>(
         &mut self, seq: &mut S,
     ) -> Result<(), S::Error> {
+        if let Some(value) = seq.next_element::<ConvertStreamConfig>()? {
+            self.convert_order = value;
+        }
         if let Some(value) = seq.next_element::<MapStreamConfig>()? {
             self.map_order_item_result_to_order_state = value;
         }
@@ -249,6 +257,12 @@ impl Streams {
 impl Default for Streams {
     fn default() -> Self {
         Self {
+            convert_order: ConvertStreamConfig::from(StreamConfig::new(CONVERT_ORDER_STREAM_ID, "Convert Order").with_graph(
+    ORDER_SERVICE_ID, PROCESS_ORDER_STREAM_ID, [],
+    Some("Order"),
+    None::<String>,
+    -760_f64, -597_f64,
+).with_pipeline("order")),
             map_order_item_result_to_order_state: MapStreamConfig::from(StreamConfig::new(MAP_ORDER_ITEM_RESULT_TO_ORDER_STATE_STREAM_ID, "Map Order Item Result To Order State").with_graph(
     ORDER_SERVICE_ID, PROCESS_ORDER_ITEM_STREAM_ID, [],
     Some("OrderState"),
@@ -310,7 +324,7 @@ impl Default for Streams {
     -671_f64, -129_f64,
 ).with_pipeline("order")),
             split_pipeline: SplitStreamConfig::from(StreamConfig::new(SPLIT_PIPELINE_STREAM_ID, "Split Pipeline").with_graph(
-    ORDER_SERVICE_ID, PROCESS_ORDER_STREAM_ID, [],
+    ORDER_SERVICE_ID, CONVERT_ORDER_STREAM_ID, [],
     None::<String>,
     None::<String>,
     -640_f64, -597_f64,
@@ -322,6 +336,7 @@ impl Default for Streams {
 impl Streams {
     fn runtime_configs(&self) -> Vec<RuntimeStreamConfig> {
         vec![
+            self.convert_order.clone().into(),
             self.map_order_item_result_to_order_state.clone().into(),
             self.map_to_order_processed.clone().into(),
             self.map_to_order_state.clone().into(),
@@ -594,25 +609,30 @@ impl ServiceConfigContract for Config {
     fn links(&self) -> Vec<LinkConfig> {
         vec![
             { let mut record = LinkConfig { properties: Default::default(),
+                from: CONVERT_ORDER_STREAM_ID, to: SPLIT_PIPELINE_STREAM_ID,
+                call_semantics: CallSemantics::FunctionCall,
+                order: 0,
+            }; record.set_properties_from(&self.record_properties("links", "79To90")); record },
+            { let mut record = LinkConfig { properties: Default::default(),
                 from: MERGE_RESULTS_STREAM_ID, to: SPLIT_ORDER_RESULT_STREAM_ID,
                 call_semantics: CallSemantics::FunctionCall,
-                r#async: false,
-            }; record.set_properties_from(&self.record_properties("links", "82To88")); record },
-            { let mut record = LinkConfig { properties: Default::default(),
-                from: PROCESS_ORDER_STREAM_ID, to: SPLIT_PIPELINE_STREAM_ID,
-                call_semantics: CallSemantics::FunctionCall,
-                r#async: false,
+                order: 0,
             }; record.set_properties_from(&self.record_properties("links", "83To89")); record },
+            { let mut record = LinkConfig { properties: Default::default(),
+                from: PROCESS_ORDER_STREAM_ID, to: CONVERT_ORDER_STREAM_ID,
+                call_semantics: CallSemantics::FunctionCall,
+                order: 0,
+            }; record.set_properties_from(&self.record_properties("links", "84To79")); record },
             { let mut record = LinkConfig { properties: Default::default(),
                 from: SPLIT_PIPELINE_STREAM_ID, to: PROCESS_ORDER_ITEMS_STREAM_ID,
                 call_semantics: CallSemantics::FunctionCall,
-                r#async: false,
-            }; record.set_properties_from(&self.record_properties("links", "89To85")); record },
+                order: 2,
+            }; record.set_properties_from(&self.record_properties("links", "90To86")); record },
             { let mut record = LinkConfig { properties: Default::default(),
                 from: SPLIT_PIPELINE_STREAM_ID, to: SOFT_DEADLINE_STREAM_ID,
                 call_semantics: CallSemantics::FunctionCall,
-                r#async: true,
-            }; record.set_properties_from(&self.record_properties("links", "89To87")); record },
+                order: 1,
+            }; record.set_properties_from(&self.record_properties("links", "90To88")); record },
         ]
     }
     fn modules(&self) -> Vec<ModuleConfig> {

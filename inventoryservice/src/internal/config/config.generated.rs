@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 
-use servicelib::api::{DataConnectorType, DataType, Environment, GrpcMethodType, HTTPMethodType, JoinStorageType, JoinType, KafkaSaslMechanism, KafkaSecurityProtocol, LogLevel, ProcessPattern, ScheduleMissedRunPolicy, ScheduleOverlapPolicy, TypeDefinitionFormat};
+use servicelib::api::{DataConnectorType, DataType, Environment, GrpcMethodType, HTTPMethodType, JoinType, KafkaSaslMechanism, KafkaSecurityProtocol, LogLevel, ProcessPattern, ScheduleMissedRunPolicy, ScheduleOverlapPolicy, TypeDefinitionFormat};
 use servicelib::runtime::config::{
     CallSemantics, Config as ServiceConfigContract, CycleLinkStreamConfig,
     DelayStreamConfig, FilterStreamConfig, FlatMapIterableStreamConfig,
@@ -412,12 +412,12 @@ impl ServiceConfigContract for Config {
             { let mut record = LinkConfig { properties: Default::default(),
                 from: GET_INVENTORY_ITEM_DATA_STREAM_ID, to: MERGE_INVENTORY_RESULT_STREAM_ID,
                 call_semantics: CallSemantics::FunctionCall,
-                r#async: false,
+                order: 0,
             }; record.set_properties_from(&self.record_properties("links", "73To76")); record },
             { let mut record = LinkConfig { properties: Default::default(),
                 from: PROCESS_INVENTORY_ITEM_STREAM_ID, to: GET_INVENTORY_ITEM_DATA_STREAM_ID,
                 call_semantics: CallSemantics::FunctionCall,
-                r#async: false,
+                order: 0,
             }; record.set_properties_from(&self.record_properties("links", "77To73")); record },
         ]
     }

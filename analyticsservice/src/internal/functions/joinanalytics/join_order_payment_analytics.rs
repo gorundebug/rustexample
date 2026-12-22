@@ -23,7 +23,9 @@ impl JoinFunction<String, AnalyticsEvent, AnalyticsEvent, AnalyticsResult>
         left: Vec<AnalyticsEvent>,
         right: Vec<AnalyticsEvent>,
         out: &impl servicelib::runtime::collector::Collect<AnalyticsResult>,
+        error: Option<servicelib::runtime::environment::RuntimeError>,
     ) -> bool {
+        if error.is_some() { return false; }
         let (Some(order), Some(payment)) = (left.first(), right.first()) else {
             return false;
         };
@@ -67,9 +69,9 @@ mod tests {
         let stream = stream();
         let orders = vec![AnalyticsEvent { key: "order-1".into(), value: 10, kind: "order".into() }];
         let payments = vec![AnalyticsEvent { key: "order-1".into(), value: 20, kind: "payment".into() }];
-        assert!(!JoinOrderPaymentAnalytics.join(context(), &stream, "order-1".into(), orders.clone(), vec![], &out).await);
+        assert!(!JoinOrderPaymentAnalytics.join(context(), &stream, "order-1".into(), orders.clone(), vec![], &out, None).await);
         assert!(out.take().is_empty());
-        assert!(JoinOrderPaymentAnalytics.join(context(), &stream, "order-1".into(), orders, payments, &out).await);
+        assert!(JoinOrderPaymentAnalytics.join(context(), &stream, "order-1".into(), orders, payments, &out, None).await);
         let results = out.take();
         assert_eq!(results.len(), 1);
         assert_eq!((&results[0].key[..], results[0].total, &results[0].kind[..]), ("order-1", 30, "join"));

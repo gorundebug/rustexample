@@ -2,7 +2,7 @@
 
 #![allow(dead_code, unused_imports)]
 
-use servicelib::operators::{case, delay, error, filter, flatmap, flatmapiterable, input, join, keyby, link, map, merge, multijoin, process, sink, split, substream};
+use servicelib::operators::{case, convert, delay, error, filter, flatmap, flatmapiterable, input, join, keyby, link, map, merge, multijoin, process, sink, split, substream};
 
 use super::imports::*;
 use super::functions_generated::ServiceFunctions;
@@ -20,6 +20,7 @@ where
 
 pub struct ServiceStreams {
     pub process_order: Arc<InputStream<Order, OrderState, String>>,
+    pub convert_order: Stream<Order>,
     pub split_pipeline: [Stream<Order>; 2],
     pub process_order_items: Stream<OrderItem>,
     pub process_order_item: Arc<SinkStreamWithResult<OrderItem, OrderItemResult, OrderState>>,
@@ -37,6 +38,7 @@ pub struct ServiceStreams {
 #[derive(Default)]
 struct ServiceStreamsBuilder {
     process_order: Option<Arc<InputStream<Order, OrderState, String>>>,
+    convert_order: Option<Stream<Order>>,
     split_pipeline: Option<[Stream<Order>; 2]>,
     process_order_items: Option<Stream<OrderItem>>,
     process_order_item: Option<Arc<SinkStreamWithResult<OrderItem, OrderItemResult, OrderState>>>,
@@ -67,6 +69,7 @@ fn stream_builder_take<T>(value: &mut Option<T>, name: &str) -> RuntimeResult<T>
 
 struct StreamCompletionPart0 {
     process_order: Arc<InputStream<Order, OrderState, String>>,
+    convert_order: Stream<Order>,
     split_pipeline: [Stream<Order>; 2],
     process_order_items: Stream<OrderItem>,
     process_order_item: Arc<SinkStreamWithResult<OrderItem, OrderItemResult, OrderState>>,
@@ -116,8 +119,11 @@ impl ServiceStreamsBuilder {
         self.process_order = Some(
             input::create(&config.streams.process_order, environment.clone())
         );
+        self.convert_order = Some(
+            convert::create(&config.streams.convert_order, environment.clone())
+        );
         self.split_pipeline = Some(
-            split::create(&config.streams.split_pipeline, &(*stream_builder_ref(&self.process_order, "process_order")?).stream())
+            split::create(&config.streams.split_pipeline, &(*stream_builder_ref(&self.convert_order, "convert_order")?))
         );
         self.process_order_items = Some(
             flatmap::create(&config.streams.process_order_items, environment.clone())
@@ -176,8 +182,10 @@ impl ServiceStreamsBuilder {
         let _collector_process_order_item = (*stream_builder_ref(&self.process_order_items, "process_order_items")?).try_set_typed_consumer(Arc::clone(&operator_process_order_item), config.streams.process_order_item.stream.id)?;
         let operator_process_order_items = Arc::new(servicelib::operators::flatmap::FlatMapStream::from_collector(_collector_process_order_item.clone(), functions.process_order_items.clone()));
         let _collector_process_order_items = (*stream_builder_ref(&self.split_pipeline, "split_pipeline")?)[0].try_set_typed_consumer(Arc::clone(&operator_process_order_items), config.streams.process_order_items.stream.id)?;
-        let operator_split_pipeline = servicelib::operators::split::SplitStream::<_, 2>::from_typed(&config.streams.split_pipeline, &(*stream_builder_ref(&self.process_order, "process_order")?).stream(), (_collector_process_order_items.clone(), (_collector_soft_deadline.clone(), ())))?;
-        let _collector_split_pipeline = (*stream_builder_ref(&self.process_order, "process_order")?).stream().try_set_typed_consumer(Arc::clone(&operator_split_pipeline), config.streams.split_pipeline.stream.id)?;
+        let operator_split_pipeline = servicelib::operators::split::SplitStream::<_, 2>::from_typed(&config.streams.split_pipeline, &(*stream_builder_ref(&self.convert_order, "convert_order")?), (_collector_process_order_items.clone(), (_collector_soft_deadline.clone(), ())))?;
+        let _collector_split_pipeline = (*stream_builder_ref(&self.convert_order, "convert_order")?).try_set_typed_consumer(Arc::clone(&operator_split_pipeline), config.streams.split_pipeline.stream.id)?;
+        let operator_convert_order = Arc::new(servicelib::operators::convert::ConvertStream::from_collector(_collector_split_pipeline.clone()));
+        let _collector_convert_order = (*stream_builder_ref(&self.process_order, "process_order")?).stream().try_set_typed_consumer(Arc::clone(&operator_convert_order), config.streams.convert_order.stream.id)?;
         Ok(())
     }
 
@@ -186,6 +194,7 @@ impl ServiceStreamsBuilder {
     fn complete_part_0(&mut self) -> RuntimeResult<StreamCompletionPart0> {
         Ok(StreamCompletionPart0 {
             process_order: stream_builder_take(&mut self.process_order, "process_order")?,
+            convert_order: stream_builder_take(&mut self.convert_order, "convert_order")?,
             split_pipeline: stream_builder_take(&mut self.split_pipeline, "split_pipeline")?,
             process_order_items: stream_builder_take(&mut self.process_order_items, "process_order_items")?,
             process_order_item: stream_builder_take(&mut self.process_order_item, "process_order_item")?,
@@ -205,6 +214,7 @@ impl ServiceStreamsBuilder {
         let part_0 = self.complete_part_0()?;
         Ok(ServiceStreams {
             process_order: part_0.process_order,
+            convert_order: part_0.convert_order,
             split_pipeline: part_0.split_pipeline,
             process_order_items: part_0.process_order_items,
             process_order_item: part_0.process_order_item,

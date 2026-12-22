@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 
-use servicelib::api::{DataConnectorType, DataType, Environment, GrpcMethodType, HTTPMethodType, JoinStorageType, JoinType, KafkaSaslMechanism, KafkaSecurityProtocol, LogLevel, ProcessPattern, ScheduleMissedRunPolicy, ScheduleOverlapPolicy, TypeDefinitionFormat};
+use servicelib::api::{DataConnectorType, DataType, Environment, GrpcMethodType, HTTPMethodType, JoinType, KafkaSaslMechanism, KafkaSecurityProtocol, LogLevel, ProcessPattern, ScheduleMissedRunPolicy, ScheduleOverlapPolicy, TypeDefinitionFormat};
 use servicelib::runtime::config::{
     CallSemantics, Config as ServiceConfigContract, CycleLinkStreamConfig,
     DelayStreamConfig, FilterStreamConfig, FlatMapIterableStreamConfig,
@@ -579,7 +579,7 @@ impl Default for Streams {
     Some("AnalyticsResult"),
     None::<String>,
     -637_f64, -1050_f64,
-).with_pipeline("joinAnalytics"), join_type: JoinType::Inner, join_storage: JoinStorageType::HashMap, ttl: Duration::from_millis(60000), renew_ttl: true },
+).with_pipeline("joinAnalytics"), join_type: JoinType::Inner, join_storage: servicelib::runtime::config::JoinStorageGroup { hash_map: Some(servicelib::runtime::config::HashMapJoinStorageConfig {}), ..Default::default() }, ttl: Duration::from_millis(60000), renew_ttl: true },
             key_orders_for_join: KeyByStreamConfig::from(StreamConfig::new(KEY_ORDERS_FOR_JOIN_STREAM_ID, "Key Orders For Join").with_graph(
     ANALYTICS_SERVICE_ID, SPLIT_ANALYTICS_ORDERS_STREAM_ID, [],
     Some("AnalyticsEvent"),
@@ -627,7 +627,7 @@ impl Default for Streams {
     Some("AnalyticsResult"),
     None::<String>,
     -812_f64, -1446_f64,
-).with_pipeline("multiJoinAnalytics"), join_storage: JoinStorageType::HashMap, ttl: Duration::from_millis(60000), renew_ttl: true },
+).with_pipeline("multiJoinAnalytics"), join_storage: servicelib::runtime::config::JoinStorageGroup { hash_map: Some(servicelib::runtime::config::HashMapJoinStorageConfig {}), ..Default::default() }, ttl: Duration::from_millis(60000), renew_ttl: true },
             route_analytics_result: CaseStreamConfig::from(StreamConfig::new(ROUTE_ANALYTICS_RESULT_STREAM_ID, "Route Analytics Result").with_graph(
     ANALYTICS_SERVICE_ID, MULTI_JOIN_ANALYTICS_EVENTS_STREAM_ID, [],
     None::<String>,

@@ -37,6 +37,7 @@ impl ServiceBindings {
         let clients = ServiceClients::init_clients(&infrastructure);
         let ServiceStreams {
             process_order,
+            convert_order,
             split_pipeline,
             process_order_items,
             process_order_item,
@@ -63,6 +64,7 @@ impl ServiceBindings {
             clients,
             streams: ServiceStreams {
             process_order,
+            convert_order,
             split_pipeline,
             process_order_items,
             process_order_item,
