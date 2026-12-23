@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 
-use servicelib::api::{DataConnectorType, DataType, Environment, GrpcMethodType, HTTPMethodType, JoinType, KafkaSaslMechanism, KafkaSecurityProtocol, LogLevel, ProcessPattern, ScheduleMissedRunPolicy, ScheduleOverlapPolicy, TypeDefinitionFormat};
+use servicelib::api::{DataConnectorType, DataType, Environment, GrpcMethodType, HTTPMethodType, JoinType, KafkaSaslMechanism, KafkaSecurityProtocol, LogLevel, VisualStyle, ScheduleMissedRunPolicy, ScheduleOverlapPolicy, TypeDefinitionFormat};
 use servicelib::runtime::config::{
     CallSemantics, Config as ServiceConfigContract, CycleLinkStreamConfig,
     DelayStreamConfig, FilterStreamConfig, FlatMapIterableStreamConfig,
@@ -194,7 +194,7 @@ impl Default for Streams {
     Some("OrderItemResult"),
     None::<String>,
     527_f64, -562_f64,
-).with_pipeline("inventoryItem"), pattern: ProcessPattern::Undefined },
+).with_pipeline("inventoryItem"), visual_style: Some(VisualStyle::Admit) },
             map_inventory_item_error: MapStreamConfig::from(StreamConfig::new(MAP_INVENTORY_ITEM_ERROR_STREAM_ID, "Map Inventory Item Error").with_graph(
     INVENTORY_SERVICE_ID, -GET_INVENTORY_ITEM_DATA_STREAM_ID, [],
     Some("OrderItemResult"),
