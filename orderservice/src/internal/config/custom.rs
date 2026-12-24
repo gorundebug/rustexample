@@ -22,13 +22,15 @@ mod tests {
 
     #[test]
     fn typed_properties_generated_records_preserve_yaml_identifiers() {
+        let link = Config::default().links().into_iter().next().unwrap();
+        let link_key = format!("{}To{}", link.from, link.to);
         let source = serde_json::json!({
             "services": {"orderService": {"customDelay": "250us"}},
             "dataConnectors": {"orderEvents": {"customLimit": 17}},
             "pools": {"defaultPool": {"customLimit": 19}},
             "modules": {"orderServiceApi": {"customLimit": 23}},
             "types": {"orderState": {"customLimit": 29}},
-            "links": {"82To88": {"customLimit": 31}}
+            "links": {(link_key): {"customLimit": 31}}
         });
         let config: Config = serde_json::from_value(source.clone()).unwrap();
         assert_eq!(config.service().properties.duration("customDelay").unwrap(), Some(250000));

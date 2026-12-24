@@ -4240,6 +4240,7 @@ dependencies = [
 [[package]]
 name = "servicelib-gorundebug"
 version = "0.2.206"
+source = "git+https://github.com/gorundebug/rustservicelib.git?tag=v0.2.206#dbb46ec03a698d09599ab4368331847e0716fb67"
 dependencies = [
  "aerospike",
  "arc-swap",

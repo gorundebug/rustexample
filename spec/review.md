@@ -1,0 +1,7 @@
+# Review: review
+
+- [x] SA-MODEL-008 — `orderEvents/orderProcessed` — ok — `graph/example.generated.yaml:156` "orderProcessed:" / `graph/example.generated.yaml:159` "enabled: true" / `graph/example.generated.yaml:578` "type: Input" / `graph/example.generated.yaml:1637` "type: Sink" — `subject:371df7d6addc rule:3407e4564e3d`
+- [x] SA-MODEL-008 — `inventoryServiceApi/processOrderItem` — ok — `graph/example.generated.yaml:91` "processOrderItem:" / `graph/example.generated.yaml:100` "methodName: ProcessOrderItem" / `graph/example.generated.yaml:1462` "type: Input" / `graph/example.generated.yaml:1619` "type: Sink" — `subject:e877e7e1503a rule:3407e4564e3d`
+- [x] SA-API-001 — `modules/inventoryServiceApi` — ok — `graph/example.generated.yaml:428` "modulePath: github.com/gorundebug/rustexample-inventory-service-api" / `inventory_service_api/proto/inventoryserviceapi/inventoryserviceapi.generated.proto:8` "service InventoryServiceApi {" — `subject:44792719a86a rule:7c6fb67412ac`
+- [x] SA-API-001 — `modules/model` — ok — `graph/example.generated.yaml:432` "modulePath: github.com/gorundebug/rustexample-model" / `orderservice/src/internal/functions/order/process_order_items.rs:10` "use example_model::types::OrderItem;" — `subject:c406b2d7c002 rule:7c6fb67412ac`
+- [x] SA-API-001 — `modules/orderServiceApi` — ok — `graph/example.generated.yaml:436` "modulePath: github.com/gorundebug/rustexample-order-service-api" / `order_service_api/openapi/orderserviceapi/orderserviceapi.generated.yaml:8` "/v1/processorder:" — `subject:0deafa47586b rule:7c6fb67412ac`

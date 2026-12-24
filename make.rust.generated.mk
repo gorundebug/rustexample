@@ -23,20 +23,20 @@ endif
 	rust-docker-build rust-docker-dev-build \
 	rust-workspace-build rust-workspace-test rust-workspace-docker-build rust-package
 
-rust-build: ## [host] Build every autonomous Rust service
+rust-build: rust-gen ## [host] Build every autonomous Rust service
 	@for service in $(RUST_SERVICE_DIRS); do $(MAKE) -C "$$service" build USE_LOCAL_MODULES="$(USE_LOCAL_MODULES)" || exit $$?; done
 
-rust-test: ## [host] Test every autonomous Rust service
+rust-test: rust-gen ## [host] Test every autonomous Rust service
 	@for service in $(RUST_SERVICE_DIRS); do $(MAKE) -C "$$service" test USE_LOCAL_MODULES="$(USE_LOCAL_MODULES)" || exit $$?; done
 
-rust-lint: ## Check Rust formatting and Clippy warnings
+rust-lint: rust-gen ## Check Rust formatting and Clippy warnings
 	@for service in $(RUST_SERVICE_DIRS); do $(MAKE) -C "$$service" lint USE_LOCAL_MODULES="$(USE_LOCAL_MODULES)" || exit $$?; done
 
 rust-format: ## Format Rust sources
 	@for service in $(RUST_SERVICE_DIRS); do $(MAKE) -C "$$service" fmt USE_LOCAL_MODULES="$(USE_LOCAL_MODULES)" || exit $$?; done
 
 rust-gen: ## Generate Rust HTTP transport sources
-	@find . -name 'generate-openapi.generated.sh' -exec {} \;
+	@find . -name 'generate-openapi.generated.sh' -exec sh -ec 'for script; do "$$script"; done' sh {} +
 
 rust-package: ## Package all Rust services as standalone repositories
 	@for service in $(RUST_SERVICE_DIRS); do \
