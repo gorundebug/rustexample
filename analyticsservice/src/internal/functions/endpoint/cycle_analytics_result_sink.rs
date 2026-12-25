@@ -17,10 +17,6 @@ pub struct CycleAnalyticsResultSink;
 
 #[async_trait]
 impl EndpointHandler<(), AnalyticsEvent, String> for CycleAnalyticsResultSink {
-    fn get_stream_id(&self, _context: &MessageContext, value: &AnalyticsEvent) -> String {
-        value.key.clone()
-    }
-
     async fn begin_request(
         &self,
         context: MessageContext,
@@ -81,7 +77,6 @@ mod tests {
         let stream = stream();
         let good = AnalyticsEvent { key: "cycle".into(), value: 3, kind: "cycle".into() };
         let bad = AnalyticsEvent { key: "cycle".into(), value: 2, kind: "cycle".into() };
-        assert_eq!(CycleAnalyticsResultSink.get_stream_id(&context(), &good), good.key);
         let (ctx, mut state) = CycleAnalyticsResultSink.begin_request(context(), &stream).await.unwrap();
         assert_eq!(ctx.stream_id(), Some("request-1"));
         let result = CycleAnalyticsResultSink.consume_message(ctx.clone(), &stream, &mut state, Payload::new(good), &stream).await;

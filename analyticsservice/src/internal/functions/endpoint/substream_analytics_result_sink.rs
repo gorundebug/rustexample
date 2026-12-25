@@ -17,9 +17,6 @@ pub struct SubstreamAnalyticsResultSink;
 
 #[async_trait]
 impl EndpointHandler<(), AnalyticsResult, String> for SubstreamAnalyticsResultSink {
-    fn get_stream_id(&self, _context: &MessageContext, value: &AnalyticsResult) -> String {
-        value.key.clone()
-    }
     async fn begin_request(
         &self,
         context: MessageContext,
@@ -78,7 +75,6 @@ mod tests {
         let stream = stream();
         let good = AnalyticsResult { key: "substream".into(), total: 14, kind: "substream".into() };
         let bad = AnalyticsResult { key: "substream".into(), total: 13, kind: "substream".into() };
-        assert_eq!(SubstreamAnalyticsResultSink.get_stream_id(&context(), &good), good.key);
         let (ctx, mut state) = SubstreamAnalyticsResultSink.begin_request(context(), &stream).await.unwrap();
         assert_eq!(ctx.stream_id(), Some("request-1"));
         let result = SubstreamAnalyticsResultSink.consume_message(ctx.clone(), &stream, &mut state, Payload::new(good), &stream).await;

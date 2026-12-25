@@ -16,9 +16,6 @@ use crate::internal::types::AnalyticsResult;
 pub struct HighValueAnalyticsSink;
 #[async_trait]
 impl EndpointHandler<(), AnalyticsResult, String> for HighValueAnalyticsSink {
-    fn get_stream_id(&self, _context: &MessageContext, value: &AnalyticsResult) -> String {
-        value.key.clone()
-    }
     async fn begin_request(
         &self,
         context: MessageContext,
@@ -75,7 +72,6 @@ mod tests {
         let stream = stream();
         let good = AnalyticsResult { key: "high-value".into(), total: 60, kind: "multi".into() };
         let bad = AnalyticsResult { key: "high-value".into(), total: 59, kind: "multi".into() };
-        assert_eq!(HighValueAnalyticsSink.get_stream_id(&context(), &good), good.key);
         let (ctx, mut state) = HighValueAnalyticsSink.begin_request(context(), &stream).await.unwrap();
         assert_eq!(ctx.stream_id(), Some("request-1"));
         let result = HighValueAnalyticsSink.consume_message(ctx.clone(), &stream, &mut state, Payload::new(good), &stream).await;

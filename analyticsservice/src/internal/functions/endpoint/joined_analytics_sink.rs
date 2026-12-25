@@ -16,9 +16,6 @@ use crate::internal::types::AnalyticsResult;
 pub struct JoinedAnalyticsSink;
 #[async_trait]
 impl EndpointHandler<(), AnalyticsResult, String> for JoinedAnalyticsSink {
-    fn get_stream_id(&self, _context: &MessageContext, value: &AnalyticsResult) -> String {
-        value.key.clone()
-    }
     async fn begin_request(
         &self,
         context: MessageContext,
@@ -80,7 +77,6 @@ mod tests {
         let stream = stream();
         let good = AnalyticsResult { key: "high-value".into(), total: 30, kind: "join".into() };
         let bad = AnalyticsResult { key: "high-value".into(), total: 31, kind: "join".into() };
-        assert_eq!(JoinedAnalyticsSink.get_stream_id(&context(), &good), good.key);
         let (ctx, mut state) = JoinedAnalyticsSink.begin_request(context(), &stream).await.unwrap();
         assert_eq!(ctx.stream_id(), Some("request-1"));
         let result = JoinedAnalyticsSink.consume_message(ctx.clone(), &stream, &mut state, Payload::new(good), &stream).await;

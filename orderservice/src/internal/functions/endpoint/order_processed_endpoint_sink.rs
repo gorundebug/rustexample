@@ -15,10 +15,6 @@ pub struct OrderProcessedEndpointSink;
 
 #[async_trait]
 impl EndpointHandler<(), OrderProcessed, String, String> for OrderProcessedEndpointSink {
-    fn get_stream_id(&self, _context: &MessageContext, value: &OrderProcessed) -> String {
-        value.order_id.clone()
-    }
-
     async fn begin_request(
         &self,
         context: MessageContext,
@@ -63,14 +59,4 @@ pub async fn make_order_processed_endpoint_sink(
     _dependencies: Option<OrderProcessedEndpointSinkDependencies>,
 ) -> RuntimeResult<OrderProcessedEndpointSink> {
     Ok(OrderProcessedEndpointSink)
-}
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn chooses_stable_order_id_as_kafka_key() {
-        let value = OrderProcessed { order_id: "order-1".into(), ..Default::default() };
-        assert_eq!(OrderProcessedEndpointSink.get_stream_id(&MessageContext::default(), &value), "order-1");
-    }
 }
