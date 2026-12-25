@@ -15,6 +15,8 @@ use servicelib::{
 
 use example_model::types::OrderProcessed;
 
+/// Count distinct result events within a 65536-ID instance-local FIFO window.
+/// Eviction, restart or partition reassignment may recount older events.
 #[derive(Default)]
 pub struct CountOrderProcessed {
     counters: Arc<Counters>,
