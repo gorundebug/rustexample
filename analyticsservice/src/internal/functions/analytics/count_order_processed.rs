@@ -1,5 +1,6 @@
+use std::collections::{HashSet, VecDeque};
 use std::sync::{
-    Arc,
+    Arc, Mutex,
     atomic::{AtomicU64, Ordering},
 };
 
@@ -23,6 +24,7 @@ pub struct CountOrderProcessed {
 struct Counters {
     successful: AtomicU64,
     unsuccessful: AtomicU64,
+    seen: Mutex<(HashSet<String>, VecDeque<String>)>,
 }
 
 impl ProcessFunction<OrderProcessed, OrderProcessed, String> for CountOrderProcessed {
@@ -34,12 +36,24 @@ impl ProcessFunction<OrderProcessed, OrderProcessed, String> for CountOrderProce
         out: &impl servicelib::runtime::collector::Collect<OrderProcessed>,
         _error: &impl servicelib::runtime::collector::Collect<String>,
     ) {
-        let counter = if value.status == "CONFIRMED" {
-            &self.counters.successful
-        } else {
-            &self.counters.unsuccessful
-        };
-        counter.fetch_add(1, Ordering::Relaxed);
+        {
+            let mut recent = self.counters.seen.lock().expect("analytics deduplication lock");
+            let (seen, order) = &mut *recent;
+            if seen.insert(value.event_id.clone()) {
+                if order.len() == 65536 {
+                    if let Some(oldest) = order.pop_front() {
+                        seen.remove(&oldest);
+                    }
+                }
+                order.push_back(value.event_id.clone());
+                let counter = if value.status == "CONFIRMED" {
+                    &self.counters.successful
+                } else {
+                    &self.counters.unsuccessful
+                };
+                counter.fetch_add(1, Ordering::Relaxed);
+            }
+        }
         out.collect(context, value.clone()).await;
     }
 }
@@ -71,14 +85,15 @@ mod tests {
         let out = Recording::default();
         let errors = Recording::default();
         let stream = stream();
-        let confirmed = OrderProcessed { order_id: "order-1".into(), status: "CONFIRMED".into(), total_items: 1, confirmed_items: 1, ..Default::default() };
-        let failed = OrderProcessed { order_id: "order-2".into(), status: "FAILED".into(), total_items: 1, confirmed_items: 0, ..Default::default() };
+        let confirmed = OrderProcessed { order_id: "order-1".into(), event_id: "order-1-item-a".into(), status: "CONFIRMED".into(), total_items: 1, confirmed_items: 1, ..Default::default() };
+        let failed = OrderProcessed { order_id: "order-1".into(), event_id: "order-1-item-b".into(), status: "FAILED".into(), total_items: 1, confirmed_items: 0, ..Default::default() };
         function.process(context(), &stream, &confirmed, &out, &errors).await;
         function.process(context(), &stream, &failed, &out, &errors).await;
+        function.process(context(), &stream, &confirmed, &out, &errors).await;
         let results = out.take();
-        assert_eq!(results.len(), 2);
+        assert_eq!(results.len(), 3);
         assert_eq!((&results[0].order_id[..], &results[0].status[..]), ("order-1", "CONFIRMED"));
-        assert_eq!((&results[1].order_id[..], &results[1].status[..]), ("order-2", "FAILED"));
+        assert_eq!((&results[1].order_id[..], &results[1].status[..]), ("order-1", "FAILED"));
         assert_eq!(function.counters.successful.load(Ordering::Relaxed), 1);
         assert_eq!(function.counters.unsuccessful.load(Ordering::Relaxed), 1);
         assert!(errors.take().is_empty());

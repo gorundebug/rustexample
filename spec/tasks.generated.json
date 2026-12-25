@@ -4953,42 +4953,6 @@
           "functionModule": "",
           "declaredValueType": {
             "kind": "named",
-            "name": "OrderState"
-          },
-          "declaredKeyType": null,
-          "serde": {
-            "mode": "output-type",
-            "sourceId": null,
-            "deferred": false
-          },
-          "component": "",
-          "outputType": {
-            "value": {
-              "kind": "named",
-              "name": "OrderState"
-            },
-            "key": null
-          },
-          "settings": {
-            "durationMilliseconds": null,
-            "ttlMilliseconds": null,
-            "renewTtl": null,
-            "joinType": "",
-            "joinStorage": ""
-          },
-          "id": 78,
-          "name": "ProcessOrderItemError",
-          "operator": "error",
-          "pipeline": "default",
-          "sourceIds": [
-            85
-          ],
-          "endpointId": null
-        },
-        {
-          "functionModule": "",
-          "declaredValueType": {
-            "kind": "named",
             "name": "Order"
           },
           "declaredKeyType": null,
@@ -5012,12 +4976,12 @@
             "joinType": "",
             "joinStorage": ""
           },
-          "id": 79,
+          "id": 78,
           "name": "Convert Order",
           "operator": "convert",
           "pipeline": "order",
           "sourceIds": [
-            84
+            83
           ],
           "endpointId": null
         },
@@ -5048,12 +5012,12 @@
             "joinType": "",
             "joinStorage": ""
           },
-          "id": 80,
+          "id": 79,
           "name": "Map Order Item Result To Order State",
           "operator": "map",
           "pipeline": "order",
           "sourceIds": [
-            85
+            84
           ],
           "endpointId": null
         },
@@ -5084,7 +5048,7 @@
             "joinType": "",
             "joinStorage": ""
           },
-          "id": 81,
+          "id": 80,
           "name": "MapToOrderProcessed",
           "operator": "map",
           "pipeline": "order",
@@ -5120,7 +5084,7 @@
             "joinType": "",
             "joinStorage": ""
           },
-          "id": 82,
+          "id": 81,
           "name": "Map to Order State",
           "operator": "map",
           "pipeline": "order",
@@ -5135,7 +5099,7 @@
           "declaredKeyType": null,
           "serde": {
             "mode": "source",
-            "sourceId": 82,
+            "sourceId": 81,
             "deferred": false
           },
           "component": "",
@@ -5153,14 +5117,14 @@
             "joinType": "",
             "joinStorage": ""
           },
-          "id": 83,
+          "id": 82,
           "name": "Merge Results",
           "operator": "merge",
           "pipeline": "order",
           "sourceIds": [
-            82,
-            80,
-            78
+            81,
+            79,
+            85
           ],
           "endpointId": null
         },
@@ -5191,7 +5155,7 @@
             "joinType": "",
             "joinStorage": ""
           },
-          "id": 84,
+          "id": 83,
           "name": "Process Order",
           "operator": "input",
           "pipeline": "order",
@@ -5227,7 +5191,7 @@
             "joinType": "",
             "joinStorage": ""
           },
-          "id": 85,
+          "id": 84,
           "name": "Process Order Item",
           "operator": "sink",
           "pipeline": "order",
@@ -5235,6 +5199,42 @@
             86
           ],
           "endpointId": 11
+        },
+        {
+          "functionModule": "",
+          "declaredValueType": {
+            "kind": "named",
+            "name": "OrderState"
+          },
+          "declaredKeyType": null,
+          "serde": {
+            "mode": "output-type",
+            "sourceId": null,
+            "deferred": false
+          },
+          "component": "",
+          "outputType": {
+            "value": {
+              "kind": "named",
+              "name": "OrderState"
+            },
+            "key": null
+          },
+          "settings": {
+            "durationMilliseconds": null,
+            "ttlMilliseconds": null,
+            "renewTtl": null,
+            "joinType": "",
+            "joinStorage": ""
+          },
+          "id": 85,
+          "name": "ProcessOrderItemError",
+          "operator": "error",
+          "pipeline": "order",
+          "sourceIds": [
+            84
+          ],
+          "endpointId": null
         },
         {
           "functionModule": "",
@@ -5304,7 +5304,7 @@
           "operator": "sink",
           "pipeline": "order",
           "sourceIds": [
-            81
+            80
           ],
           "endpointId": 14
         },
@@ -5347,7 +5347,7 @@
           "declaredKeyType": null,
           "serde": {
             "mode": "source",
-            "sourceId": 83,
+            "sourceId": 82,
             "deferred": false
           },
           "component": "",
@@ -5370,7 +5370,7 @@
           "operator": "split",
           "pipeline": "order",
           "sourceIds": [
-            83
+            82
           ],
           "endpointId": null
         },
@@ -5380,7 +5380,7 @@
           "declaredKeyType": null,
           "serde": {
             "mode": "source",
-            "sourceId": 79,
+            "sourceId": 78,
             "deferred": false
           },
           "component": "",
@@ -5403,7 +5403,7 @@
           "operator": "split",
           "pipeline": "order",
           "sourceIds": [
-            79
+            78
           ],
           "endpointId": null
         }
@@ -5411,34 +5411,6 @@
       "links": [
         {
           "from": 78,
-          "to": 83,
-          "kind": "data",
-          "sourcePort": {
-            "kind": "output",
-            "index": null
-          },
-          "targetPort": {
-            "kind": "sources",
-            "index": 2
-          },
-          "messageType": {
-            "value": {
-              "kind": "named",
-              "name": "OrderState"
-            },
-            "key": null
-          },
-          "declaration": null,
-          "delivery": {
-            "callSemantics": "function-call",
-            "inherited": true,
-            "order": 0,
-            "pool": "",
-            "priority": 0
-          }
-        },
-        {
-          "from": 79,
           "to": 90,
           "kind": "data",
           "sourcePort": {
@@ -5471,8 +5443,8 @@
           }
         },
         {
-          "from": 80,
-          "to": 83,
+          "from": 79,
+          "to": 82,
           "kind": "data",
           "sourcePort": {
             "kind": "output",
@@ -5499,7 +5471,7 @@
           }
         },
         {
-          "from": 81,
+          "from": 80,
           "to": 87,
           "kind": "data",
           "sourcePort": {
@@ -5527,8 +5499,8 @@
           }
         },
         {
-          "from": 82,
-          "to": 83,
+          "from": 81,
+          "to": 82,
           "kind": "data",
           "sourcePort": {
             "kind": "output",
@@ -5555,7 +5527,7 @@
           }
         },
         {
-          "from": 83,
+          "from": 82,
           "to": 89,
           "kind": "data",
           "sourcePort": {
@@ -5588,8 +5560,8 @@
           }
         },
         {
-          "from": 84,
-          "to": 79,
+          "from": 83,
+          "to": 78,
           "kind": "data",
           "sourcePort": {
             "kind": "output",
@@ -5621,8 +5593,36 @@
           }
         },
         {
-          "from": 85,
-          "to": 78,
+          "from": 84,
+          "to": 79,
+          "kind": "data",
+          "sourcePort": {
+            "kind": "output",
+            "index": null
+          },
+          "targetPort": {
+            "kind": "source",
+            "index": null
+          },
+          "messageType": {
+            "value": {
+              "kind": "named",
+              "name": "OrderItemResult"
+            },
+            "key": null
+          },
+          "declaration": null,
+          "delivery": {
+            "callSemantics": "function-call",
+            "inherited": true,
+            "order": 0,
+            "pool": "",
+            "priority": 0
+          }
+        },
+        {
+          "from": 84,
+          "to": 85,
           "kind": "error",
           "sourcePort": {
             "kind": "error",
@@ -5650,20 +5650,20 @@
         },
         {
           "from": 85,
-          "to": 80,
+          "to": 82,
           "kind": "data",
           "sourcePort": {
             "kind": "output",
             "index": null
           },
           "targetPort": {
-            "kind": "source",
-            "index": null
+            "kind": "sources",
+            "index": 2
           },
           "messageType": {
             "value": {
               "kind": "named",
-              "name": "OrderItemResult"
+              "name": "OrderState"
             },
             "key": null
           },
@@ -5678,7 +5678,7 @@
         },
         {
           "from": 86,
-          "to": 85,
+          "to": 84,
           "kind": "data",
           "sourcePort": {
             "kind": "output",
@@ -5706,7 +5706,7 @@
         },
         {
           "from": 88,
-          "to": 82,
+          "to": 81,
           "kind": "data",
           "sourcePort": {
             "kind": "output",
@@ -5734,7 +5734,7 @@
         },
         {
           "from": 89,
-          "to": 81,
+          "to": 80,
           "kind": "data",
           "sourcePort": {
             "kind": "output",
@@ -5762,7 +5762,7 @@
         },
         {
           "from": 89,
-          "to": 84,
+          "to": 83,
           "kind": "endpoint-result",
           "sourcePort": {
             "kind": "output",
@@ -5874,7 +5874,7 @@
       "operator": "",
       "implementation": "analyticsservice/src/internal/functions/endpoint/order_processed_endpoint_source.rs",
       "maker": "make_order_processed_endpoint_source",
-      "document": "# Task: `OrderProcessedEndpointSource`\n\n\u003e Rules: [`spec/rules.md`](../../rules.md)\n\nPaths and commands below are relative to the generated project root.\n\n| Field | Value |\n|-------|-------|\n| Language | `Rust` |\n| Kind | `kafka-source` |\n| File | `analyticsservice/src/internal/functions/endpoint/order_processed_endpoint_source.rs` |\n| Service | `Analytics Service` |\n\n\n## Behaviour\n\nExchange OrderProcessed events keyed by order ID.\nProducers include the final status, processing time, total and confirmed item counts, and a failure reason for unsuccessful orders.\nConsumers decode the event and mark its Kafka message processed only after the pipeline handles it successfully.\n\n\n\n\n\n## Stream types\n- Emits into graph: `OrderProcessed` — `model_rust/src/types/order_processed.rs`\n- Receives graph result: `OrderProcessed` — `model_rust/src/types/order_processed.rs`\n\n## Checklist\n\n- [ ] Read `servicegen://authoring/endpoint-handlers` for the `kafka-source` task before implementation\n- [ ] Read [`spec/rules.md`](../../rules.md), especially the `Rust` section\n- [ ] Open `analyticsservice/src/internal/functions/endpoint/order_processed_endpoint_source.rs` and preserve its generated contract\n- [ ] Inspect emitted message type `OrderProcessed` in `model_rust/src/types/order_processed.rs`\n- [ ] Inspect graph result type `OrderProcessed` in `model_rust/src/types/order_processed.rs`\n- [ ] Implement the Rust function without changing its generated trait contract\n- [ ] Preserve `MessageContext` and await collector, sender and result operations\n- [ ] Add meaningful `#[cfg(test)]` coverage in the user-owned function module\n- [ ] Run `cargo test --workspace --all-targets`\n- [ ] Re-read this checklist\n- [ ] Answer the current review units via `make architecture-check ARCHITECTURE_CHECK_ARGS=\"--review-queue --task analyticsservice/rust/endpoint/OrderProcessedEndpointSource/source\"` and record answers through the checker (task ledger `review-endpoint.OrderProcessedEndpointSource.md`, model ledgers per subject)\n- [ ] Append to `spec/progress.md`: `- [x] analyticsservice/analytics/task-endpoint.OrderProcessedEndpointSource.md — OrderProcessedEndpointSource — Rust — done`",
+      "document": "# Task: `OrderProcessedEndpointSource`\n\n\u003e Rules: [`spec/rules.md`](../../rules.md)\n\nPaths and commands below are relative to the generated project root.\n\n| Field | Value |\n|-------|-------|\n| Language | `Rust` |\n| Kind | `kafka-source` |\n| File | `analyticsservice/src/internal/functions/endpoint/order_processed_endpoint_source.rs` |\n| Service | `Analytics Service` |\n\n\n## Behaviour\n\nExchange at-least-once OrderProcessed events keyed by order ID for partitioning. The payload has a stable event ID for consumer deduplication. Repeated publication of the same result is allowed; analytics counts each identity once within its recent-ID window.\nProducers include the final status, processing time, total and confirmed item counts, and a failure reason for unsuccessful orders.\nConsumers decode the event and mark its Kafka message processed only after the pipeline handles it successfully.\n\n\n\n\n\n## Stream types\n- Emits into graph: `OrderProcessed` — `model_rust/src/types/order_processed.rs`\n- Receives graph result: `OrderProcessed` — `model_rust/src/types/order_processed.rs`\n\n## Checklist\n\n- [ ] Read `servicegen://authoring/endpoint-handlers` for the `kafka-source` task before implementation\n- [ ] Read [`spec/rules.md`](../../rules.md), especially the `Rust` section\n- [ ] Open `analyticsservice/src/internal/functions/endpoint/order_processed_endpoint_source.rs` and preserve its generated contract\n- [ ] Inspect emitted message type `OrderProcessed` in `model_rust/src/types/order_processed.rs`\n- [ ] Inspect graph result type `OrderProcessed` in `model_rust/src/types/order_processed.rs`\n- [ ] Implement the Rust function without changing its generated trait contract\n- [ ] Preserve `MessageContext` and await collector, sender and result operations\n- [ ] Add meaningful `#[cfg(test)]` coverage in the user-owned function module\n- [ ] Run `cargo test --workspace --all-targets`\n- [ ] Re-read this checklist\n- [ ] Answer the current review units via `make architecture-check ARCHITECTURE_CHECK_ARGS=\"--review-queue --task analyticsservice/rust/endpoint/OrderProcessedEndpointSource/source\"` and record answers through the checker (task ledger `review-endpoint.OrderProcessedEndpointSource.md`, model ledgers per subject)\n- [ ] Append to `spec/progress.md`: `- [x] analyticsservice/analytics/task-endpoint.OrderProcessedEndpointSource.md — OrderProcessedEndpointSource — Rust — done`",
       "commands": [
         "cargo test --workspace --all-targets"
       ],
@@ -5886,7 +5886,7 @@
           "streamId": 1,
           "pipeline": "analytics",
           "initializerGroup": "",
-          "description": "Exchange OrderProcessed events keyed by order ID.\nProducers include the final status, processing time, total and confirmed item counts, and a failure reason for unsuccessful orders.\nConsumers decode the event and mark its Kafka message processed only after the pipeline handles it successfully.\n",
+          "description": "Exchange at-least-once OrderProcessed events keyed by order ID for partitioning. The payload has a stable event ID for consumer deduplication. Repeated publication of the same result is allowed; analytics counts each identity once within its recent-ID window.\nProducers include the final status, processing time, total and confirmed item counts, and a failure reason for unsuccessful orders.\nConsumers decode the event and mark its Kafka message processed only after the pipeline handles it successfully.\n",
           "contract": 0
         }
       ]
@@ -5906,7 +5906,7 @@
       "operator": "process",
       "implementation": "analyticsservice/src/internal/functions/analytics/count_order_processed.rs",
       "maker": "make_count_order_processed",
-      "document": "# Task: `CountOrderProcessed`\n\n\u003e Rules: [`spec/rules.md`](../../rules.md)\n\nPaths and commands below are relative to the generated project root.\n\n| Field | Value |\n|-------|-------|\n| Language | `Rust` |\n| Kind | `process` |\n| File | `analyticsservice/src/internal/functions/analytics/count_order_processed.rs` |\n| Service | `Analytics Service` |\n\n\n## Behaviour\n\nCount successful and unsuccessful orders independently, then return the event unchanged.\n\n\n\n\n\n## Stream types\n- Input: `OrderProcessed` — `model_rust/src/types/order_processed.rs`\n- Output: `OrderProcessed` — `model_rust/src/types/order_processed.rs`\n\n## Checklist\n\n- [ ] Read `servicegen://semantics/operator-selection` for the `process` task before implementation\n- [ ] Read [`spec/rules.md`](../../rules.md), especially the `Rust` section\n- [ ] Open `analyticsservice/src/internal/functions/analytics/count_order_processed.rs` and preserve its generated contract\n- [ ] Inspect input type `OrderProcessed` in `model_rust/src/types/order_processed.rs`\n- [ ] Inspect output type `OrderProcessed` in `model_rust/src/types/order_processed.rs`\n- [ ] Implement the Rust function without changing its generated trait contract\n- [ ] Preserve `MessageContext` and await collector, sender and result operations\n- [ ] Add meaningful `#[cfg(test)]` coverage in the user-owned function module\n- [ ] Run `cargo test --workspace --all-targets`\n- [ ] Re-read this checklist\n- [ ] Answer the current review units via `make architecture-check ARCHITECTURE_CHECK_ARGS=\"--review-queue --task analyticsservice/rust/analytics/CountOrderProcessed/operator\"` and record answers through the checker (task ledger `review-analytics.CountOrderProcessed.md`, model ledgers per subject)\n- [ ] Append to `spec/progress.md`: `- [x] analyticsservice/analytics/task-analytics.CountOrderProcessed.md — CountOrderProcessed — Rust — done`",
+      "document": "# Task: `CountOrderProcessed`\n\n\u003e Rules: [`spec/rules.md`](../../rules.md)\n\nPaths and commands below are relative to the generated project root.\n\n| Field | Value |\n|-------|-------|\n| Language | `Rust` |\n| Kind | `process` |\n| File | `analyticsservice/src/internal/functions/analytics/count_order_processed.rs` |\n| Service | `Analytics Service` |\n\n\n## Behaviour\n\nCount successful and unsuccessful order result events once per event ID in a bounded window of the last 65536 distinct IDs per service instance, then return every event unchanged for acknowledgement.\nThis is local observability state; restart, rebalance to another instance or eviction may allow recounting.\n\n\n\n\n\n## Stream types\n- Input: `OrderProcessed` — `model_rust/src/types/order_processed.rs`\n- Output: `OrderProcessed` — `model_rust/src/types/order_processed.rs`\n\n## Checklist\n\n- [ ] Read `servicegen://semantics/operator-selection` for the `process` task before implementation\n- [ ] Read [`spec/rules.md`](../../rules.md), especially the `Rust` section\n- [ ] Open `analyticsservice/src/internal/functions/analytics/count_order_processed.rs` and preserve its generated contract\n- [ ] Inspect input type `OrderProcessed` in `model_rust/src/types/order_processed.rs`\n- [ ] Inspect output type `OrderProcessed` in `model_rust/src/types/order_processed.rs`\n- [ ] Implement the Rust function without changing its generated trait contract\n- [ ] Preserve `MessageContext` and await collector, sender and result operations\n- [ ] Add meaningful `#[cfg(test)]` coverage in the user-owned function module\n- [ ] Run `cargo test --workspace --all-targets`\n- [ ] Re-read this checklist\n- [ ] Answer the current review units via `make architecture-check ARCHITECTURE_CHECK_ARGS=\"--review-queue --task analyticsservice/rust/analytics/CountOrderProcessed/operator\"` and record answers through the checker (task ledger `review-analytics.CountOrderProcessed.md`, model ledgers per subject)\n- [ ] Append to `spec/progress.md`: `- [x] analyticsservice/analytics/task-analytics.CountOrderProcessed.md — CountOrderProcessed — Rust — done`",
       "commands": [
         "cargo test --workspace --all-targets"
       ],
@@ -5918,7 +5918,7 @@
           "streamId": 2,
           "pipeline": "analytics",
           "initializerGroup": "",
-          "description": "Count successful and unsuccessful orders independently, then return the event unchanged.\n",
+          "description": "Count successful and unsuccessful order result events once per event ID in a bounded window of the last 65536 distinct IDs per service instance, then return every event unchanged for acknowledgement.\nThis is local observability state; restart, rebalance to another instance or eviction may allow recounting.\n",
           "contract": 0
         }
       ]
@@ -8012,7 +8012,7 @@
       "owner": "orderservice",
       "pipeline": "order",
       "implementationOrder": 1,
-      "streamId": 84,
+      "streamId": 83,
       "language": "Rust",
       "target": "rust",
       "functionId": "function/service/4/endpoint/ProcessOrder/source",
@@ -8021,7 +8021,7 @@
       "operator": "",
       "implementation": "orderservice/src/internal/functions/endpoint/process_order_source.rs",
       "maker": "make_process_order_source",
-      "document": "# Task: `ProcessOrderSource`\n\n\u003e Rules: [`spec/rules.md`](../../rules.md)\n\nPaths and commands below are relative to the generated project root.\n\n| Field | Value |\n|-------|-------|\n| Language | `Rust` |\n| Kind | `http-source` |\n| File | `orderservice/src/internal/functions/endpoint/process_order_source.rs` |\n| Service | `Order Service` |\n\n\n## Behaviour\n\nAccept orders with at least one item and positive quantities; reject malformed or invalid requests as client errors.\nReuse X-Request-ID when supplied, otherwise generate an order ID. Preserve customer, item, price, and X-Trace data, and apply the configured timeout of five seconds by default.\nReturn one response per order. When all items finish, use CONFIRMED only if every item was reserved; otherwise use PARTIALLY_CONFIRMED. If the deadline wins, return TIMED_OUT with the item results received so far.\nCalculate the total from processed item prices, falling back to the submitted total when no item result arrived, and include individual item failures in the response.\n\n\n\n\n## External contract\n\n| Field | Value |\n|-------|-------|\n| Format | `openapi` |\n| Source | `order_service_api/openapi/orderserviceapi/processorder/processorder.yaml` |\n| Request | `ProcessOrderRequest` |\n| Response | `ProcessOrderResponse` |\n\n\n## Stream types\n- Emits into graph: `Order` — `orderservice/src/internal/types/order.rs`\n- Receives graph result: `OrderState` — `orderservice/src/internal/types/order_state.rs`\n\n## Checklist\n\n- [ ] Read `servicegen://authoring/endpoint-handlers` for the `http-source` task before implementation\n- [ ] Read [`spec/rules.md`](../../rules.md), especially the `Rust` section\n- [ ] Open `orderservice/src/internal/functions/endpoint/process_order_source.rs` and preserve its generated contract\n- [ ] Read `order_service_api/openapi/orderserviceapi/processorder/processorder.yaml`; change the source contract rather than generated bindings\n- [ ] Inspect emitted message type `Order` in `orderservice/src/internal/types/order.rs`\n- [ ] Inspect graph result type `OrderState` in `orderservice/src/internal/types/order_state.rs`\n- [ ] Implement the Rust function without changing its generated trait contract\n- [ ] Preserve `MessageContext` and await collector, sender and result operations\n- [ ] Add meaningful `#[cfg(test)]` coverage in the user-owned function module\n- [ ] Run `cargo test --workspace --all-targets`\n- [ ] Verify the endpoint/result lifecycle, including completion and error paths\n- [ ] Re-read this checklist\n- [ ] Answer the current review units via `make architecture-check ARCHITECTURE_CHECK_ARGS=\"--review-queue --task orderservice/rust/endpoint/ProcessOrderSource/source\"` and record answers through the checker (task ledger `review-endpoint.ProcessOrderSource.md`, model ledgers per subject)\n- [ ] Append to `spec/progress.md`: `- [x] orderservice/order/task-endpoint.ProcessOrderSource.md — ProcessOrderSource — Rust — done`",
+      "document": "# Task: `ProcessOrderSource`\n\n\u003e Rules: [`spec/rules.md`](../../rules.md)\n\nPaths and commands below are relative to the generated project root.\n\n| Field | Value |\n|-------|-------|\n| Language | `Rust` |\n| Kind | `http-source` |\n| File | `orderservice/src/internal/functions/endpoint/process_order_source.rs` |\n| Service | `Order Service` |\n\n\n## Behaviour\n\nAccept orders with at least one item, unique nonempty item IDs and positive quantities; reject malformed or invalid requests as client errors.\nRedact internal failure details in public item responses.\nReuse X-Request-ID when supplied, otherwise generate an order ID. Preserve customer, item, price, and X-Trace data, and apply the configured timeout of five seconds by default.\nReturn one response per order. When all items finish, use CONFIRMED only if every item was reserved; otherwise use PARTIALLY_CONFIRMED. If the deadline wins, return TIMED_OUT with the item results received so far.\nCalculate the total from processed item prices, falling back to the submitted total when no item result arrived, and include individual item failures in the response.\n\n\n\n\n## External contract\n\n| Field | Value |\n|-------|-------|\n| Format | `openapi` |\n| Source | `order_service_api/openapi/orderserviceapi/processorder/processorder.yaml` |\n| Request | `ProcessOrderRequest` |\n| Response | `ProcessOrderResponse` |\n\n\n## Stream types\n- Emits into graph: `Order` — `orderservice/src/internal/types/order.rs`\n- Receives graph result: `OrderState` — `orderservice/src/internal/types/order_state.rs`\n\n## Checklist\n\n- [ ] Read `servicegen://authoring/endpoint-handlers` for the `http-source` task before implementation\n- [ ] Read [`spec/rules.md`](../../rules.md), especially the `Rust` section\n- [ ] Open `orderservice/src/internal/functions/endpoint/process_order_source.rs` and preserve its generated contract\n- [ ] Read `order_service_api/openapi/orderserviceapi/processorder/processorder.yaml`; change the source contract rather than generated bindings\n- [ ] Inspect emitted message type `Order` in `orderservice/src/internal/types/order.rs`\n- [ ] Inspect graph result type `OrderState` in `orderservice/src/internal/types/order_state.rs`\n- [ ] Implement the Rust function without changing its generated trait contract\n- [ ] Preserve `MessageContext` and await collector, sender and result operations\n- [ ] Add meaningful `#[cfg(test)]` coverage in the user-owned function module\n- [ ] Run `cargo test --workspace --all-targets`\n- [ ] Verify the endpoint/result lifecycle, including completion and error paths\n- [ ] Re-read this checklist\n- [ ] Answer the current review units via `make architecture-check ARCHITECTURE_CHECK_ARGS=\"--review-queue --task orderservice/rust/endpoint/ProcessOrderSource/source\"` and record answers through the checker (task ledger `review-endpoint.ProcessOrderSource.md`, model ledgers per subject)\n- [ ] Append to `spec/progress.md`: `- [x] orderservice/order/task-endpoint.ProcessOrderSource.md — ProcessOrderSource — Rust — done`",
       "commands": [
         "cargo test --workspace --all-targets"
       ],
@@ -8030,10 +8030,10 @@
           "descriptionPresent": true,
           "endpointId": 15,
           "serviceId": 4,
-          "streamId": 84,
+          "streamId": 83,
           "pipeline": "order",
           "initializerGroup": "",
-          "description": "Accept orders with at least one item and positive quantities; reject malformed or invalid requests as client errors.\nReuse X-Request-ID when supplied, otherwise generate an order ID. Preserve customer, item, price, and X-Trace data, and apply the configured timeout of five seconds by default.\nReturn one response per order. When all items finish, use CONFIRMED only if every item was reserved; otherwise use PARTIALLY_CONFIRMED. If the deadline wins, return TIMED_OUT with the item results received so far.\nCalculate the total from processed item prices, falling back to the submitted total when no item result arrived, and include individual item failures in the response.\n",
+          "description": "Accept orders with at least one item, unique nonempty item IDs and positive quantities; reject malformed or invalid requests as client errors.\nRedact internal failure details in public item responses.\nReuse X-Request-ID when supplied, otherwise generate an order ID. Preserve customer, item, price, and X-Trace data, and apply the configured timeout of five seconds by default.\nReturn one response per order. When all items finish, use CONFIRMED only if every item was reserved; otherwise use PARTIALLY_CONFIRMED. If the deadline wins, return TIMED_OUT with the item results received so far.\nCalculate the total from processed item prices, falling back to the submitted total when no item result arrived, and include individual item failures in the response.\n",
           "contract": 0
         }
       ]
@@ -8077,7 +8077,7 @@
       "owner": "orderservice",
       "pipeline": "order",
       "implementationOrder": 3,
-      "streamId": 82,
+      "streamId": 81,
       "language": "Rust",
       "target": "rust",
       "functionId": "function/service/4/order/MapToOrderState",
@@ -8094,7 +8094,7 @@
           "descriptionPresent": true,
           "endpointId": null,
           "serviceId": 4,
-          "streamId": 82,
+          "streamId": 81,
           "pipeline": "order",
           "initializerGroup": "",
           "description": "Produce a TIMED_OUT order result that preserves the order ID and submitted total.\nDo not add item results at this stage; results received before the timeout are included in the final response.\n",
@@ -8141,7 +8141,7 @@
       "owner": "orderservice",
       "pipeline": "order",
       "implementationOrder": 5,
-      "streamId": 85,
+      "streamId": 84,
       "language": "Rust",
       "target": "rust",
       "functionId": "function/service/4/endpoint/ProcessOrderItem/sink",
@@ -8159,7 +8159,7 @@
           "descriptionPresent": true,
           "endpointId": 11,
           "serviceId": 4,
-          "streamId": 85,
+          "streamId": 84,
           "pipeline": "order",
           "initializerGroup": "",
           "description": "Reserve inventory for one order item using its order ID, item ID, SKU, and quantity.\nReturn the available quantity, reservation outcome, and status. The caller combines this response with the original identity, requested quantity, and unit price.\nIf the inventory call fails, the caller returns a non-reserved PROCESSING_ERROR result with the failure message.\n",
@@ -8174,7 +8174,7 @@
       "owner": "orderservice",
       "pipeline": "order",
       "implementationOrder": 6,
-      "streamId": 80,
+      "streamId": 79,
       "language": "Rust",
       "target": "rust",
       "functionId": "function/service/4/order/MapOrderItemResultToOrderState",
@@ -8191,7 +8191,7 @@
           "descriptionPresent": true,
           "endpointId": null,
           "serviceId": 4,
-          "streamId": 80,
+          "streamId": 79,
           "pipeline": "order",
           "initializerGroup": "",
           "description": "Produce an order result containing one inventory result and preserving its order ID.\nMark it CONFIRMED when the item was reserved; otherwise mark it PARTIALLY_CONFIRMED.\nRecord the time when this result is produced.\n",
@@ -8206,7 +8206,7 @@
       "owner": "orderservice",
       "pipeline": "order",
       "implementationOrder": 7,
-      "streamId": 81,
+      "streamId": 80,
       "language": "Rust",
       "target": "rust",
       "functionId": "function/service/4/order/MapToOrderProcessed",
@@ -8214,7 +8214,7 @@
       "operator": "map",
       "implementation": "orderservice/src/internal/functions/order/map_to_order_processed.rs",
       "maker": "make_map_to_order_processed",
-      "document": "# Task: `MapToOrderProcessed`\n\n\u003e Rules: [`spec/rules.md`](../../rules.md)\n\nPaths and commands below are relative to the generated project root.\n\n| Field | Value |\n|-------|-------|\n| Language | `Rust` |\n| Kind | `map` |\n| File | `orderservice/src/internal/functions/order/map_to_order_processed.rs` |\n| Service | `Order Service` |\n\n\n## Behaviour\n\nCreate an OrderProcessed event from the final order state.\nPreserve the order ID, status, and processing time. Count all item results and reserved items; for unsuccessful orders use the final status as the failure reason.\n\n\n\n\n\n## Stream types\n- Input: `OrderState` — `orderservice/src/internal/types/order_state.rs`\n- Output: `OrderProcessed` — `model_rust/src/types/order_processed.rs`\n\n## Checklist\n\n- [ ] Read `servicegen://semantics/operator-selection` for the `map` task before implementation\n- [ ] Read [`spec/rules.md`](../../rules.md), especially the `Rust` section\n- [ ] Open `orderservice/src/internal/functions/order/map_to_order_processed.rs` and preserve its generated contract\n- [ ] Inspect input type `OrderState` in `orderservice/src/internal/types/order_state.rs`\n- [ ] Inspect output type `OrderProcessed` in `model_rust/src/types/order_processed.rs`\n- [ ] Implement the Rust function without changing its generated trait contract\n- [ ] Preserve `MessageContext` and await collector, sender and result operations\n- [ ] Add meaningful `#[cfg(test)]` coverage in the user-owned function module\n- [ ] Run `cargo test --workspace --all-targets`\n- [ ] Re-read this checklist\n- [ ] Answer the current review units via `make architecture-check ARCHITECTURE_CHECK_ARGS=\"--review-queue --task orderservice/rust/order/MapToOrderProcessed/operator\"` and record answers through the checker (task ledger `review-order.MapToOrderProcessed.md`, model ledgers per subject)\n- [ ] Append to `spec/progress.md`: `- [x] orderservice/order/task-order.MapToOrderProcessed.md — MapToOrderProcessed — Rust — done`",
+      "document": "# Task: `MapToOrderProcessed`\n\n\u003e Rules: [`spec/rules.md`](../../rules.md)\n\nPaths and commands below are relative to the generated project root.\n\n| Field | Value |\n|-------|-------|\n| Language | `Rust` |\n| Kind | `map` |\n| File | `orderservice/src/internal/functions/order/map_to_order_processed.rs` |\n| Service | `Order Service` |\n\n\n## Behaviour\n\nCreate an OrderProcessed event from each order result or timeout.\nGive each result a deterministic event ID derived from the order ID, result kind and sorted item IDs. The same logical result retains its identity on replay.\nPreserve the order ID, status, and processing time. Count all item results and reserved items; for unsuccessful orders use the final status as the failure reason.\n\n\n\n\n\n## Stream types\n- Input: `OrderState` — `orderservice/src/internal/types/order_state.rs`\n- Output: `OrderProcessed` — `model_rust/src/types/order_processed.rs`\n\n## Checklist\n\n- [ ] Read `servicegen://semantics/operator-selection` for the `map` task before implementation\n- [ ] Read [`spec/rules.md`](../../rules.md), especially the `Rust` section\n- [ ] Open `orderservice/src/internal/functions/order/map_to_order_processed.rs` and preserve its generated contract\n- [ ] Inspect input type `OrderState` in `orderservice/src/internal/types/order_state.rs`\n- [ ] Inspect output type `OrderProcessed` in `model_rust/src/types/order_processed.rs`\n- [ ] Implement the Rust function without changing its generated trait contract\n- [ ] Preserve `MessageContext` and await collector, sender and result operations\n- [ ] Add meaningful `#[cfg(test)]` coverage in the user-owned function module\n- [ ] Run `cargo test --workspace --all-targets`\n- [ ] Re-read this checklist\n- [ ] Answer the current review units via `make architecture-check ARCHITECTURE_CHECK_ARGS=\"--review-queue --task orderservice/rust/order/MapToOrderProcessed/operator\"` and record answers through the checker (task ledger `review-order.MapToOrderProcessed.md`, model ledgers per subject)\n- [ ] Append to `spec/progress.md`: `- [x] orderservice/order/task-order.MapToOrderProcessed.md — MapToOrderProcessed — Rust — done`",
       "commands": [
         "cargo test --workspace --all-targets"
       ],
@@ -8223,10 +8223,10 @@
           "descriptionPresent": true,
           "endpointId": null,
           "serviceId": 4,
-          "streamId": 81,
+          "streamId": 80,
           "pipeline": "order",
           "initializerGroup": "",
-          "description": "Create an OrderProcessed event from the final order state.\nPreserve the order ID, status, and processing time. Count all item results and reserved items; for unsuccessful orders use the final status as the failure reason.\n",
+          "description": "Create an OrderProcessed event from each order result or timeout.\nGive each result a deterministic event ID derived from the order ID, result kind and sorted item IDs. The same logical result retains its identity on replay.\nPreserve the order ID, status, and processing time. Count all item results and reserved items; for unsuccessful orders use the final status as the failure reason.\n",
           "contract": 0
         }
       ]
@@ -8247,7 +8247,7 @@
       "operator": "",
       "implementation": "orderservice/src/internal/functions/endpoint/order_processed_endpoint_sink.rs",
       "maker": "make_order_processed_endpoint_sink",
-      "document": "# Task: `OrderProcessedEndpointSink`\n\n\u003e Rules: [`spec/rules.md`](../../rules.md)\n\nPaths and commands below are relative to the generated project root.\n\n| Field | Value |\n|-------|-------|\n| Language | `Rust` |\n| Kind | `kafka-sink` |\n| File | `orderservice/src/internal/functions/endpoint/order_processed_endpoint_sink.rs` |\n| Service | `Order Service` |\n\n\n## Behaviour\n\nExchange OrderProcessed events keyed by order ID.\nProducers include the final status, processing time, total and confirmed item counts, and a failure reason for unsuccessful orders.\nConsumers decode the event and mark its Kafka message processed only after the pipeline handles it successfully.\n\n\n\n\n\n## Stream types\n- Input: `OrderProcessed` — `model_rust/src/types/order_processed.rs`\n- Output: `OrderProcessed` — `model_rust/src/types/order_processed.rs`\n\n## Checklist\n\n- [ ] Read `servicegen://authoring/endpoint-handlers` for the `kafka-sink` task before implementation\n- [ ] Read [`spec/rules.md`](../../rules.md), especially the `Rust` section\n- [ ] Open `orderservice/src/internal/functions/endpoint/order_processed_endpoint_sink.rs` and preserve its generated contract\n- [ ] Inspect input type `OrderProcessed` in `model_rust/src/types/order_processed.rs`\n- [ ] Inspect output type `OrderProcessed` in `model_rust/src/types/order_processed.rs`\n- [ ] Implement the Rust function without changing its generated trait contract\n- [ ] Preserve `MessageContext` and await collector, sender and result operations\n- [ ] Add meaningful `#[cfg(test)]` coverage in the user-owned function module\n- [ ] Run `cargo test --workspace --all-targets`\n- [ ] Re-read this checklist\n- [ ] Answer the current review units via `make architecture-check ARCHITECTURE_CHECK_ARGS=\"--review-queue --task orderservice/rust/endpoint/OrderProcessedEndpointSink/sink\"` and record answers through the checker (task ledger `review-endpoint.OrderProcessedEndpointSink.md`, model ledgers per subject)\n- [ ] Append to `spec/progress.md`: `- [x] orderservice/order/task-endpoint.OrderProcessedEndpointSink.md — OrderProcessedEndpointSink — Rust — done`",
+      "document": "# Task: `OrderProcessedEndpointSink`\n\n\u003e Rules: [`spec/rules.md`](../../rules.md)\n\nPaths and commands below are relative to the generated project root.\n\n| Field | Value |\n|-------|-------|\n| Language | `Rust` |\n| Kind | `kafka-sink` |\n| File | `orderservice/src/internal/functions/endpoint/order_processed_endpoint_sink.rs` |\n| Service | `Order Service` |\n\n\n## Behaviour\n\nExchange at-least-once OrderProcessed events keyed by order ID for partitioning. The payload has a stable event ID for consumer deduplication. Repeated publication of the same result is allowed; analytics counts each identity once within its recent-ID window.\nProducers include the final status, processing time, total and confirmed item counts, and a failure reason for unsuccessful orders.\nConsumers decode the event and mark its Kafka message processed only after the pipeline handles it successfully.\n\n\n\n\n\n## Stream types\n- Input: `OrderProcessed` — `model_rust/src/types/order_processed.rs`\n- Output: `OrderProcessed` — `model_rust/src/types/order_processed.rs`\n\n## Checklist\n\n- [ ] Read `servicegen://authoring/endpoint-handlers` for the `kafka-sink` task before implementation\n- [ ] Read [`spec/rules.md`](../../rules.md), especially the `Rust` section\n- [ ] Open `orderservice/src/internal/functions/endpoint/order_processed_endpoint_sink.rs` and preserve its generated contract\n- [ ] Inspect input type `OrderProcessed` in `model_rust/src/types/order_processed.rs`\n- [ ] Inspect output type `OrderProcessed` in `model_rust/src/types/order_processed.rs`\n- [ ] Implement the Rust function without changing its generated trait contract\n- [ ] Preserve `MessageContext` and await collector, sender and result operations\n- [ ] Add meaningful `#[cfg(test)]` coverage in the user-owned function module\n- [ ] Run `cargo test --workspace --all-targets`\n- [ ] Re-read this checklist\n- [ ] Answer the current review units via `make architecture-check ARCHITECTURE_CHECK_ARGS=\"--review-queue --task orderservice/rust/endpoint/OrderProcessedEndpointSink/sink\"` and record answers through the checker (task ledger `review-endpoint.OrderProcessedEndpointSink.md`, model ledgers per subject)\n- [ ] Append to `spec/progress.md`: `- [x] orderservice/order/task-endpoint.OrderProcessedEndpointSink.md — OrderProcessedEndpointSink — Rust — done`",
       "commands": [
         "cargo test --workspace --all-targets"
       ],
@@ -8259,7 +8259,7 @@
           "streamId": 87,
           "pipeline": "order",
           "initializerGroup": "",
-          "description": "Exchange OrderProcessed events keyed by order ID.\nProducers include the final status, processing time, total and confirmed item counts, and a failure reason for unsuccessful orders.\nConsumers decode the event and mark its Kafka message processed only after the pipeline handles it successfully.\n",
+          "description": "Exchange at-least-once OrderProcessed events keyed by order ID for partitioning. The payload has a stable event ID for consumer deduplication. Repeated publication of the same result is allowed; analytics counts each identity once within its recent-ID window.\nProducers include the final status, processing time, total and confirmed item counts, and a failure reason for unsuccessful orders.\nConsumers decode the event and mark its Kafka message processed only after the pipeline handles it successfully.\n",
           "contract": 0
         }
       ]

@@ -8,5 +8,7 @@ pub struct OrderProcessed {
     pub processed_at: String,
     pub total_items: usize,
     pub confirmed_items: usize,
+    #[serde(default)]
     pub failure_reason: String,
+    pub event_id: String,
 }

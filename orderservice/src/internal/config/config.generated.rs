@@ -24,13 +24,13 @@ use servicelib::runtime::config::{
 use super::custom::CustomConfig;
 
 pub const ORDER_SERVICE_ID: i32 = 4;
-pub const CONVERT_ORDER_STREAM_ID: i32 = 79;
-pub const MAP_ORDER_ITEM_RESULT_TO_ORDER_STATE_STREAM_ID: i32 = 80;
-pub const MAP_TO_ORDER_PROCESSED_STREAM_ID: i32 = 81;
-pub const MAP_TO_ORDER_STATE_STREAM_ID: i32 = 82;
-pub const MERGE_RESULTS_STREAM_ID: i32 = 83;
-pub const PROCESS_ORDER_STREAM_ID: i32 = 84;
-pub const PROCESS_ORDER_ITEM_STREAM_ID: i32 = 85;
+pub const CONVERT_ORDER_STREAM_ID: i32 = 78;
+pub const MAP_ORDER_ITEM_RESULT_TO_ORDER_STATE_STREAM_ID: i32 = 79;
+pub const MAP_TO_ORDER_PROCESSED_STREAM_ID: i32 = 80;
+pub const MAP_TO_ORDER_STATE_STREAM_ID: i32 = 81;
+pub const MERGE_RESULTS_STREAM_ID: i32 = 82;
+pub const PROCESS_ORDER_STREAM_ID: i32 = 83;
+pub const PROCESS_ORDER_ITEM_STREAM_ID: i32 = 84;
 pub const PROCESS_ORDER_ITEMS_STREAM_ID: i32 = 86;
 pub const PUBLISH_ORDER_PROCESSED_STREAM_ID: i32 = 87;
 pub const SOFT_DEADLINE_STREAM_ID: i32 = 88;
@@ -612,17 +612,17 @@ impl ServiceConfigContract for Config {
                 from: CONVERT_ORDER_STREAM_ID, to: SPLIT_PIPELINE_STREAM_ID,
                 call_semantics: CallSemantics::FunctionCall,
                 order: 0,
-            }; record.set_properties_from(&self.record_properties("links", "79To90")); record },
+            }; record.set_properties_from(&self.record_properties("links", "78To90")); record },
             { let mut record = LinkConfig { properties: Default::default(),
                 from: MERGE_RESULTS_STREAM_ID, to: SPLIT_ORDER_RESULT_STREAM_ID,
                 call_semantics: CallSemantics::FunctionCall,
                 order: 0,
-            }; record.set_properties_from(&self.record_properties("links", "83To89")); record },
+            }; record.set_properties_from(&self.record_properties("links", "82To89")); record },
             { let mut record = LinkConfig { properties: Default::default(),
                 from: PROCESS_ORDER_STREAM_ID, to: CONVERT_ORDER_STREAM_ID,
                 call_semantics: CallSemantics::FunctionCall,
                 order: 0,
-            }; record.set_properties_from(&self.record_properties("links", "84To79")); record },
+            }; record.set_properties_from(&self.record_properties("links", "83To78")); record },
             { let mut record = LinkConfig { properties: Default::default(),
                 from: SPLIT_PIPELINE_STREAM_ID, to: PROCESS_ORDER_ITEMS_STREAM_ID,
                 call_semantics: CallSemantics::FunctionCall,
