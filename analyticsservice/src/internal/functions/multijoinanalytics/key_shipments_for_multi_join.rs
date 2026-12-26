@@ -4,7 +4,7 @@ use servicelib::{
     runtime::{
         common::Stream,
         datastruct::KeyValue,
-        environment::{ServiceEnvironment, RuntimeResult},
+        environment::{RuntimeResult, ServiceEnvironment},
     },
 };
 
@@ -43,19 +43,21 @@ pub async fn make_key_shipments_for_multi_join(
 }
 
 #[cfg(test)]
-#[path = "../test_support.rs"]
-mod test_support;
-
-#[cfg(test)]
 mod tests {
     use super::*;
-    use super::test_support::*;
+    use crate::internal::functions::test_support::*;
 
     #[tokio::test]
     async fn preserves_key_and_input_value() {
-        let input = AnalyticsEvent { key: "order-1".into(), value: 12, kind: "event".into() };
+        let input = AnalyticsEvent {
+            key: "order-1".into(),
+            value: 12,
+            kind: "event".into(),
+        };
         let out = Recording::default();
-        KeyShipmentsForMultiJoin.key_by(context(), &stream(), &input, &out).await;
+        KeyShipmentsForMultiJoin
+            .key_by(context(), &stream(), &input, &out)
+            .await;
         let results = out.take();
         assert_eq!(results.len(), 1);
         assert_eq!(results[0].key, input.key);

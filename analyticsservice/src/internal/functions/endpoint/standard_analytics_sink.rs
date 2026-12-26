@@ -5,7 +5,7 @@ use servicelib::{
     datasink::localsink::{EndpointHandler, HandlerResult},
     runtime::{
         common::{Payload, Stream as BusinessStream},
-        environment::{ServiceEnvironment, RuntimeResult},
+        environment::{RuntimeResult, ServiceEnvironment},
         stream::Stream,
     },
 };
@@ -59,24 +59,46 @@ pub async fn make_standard_analytics_sink(
 }
 
 #[cfg(test)]
-#[path = "../test_support.rs"]
-mod test_support;
-
-#[cfg(test)]
 mod tests {
     use super::*;
-    use super::test_support::*;
+    use crate::internal::functions::test_support::*;
 
     #[tokio::test]
     async fn validates_expected_result() {
         let stream = stream();
-        let good = AnalyticsResult { key: "standard".into(), total: 6, kind: "multi".into() };
-        let bad = AnalyticsResult { key: "standard".into(), total: 7, kind: "multi".into() };
-        let (ctx, mut state) = StandardAnalyticsSink.begin_request(context(), &stream).await.unwrap();
+        let good = AnalyticsResult {
+            key: "standard".into(),
+            total: 6,
+            kind: "multi".into(),
+        };
+        let bad = AnalyticsResult {
+            key: "standard".into(),
+            total: 7,
+            kind: "multi".into(),
+        };
+        let (ctx, mut state) = StandardAnalyticsSink
+            .begin_request(context(), &stream)
+            .await
+            .unwrap();
         assert_eq!(ctx.stream_id(), Some("request-1"));
-        let result = StandardAnalyticsSink.consume_message(ctx.clone(), &stream, &mut state, Payload::new(good), &stream).await;
+        let result = StandardAnalyticsSink
+            .consume_message(
+                ctx.clone(),
+                &stream,
+                &mut state,
+                Payload::new(good),
+                &stream,
+            )
+            .await;
         assert!(result.is_ok());
-        assert!(StandardAnalyticsSink.consume_message(ctx.clone(), &stream, &mut state, Payload::new(bad), &stream).await.is_err());
-        StandardAnalyticsSink.end_request(ctx, &stream, &result, state).await;
+        assert!(
+            StandardAnalyticsSink
+                .consume_message(ctx.clone(), &stream, &mut state, Payload::new(bad), &stream)
+                .await
+                .is_err()
+        );
+        StandardAnalyticsSink
+            .end_request(ctx, &stream, &result, state)
+            .await;
     }
 }

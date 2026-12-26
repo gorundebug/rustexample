@@ -33,16 +33,46 @@ mod tests {
             "links": {(link_key): {"customLimit": 31}}
         });
         let config: Config = serde_json::from_value(source.clone()).unwrap();
-        assert_eq!(config.service().properties.duration("customDelay").unwrap(), Some(250000));
+        assert_eq!(
+            config.service().properties.duration("customDelay").unwrap(),
+            Some(250000)
+        );
         let connectors = config.data_connectors();
-        let connector = connectors.iter().find(|record| record.name() == "Order Events").unwrap();
+        let connector = connectors
+            .iter()
+            .find(|record| record.name() == "Order Events")
+            .unwrap();
         assert_eq!(connector.properties().int("customLimit").unwrap(), Some(17));
-        assert_eq!(config.pools()[0].properties.int("customLimit").unwrap(), Some(19));
+        assert_eq!(
+            config.pools()[0].properties.int("customLimit").unwrap(),
+            Some(19)
+        );
         let modules = config.modules();
-        assert_eq!(modules.iter().find(|record| record.name == "order_service_api").unwrap().properties.int("customLimit").unwrap(), Some(23));
+        assert_eq!(
+            modules
+                .iter()
+                .find(|record| record.name == "order_service_api")
+                .unwrap()
+                .properties
+                .int("customLimit")
+                .unwrap(),
+            Some(23)
+        );
         let types = config.types();
-        assert_eq!(types.iter().find(|record| record.name == "OrderState").unwrap().properties.int("customLimit").unwrap(), Some(29));
-        assert_eq!(config.links()[0].properties.int("customLimit").unwrap(), Some(31));
+        assert_eq!(
+            types
+                .iter()
+                .find(|record| record.name == "OrderState")
+                .unwrap()
+                .properties
+                .int("customLimit")
+                .unwrap(),
+            Some(29)
+        );
+        assert_eq!(
+            config.links()[0].properties.int("customLimit").unwrap(),
+            Some(31)
+        );
         let exported = serde_json::to_value(config).unwrap();
         for (section, value) in source.as_object().unwrap() {
             assert_eq!(exported.get(section), Some(value), "section {section}");

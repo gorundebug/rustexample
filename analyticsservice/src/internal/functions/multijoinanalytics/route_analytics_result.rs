@@ -1,9 +1,7 @@
 use servicelib::{
     MessageContext,
     operators::BuildSwitchFunction,
-    runtime::{
-        environment::{ServiceEnvironment, RuntimeResult},
-    },
+    runtime::environment::{RuntimeResult, ServiceEnvironment},
 };
 
 use crate::internal::types::AnalyticsResult;
@@ -32,7 +30,21 @@ mod tests {
 
     #[test]
     fn selects_high_value_at_threshold() {
-        assert_eq!(RouteAnalyticsResult.select(&AnalyticsResult { key: "high".into(), total: 50, kind: "multi".into() }), 0);
-        assert_eq!(RouteAnalyticsResult.select(&AnalyticsResult { key: "low".into(), total: 49, kind: "multi".into() }), 1);
+        assert_eq!(
+            RouteAnalyticsResult.select(&AnalyticsResult {
+                key: "high".into(),
+                total: 50,
+                kind: "multi".into()
+            }),
+            0
+        );
+        assert_eq!(
+            RouteAnalyticsResult.select(&AnalyticsResult {
+                key: "low".into(),
+                total: 49,
+                kind: "multi".into()
+            }),
+            1
+        );
     }
 }

@@ -3,8 +3,8 @@ use async_trait::async_trait;
 use servicelib::{
     MessageContext, ScheduleEndpointFunction, ScheduleTrigger,
     runtime::{
-        environment::{ServiceEnvironment, RuntimeResult},
         datasource::StreamContext,
+        environment::{RuntimeResult, ServiceEnvironment},
         schedule::HandlerResult,
     },
 };
@@ -15,7 +15,9 @@ pub struct AnalyticsScheduleSource;
 #[async_trait]
 impl ScheduleEndpointFunction<(), String, (), String> for AnalyticsScheduleSource {
     async fn begin_request(
-        &self, context: MessageContext, _stream: StreamContext<String, (), String>,
+        &self,
+        context: MessageContext,
+        _stream: StreamContext<String, (), String>,
     ) -> HandlerResult<(MessageContext, ())> {
         Ok((context, ()))
     }
@@ -27,13 +29,21 @@ impl ScheduleEndpointFunction<(), String, (), String> for AnalyticsScheduleSourc
         _state: &mut (),
         trigger: ScheduleTrigger,
     ) -> HandlerResult {
-        stream.collect(context, format!("analytics:{}:{}", trigger.schedule_id, trigger.trigger_id)).await;
+        stream
+            .collect(
+                context,
+                format!("analytics:{}:{}", trigger.schedule_id, trigger.trigger_id),
+            )
+            .await;
         Ok(())
     }
 
     async fn end_request(
-        &self, _context: MessageContext, _stream: StreamContext<String, (), String>,
-        _result: &HandlerResult, _state: &mut (),
+        &self,
+        _context: MessageContext,
+        _stream: StreamContext<String, (), String>,
+        _result: &HandlerResult,
+        _state: &mut (),
     ) -> HandlerResult {
         Ok(())
     }
@@ -52,26 +62,36 @@ pub async fn make_analytics_schedule_source(
 }
 
 #[cfg(test)]
-#[path = "../test_support.rs"]
-mod test_support;
-
-#[cfg(test)]
 mod tests {
     use super::*;
-    use super::test_support::*;
+    use crate::internal::functions::test_support::*;
 
-    use std::sync::Arc;
     use servicelib::runtime::schedule::ScheduleBackend;
+    use std::sync::Arc;
 
     #[tokio::test]
     async fn maps_schedule_identity_to_job() {
         let out = Arc::new(Recording::default());
         let stream = input(out.clone());
-        let (ctx, mut state) = AnalyticsScheduleSource.begin_request(context(), stream.clone()).await.unwrap();
-        let trigger = ScheduleTrigger { trigger_id: "trigger-1".into(), schedule_id: "analytics".into(), scheduled_at: std::time::SystemTime::UNIX_EPOCH.into(), fired_at: std::time::SystemTime::UNIX_EPOCH.into(), backend: ScheduleBackend::Local };
-        let result = AnalyticsScheduleSource.consume_message(ctx.clone(), stream.clone(), &mut state, trigger).await;
+        let (ctx, mut state) = AnalyticsScheduleSource
+            .begin_request(context(), stream.clone())
+            .await
+            .unwrap();
+        let trigger = ScheduleTrigger {
+            trigger_id: "trigger-1".into(),
+            schedule_id: "analytics".into(),
+            scheduled_at: std::time::SystemTime::UNIX_EPOCH.into(),
+            fired_at: std::time::SystemTime::UNIX_EPOCH.into(),
+            backend: ScheduleBackend::Local,
+        };
+        let result = AnalyticsScheduleSource
+            .consume_message(ctx.clone(), stream.clone(), &mut state, trigger)
+            .await;
         assert!(result.is_ok());
-        AnalyticsScheduleSource.end_request(ctx, stream, &result, &mut state).await.unwrap();
+        AnalyticsScheduleSource
+            .end_request(ctx, stream, &result, &mut state)
+            .await
+            .unwrap();
         assert_eq!(out.take(), vec!["analytics:analytics:trigger-1".to_owned()]);
     }
 }

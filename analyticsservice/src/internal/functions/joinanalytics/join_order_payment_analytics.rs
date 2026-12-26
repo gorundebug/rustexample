@@ -3,7 +3,7 @@ use servicelib::{
     operators::JoinFunction,
     runtime::{
         common::Stream,
-        environment::{ServiceEnvironment, RuntimeResult},
+        environment::{RuntimeResult, ServiceEnvironment},
     },
 };
 
@@ -25,7 +25,9 @@ impl JoinFunction<String, AnalyticsEvent, AnalyticsEvent, AnalyticsResult>
         out: &impl servicelib::runtime::collector::Collect<AnalyticsResult>,
         error: Option<servicelib::runtime::environment::RuntimeError>,
     ) -> bool {
-        if error.is_some() { return false; }
+        if error.is_some() {
+            return false;
+        }
         let (Some(order), Some(payment)) = (left.first(), right.first()) else {
             return false;
         };
@@ -55,25 +57,56 @@ pub async fn make_join_order_payment_analytics(
 }
 
 #[cfg(test)]
-#[path = "../test_support.rs"]
-mod test_support;
-
-#[cfg(test)]
 mod tests {
     use super::*;
-    use super::test_support::*;
+    use crate::internal::functions::test_support::*;
 
     #[tokio::test]
     async fn waits_for_both_sides() {
         let out = Recording::default();
         let stream = stream();
-        let orders = vec![AnalyticsEvent { key: "order-1".into(), value: 10, kind: "order".into() }];
-        let payments = vec![AnalyticsEvent { key: "order-1".into(), value: 20, kind: "payment".into() }];
-        assert!(!JoinOrderPaymentAnalytics.join(context(), &stream, "order-1".into(), orders.clone(), vec![], &out, None).await);
+        let orders = vec![AnalyticsEvent {
+            key: "order-1".into(),
+            value: 10,
+            kind: "order".into(),
+        }];
+        let payments = vec![AnalyticsEvent {
+            key: "order-1".into(),
+            value: 20,
+            kind: "payment".into(),
+        }];
+        assert!(
+            !JoinOrderPaymentAnalytics
+                .join(
+                    context(),
+                    &stream,
+                    "order-1".into(),
+                    orders.clone(),
+                    vec![],
+                    &out,
+                    None
+                )
+                .await
+        );
         assert!(out.take().is_empty());
-        assert!(JoinOrderPaymentAnalytics.join(context(), &stream, "order-1".into(), orders, payments, &out, None).await);
+        assert!(
+            JoinOrderPaymentAnalytics
+                .join(
+                    context(),
+                    &stream,
+                    "order-1".into(),
+                    orders,
+                    payments,
+                    &out,
+                    None
+                )
+                .await
+        );
         let results = out.take();
         assert_eq!(results.len(), 1);
-        assert_eq!((&results[0].key[..], results[0].total, &results[0].kind[..]), ("order-1", 30, "join"));
+        assert_eq!(
+            (&results[0].key[..], results[0].total, &results[0].kind[..]),
+            ("order-1", 30, "join")
+        );
     }
 }

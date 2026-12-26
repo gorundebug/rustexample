@@ -6,12 +6,10 @@ use tokio::sync::Mutex;
 use servicelib::{
     MessageContext,
     datasource::kafka::{
-        CheckpointOffsets, ConsumerMessage, EndpointHandler, HandlerError, HandlerResult, ResultCallback,
-        ResultContext, StreamContext,
+        CheckpointOffsets, ConsumerMessage, EndpointHandler, HandlerError, HandlerResult,
+        ResultCallback, ResultContext, StreamContext,
     },
-    runtime::{
-        environment::{ServiceEnvironment, RuntimeResult},
-    },
+    runtime::environment::{RuntimeResult, ServiceEnvironment},
 };
 
 use example_model::types::OrderProcessed;
@@ -116,25 +114,40 @@ pub async fn make_order_processed_endpoint_source(
 }
 
 #[cfg(test)]
-#[path = "../test_support.rs"]
-mod test_support;
-
-#[cfg(test)]
 mod tests {
     use super::*;
-    use super::test_support::*;
+    use crate::internal::functions::test_support::*;
 
     #[tokio::test]
     async fn uses_broker_managed_checkpoint_and_order_correlation_key() {
         let out = Arc::new(Recording::default());
         let stream = input(out);
-        let value = OrderProcessed { order_id: "order-1".into(), event_id: "event-1".into(), ..Default::default() };
-        assert!(OrderProcessedEndpointSource.restore_checkpoint(&context(), &stream).unwrap().is_none());
+        let value = OrderProcessed {
+            order_id: "order-1".into(),
+            event_id: "event-1".into(),
+            ..Default::default()
+        };
+        assert!(
+            OrderProcessedEndpointSource
+                .restore_checkpoint(&context(), &stream)
+                .unwrap()
+                .is_none()
+        );
         assert_eq!(OrderProcessedEndpointSource.concurrency(&stream), 0);
-        let (ctx, state) = OrderProcessedEndpointSource.begin_request(context(), stream.clone()).await.unwrap();
+        let (ctx, state) = OrderProcessedEndpointSource
+            .begin_request(context(), stream.clone())
+            .await
+            .unwrap();
         assert_eq!(ctx.stream_id(), Some("request-1"));
         let state = Arc::new(Mutex::new(state));
-        assert_eq!(OrderProcessedEndpointSource.get_message_id(&ctx, &stream, state.clone(), &value).await, "event-1");
-        OrderProcessedEndpointSource.end_request(ctx, stream, &Ok(()), state).await;
+        assert_eq!(
+            OrderProcessedEndpointSource
+                .get_message_id(&ctx, &stream, state.clone(), &value)
+                .await,
+            "event-1"
+        );
+        OrderProcessedEndpointSource
+            .end_request(ctx, stream, &Ok(()), state)
+            .await;
     }
 }

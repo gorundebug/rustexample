@@ -6,6 +6,9 @@ mod joinanalytics;
 mod multijoinanalytics;
 mod substreamanalytics;
 
+#[cfg(test)]
+mod test_support;
+
 pub use analytics::*;
 pub use cron::*;
 pub use cycleanalytics::*;

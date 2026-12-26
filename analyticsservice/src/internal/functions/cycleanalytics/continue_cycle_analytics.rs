@@ -3,7 +3,7 @@ use servicelib::{
     operators::FilterFunction,
     runtime::{
         common::Stream,
-        environment::{ServiceEnvironment, RuntimeResult},
+        environment::{RuntimeResult, ServiceEnvironment},
     },
 };
 
@@ -36,20 +36,28 @@ pub async fn make_continue_cycle_analytics(
 }
 
 #[cfg(test)]
-#[path = "../test_support.rs"]
-mod test_support;
-
-#[cfg(test)]
 mod tests {
     use super::*;
-    use super::test_support::*;
+    use crate::internal::functions::test_support::*;
 
     #[tokio::test]
     async fn respects_cycle_limit() {
         let stream = stream();
-        let mut event = AnalyticsEvent { key: "cycle".into(), value: 2, kind: "cycle".into() };
-        assert_eq!(ContinueCycleAnalytics.filter(context(), &stream, &event).await, true);
+        let mut event = AnalyticsEvent {
+            key: "cycle".into(),
+            value: 2,
+            kind: "cycle".into(),
+        };
+        assert!(
+            ContinueCycleAnalytics
+                .filter(context(), &stream, &event)
+                .await
+        );
         event.value = 3;
-        assert_eq!(ContinueCycleAnalytics.filter(context(), &stream, &event).await, false);
+        assert!(
+            !ContinueCycleAnalytics
+                .filter(context(), &stream, &event)
+                .await
+        );
     }
 }

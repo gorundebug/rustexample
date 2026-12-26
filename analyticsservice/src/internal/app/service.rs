@@ -6,11 +6,11 @@ use servicelib::{
     },
 };
 
-use super::service_generated::{
-    GeneratedService, ServiceFunctions, ServiceMakers,
-};
+use super::service_generated::{GeneratedService, ServiceFunctions, ServiceMakers};
 use crate::internal::config::Config;
-use crate::internal::functions::{InvokeAnalyticsSubstreamDependencies, make_invoke_analytics_substream};
+use crate::internal::functions::{
+    InvokeAnalyticsSubstreamDependencies, make_invoke_analytics_substream,
+};
 
 /// User-owned service extension surface. Generated graph and transport wiring
 /// live in `service.generated.rs`, so graph changes never add concrete entity
@@ -20,7 +20,9 @@ pub struct Service {
 }
 impl std::ops::Deref for Service {
     type Target = GeneratedService;
-    fn deref(&self) -> &Self::Target { &self.generated }
+    fn deref(&self) -> &Self::Target {
+        &self.generated
+    }
 }
 
 impl Service {
@@ -36,7 +38,12 @@ impl Service {
                 let dependencies = InvokeAnalyticsSubstreamDependencies {
                     analyze_analytics_substream: substream.clone(),
                 };
-                Box::pin(make_invoke_analytics_substream(context, config, environment, Some(dependencies)))
+                Box::pin(make_invoke_analytics_substream(
+                    context,
+                    config,
+                    environment,
+                    Some(dependencies),
+                ))
             });
         Ok(())
     }

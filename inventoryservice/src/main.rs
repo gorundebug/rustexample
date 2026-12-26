@@ -1,6 +1,6 @@
 use std::sync::Arc;
-use servicelib::MessageContext;
 
+use servicelib::MessageContext;
 use servicelib::runtime::{
     config::{CallSemantics, ConfigLoader},
     environment::{
@@ -12,9 +12,7 @@ use servicelib::runtime::{
     },
 };
 
-use inventory_service::internal;
-use internal::app::Service;
-use internal::config::Config;
+use inventory_service::internal::{app::Service, config::Config};
 
 #[global_allocator]
 static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
@@ -97,7 +95,10 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     environment.publish_runtime_config(loader.runtime_config())?;
     install_shutdown_deadline(loader.clone())?;
     let context = MessageContext::new();
-    Service::new(context.clone(), &config, environment, loader).await?.run(context).await
+    Service::new(context.clone(), &config, environment, loader)
+        .await?
+        .run(context)
+        .await
 }
 
 fn install_shutdown_deadline(loader: ConfigLoader<Config>) -> std::io::Result<()> {

@@ -99,13 +99,9 @@ pub async fn make_get_inventory_item_data(
 }
 
 #[cfg(test)]
-#[path = "../test_support.rs"]
-mod test_support;
-
-#[cfg(test)]
 mod tests {
-    use super::test_support::*;
     use super::*;
+    use crate::internal::functions::test_support::*;
 
     #[tokio::test]
     async fn process_preserves_identity_price_and_remaining_stock() {

@@ -10,7 +10,7 @@ use servicelib::{
     runtime::{
         common::{Consumer, Payload},
         datasource::StreamContext,
-        environment::{ServiceEnvironment, RuntimeResult},
+        environment::{RuntimeResult, ServiceEnvironment},
     },
 };
 
@@ -98,21 +98,26 @@ pub async fn make_analytics_shipments_source(
 }
 
 #[cfg(test)]
-#[path = "../test_support.rs"]
-mod test_support;
-
-#[cfg(test)]
 mod tests {
     use super::*;
-    use super::test_support::*;
+    use crate::internal::functions::test_support::*;
 
     #[tokio::test]
     async fn produces_canonical_events() {
         let out = Arc::new(Recording::<AnalyticsEvent>::default());
-        AnalyticsShipmentsSource.start(context(), out.clone()).await.unwrap();
+        AnalyticsShipmentsSource
+            .start(context(), out.clone())
+            .await
+            .unwrap();
         AnalyticsShipmentsSource.stop(context()).await;
         let actual = out.take();
-        let values = actual.iter().map(|value| (value.key.as_str(), value.value, value.kind.as_str())).collect::<Vec<_>>();
-        assert_eq!(values, vec![("high-value", 30, "shipment"), ("standard", 3, "shipment")]);
+        let values = actual
+            .iter()
+            .map(|value| (value.key.as_str(), value.value, value.kind.as_str()))
+            .collect::<Vec<_>>();
+        assert_eq!(
+            values,
+            vec![("high-value", 30, "shipment"), ("standard", 3, "shipment")]
+        );
     }
 }

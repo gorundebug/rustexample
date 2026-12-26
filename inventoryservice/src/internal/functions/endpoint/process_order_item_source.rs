@@ -134,13 +134,9 @@ pub async fn make_process_order_item_source(
 }
 
 #[cfg(test)]
-#[path = "../test_support.rs"]
-mod test_support;
-
-#[cfg(test)]
 mod tests {
-    use super::test_support::*;
     use super::*;
+    use crate::internal::functions::test_support::*;
 
     #[tokio::test]
     async fn preserves_request_context_and_correlates_item_id() {

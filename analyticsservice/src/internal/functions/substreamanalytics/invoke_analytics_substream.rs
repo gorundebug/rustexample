@@ -5,7 +5,7 @@ use servicelib::{
     operators::MapFunction,
     runtime::{
         common::Stream,
-        environment::{ServiceEnvironment, RuntimeResult},
+        environment::{RuntimeResult, ServiceEnvironment},
     },
 };
 
@@ -72,48 +72,89 @@ pub async fn make_invoke_analytics_substream(
     _environment: std::sync::Arc<dyn ServiceEnvironment>,
     dependencies: Option<InvokeAnalyticsSubstreamDependencies>,
 ) -> RuntimeResult<InvokeAnalyticsSubstream> {
-    let dependencies = dependencies.ok_or_else(||
+    let dependencies = dependencies.ok_or_else(|| {
         servicelib::runtime::environment::RuntimeError::InvalidConfiguration(
             "InvokeAnalyticsSubstream requires the generated SubStream handle".into(),
         )
-    )?;
-    Ok(InvokeAnalyticsSubstream::new(dependencies.analyze_analytics_substream))
+    })?;
+    Ok(InvokeAnalyticsSubstream::new(
+        dependencies.analyze_analytics_substream,
+    ))
 }
-
-#[cfg(test)]
-#[path = "../test_support.rs"]
-mod test_support;
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use super::test_support::*;
+    use crate::internal::functions::test_support::*;
 
     use async_trait::async_trait;
-    use servicelib::{SubStreamCollector, runtime::{config::{MapStreamConfig, StreamConfig}, environment::RuntimeEnvironment}};
+    use servicelib::{
+        SubStreamCollector,
+        runtime::{
+            config::{MapStreamConfig, StreamConfig},
+            environment::RuntimeEnvironment,
+        },
+    };
 
     struct Substream;
     #[async_trait]
     impl CallableSubStream<AnalyticsEvent, AnalyticsResult> for Substream {
-        async fn consume(&self, context: MessageContext, value: AnalyticsEvent, out: Arc<dyn SubStreamCollector<AnalyticsResult>>) -> RuntimeResult<()> {
+        async fn consume(
+            &self,
+            context: MessageContext,
+            value: AnalyticsEvent,
+            out: Arc<dyn SubStreamCollector<AnalyticsResult>>,
+        ) -> RuntimeResult<()> {
             assert_eq!(context.stream_id(), Some("request-1"));
             assert_eq!((&value.key[..], value.value), ("substream", 7));
-            assert!(out.out(context, Payload::new(AnalyticsResult { key: value.key, total: 14, kind: "substream".into() })).await);
+            assert!(
+                out.out(
+                    context,
+                    Payload::new(AnalyticsResult {
+                        key: value.key,
+                        total: 14,
+                        kind: "substream".into()
+                    })
+                )
+                .await
+            );
             Ok(())
         }
     }
 
     #[tokio::test]
     async fn maker_requires_substream_and_returns_its_result() {
-        let config = MapStreamConfig { stream: StreamConfig::new(1, "test") };
+        let config = MapStreamConfig {
+            stream: StreamConfig::new(1, "test"),
+        };
         let environment = Arc::new(RuntimeEnvironment::default());
-        assert!(make_invoke_analytics_substream(context(), config.clone(), environment.clone(), None).await.is_err());
-        let function = make_invoke_analytics_substream(context(), config, environment, Some(InvokeAnalyticsSubstreamDependencies { analyze_analytics_substream: Arc::new(Substream) })).await.unwrap();
+        assert!(
+            make_invoke_analytics_substream(context(), config.clone(), environment.clone(), None)
+                .await
+                .is_err()
+        );
+        let function = make_invoke_analytics_substream(
+            context(),
+            config,
+            environment,
+            Some(InvokeAnalyticsSubstreamDependencies {
+                analyze_analytics_substream: Arc::new(Substream),
+            }),
+        )
+        .await
+        .unwrap();
         let out = Recording::default();
-        let value = AnalyticsEvent { key: "substream".into(), value: 7, kind: "input".into() };
+        let value = AnalyticsEvent {
+            key: "substream".into(),
+            value: 7,
+            kind: "input".into(),
+        };
         function.map(context(), &stream(), &value, &out).await;
         let results = out.take();
         assert_eq!(results.len(), 1);
-        assert_eq!((&results[0].key[..], results[0].total, &results[0].kind[..]), ("substream", 14, "substream"));
+        assert_eq!(
+            (&results[0].key[..], results[0].total, &results[0].kind[..]),
+            ("substream", 14, "substream")
+        );
     }
 }

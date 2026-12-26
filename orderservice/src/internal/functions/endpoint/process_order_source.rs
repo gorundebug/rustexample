@@ -84,8 +84,15 @@ impl
         }
 
         let mut item_ids = std::collections::HashSet::with_capacity(body.items.len());
-        if body.items.iter().any(|item| item.item_id.is_empty() || !item_ids.insert(&item.item_id)) {
-            return Err(Self::bad_request(&data, "item IDs must be nonempty and unique"));
+        if body
+            .items
+            .iter()
+            .any(|item| item.item_id.is_empty() || !item_ids.insert(&item.item_id))
+        {
+            return Err(Self::bad_request(
+                &data,
+                "item IDs must be nonempty and unique",
+            ));
         }
 
         let order_id = data
@@ -206,10 +213,12 @@ impl
                                         available_qty: Some(item.available_qty),
                                         reserved: Some(item.reserved),
                                         status: Some(item.status.clone()),
-                                        error: (!item.error.is_empty()).then(|| if item.status == "OUT_OF_STOCK" {
-                                            "Insufficient stock".to_owned()
-                                        } else {
-                                            "Order item processing failed".to_owned()
+                                        error: (!item.error.is_empty()).then(|| {
+                                            if item.status == "OUT_OF_STOCK" {
+                                                "Insufficient stock".to_owned()
+                                            } else {
+                                                "Order item processing failed".to_owned()
+                                            }
                                         }),
                                     })
                                     .collect()
@@ -339,9 +348,18 @@ mod tests {
                             requested_qty: item.quantity,
                             available_qty: item.quantity,
                             reserved: order.customer_id != "failure",
-                            status: if order.customer_id == "failure" { "PROCESSING_ERROR" } else { "CONFIRMED" }.into(),
+                            status: if order.customer_id == "failure" {
+                                "PROCESSING_ERROR"
+                            } else {
+                                "CONFIRMED"
+                            }
+                            .into(),
                             unit_price: item.unit_price,
-                            error: if order.customer_id == "failure" { "private upstream host and credentials".into() } else { String::new() },
+                            error: if order.customer_id == "failure" {
+                                "private upstream host and credentials".into()
+                            } else {
+                                String::new()
+                            },
                         })
                         .collect()
                 };
@@ -412,7 +430,11 @@ mod tests {
                 .body(Body::from(body))
                 .unwrap()
         };
-        for (customer, status) in [("customer", "CONFIRMED"), ("timeout", "TIMED_OUT"), ("failure", "PARTIALLY_CONFIRMED")] {
+        for (customer, status) in [
+            ("customer", "CONFIRMED"),
+            ("timeout", "TIMED_OUT"),
+            ("failure", "PARTIALLY_CONFIRMED"),
+        ] {
             let body=serde_json::json!({"customer_id":customer,"items":[{"item_id":"item-1","sku":"SKU-001","quantity":2,"unit_price":12.5}]}).to_string();
             let response = router.clone().oneshot(request(body)).await.unwrap();
             assert_eq!(response.status(), StatusCode::OK);
@@ -422,7 +444,12 @@ mod tests {
             assert_eq!(response.status.as_deref(), Some(status));
             assert_eq!(response.total_amount, Some(25.0));
             if customer == "failure" {
-                assert_eq!(response.confirmed_items.as_ref().unwrap()[0].error.as_deref(), Some("Order item processing failed"));
+                assert_eq!(
+                    response.confirmed_items.as_ref().unwrap()[0]
+                        .error
+                        .as_deref(),
+                    Some("Order item processing failed")
+                );
             }
         }
         for body in [

@@ -1,3 +1,4 @@
+#[rustfmt::skip]
 #[path = "automation_job.generated.rs"]
 pub mod automation_job;
 pub use automation_job::AutomationJob;

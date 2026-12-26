@@ -3,12 +3,12 @@ use servicelib::{
     operators::FlatMapFunction,
     runtime::{
         common::Stream,
-        environment::{ServiceEnvironment, RuntimeResult},
+        environment::{RuntimeResult, ServiceEnvironment},
     },
 };
 
-use example_model::types::OrderItem;
 use crate::internal::types::Order;
+use example_model::types::OrderItem;
 
 #[derive(Default)]
 pub struct ProcessOrderItems;
@@ -42,26 +42,49 @@ pub async fn make_process_order_items(
 }
 
 #[cfg(test)]
-#[path = "../test_support.rs"]
-mod test_support;
-
-#[cfg(test)]
 mod tests {
     use super::*;
-    use super::test_support::*;
+    use crate::internal::functions::test_support::*;
 
     #[tokio::test]
     async fn emits_independent_items_with_parent_order_id() {
-        let input = Order { id: "order-1".into(), customer_id: "customer".into(), items: vec![
-            OrderItem { order_id: "old".into(), item_id: "item-1".into(), sku: "SKU".into(), quantity: 2, unit_price: 12.5 },
-            OrderItem { order_id: "old".into(), item_id: "item-2".into(), sku: "SKU-2".into(), quantity: 3, unit_price: 5.0 },
-        ], total_amount: 40.0, created_at: chrono::Utc::now(), trace_id: String::new() };
+        let input = Order {
+            id: "order-1".into(),
+            customer_id: "customer".into(),
+            items: vec![
+                OrderItem {
+                    order_id: "old".into(),
+                    item_id: "item-1".into(),
+                    sku: "SKU".into(),
+                    quantity: 2,
+                    unit_price: 12.5,
+                },
+                OrderItem {
+                    order_id: "old".into(),
+                    item_id: "item-2".into(),
+                    sku: "SKU-2".into(),
+                    quantity: 3,
+                    unit_price: 5.0,
+                },
+            ],
+            total_amount: 40.0,
+            created_at: chrono::Utc::now(),
+            trace_id: String::new(),
+        };
         let out = Recording::default();
-        ProcessOrderItems.flat_map(context(), &stream(), &input, &out).await;
+        ProcessOrderItems
+            .flat_map(context(), &stream(), &input, &out)
+            .await;
         let results = out.take();
         assert_eq!(results.len(), 2);
-        assert_eq!((&results[0].order_id[..], &results[1].order_id[..]), ("order-1", "order-1"));
-        assert_eq!((&results[0].item_id[..], &results[1].item_id[..]), ("item-1", "item-2"));
+        assert_eq!(
+            (&results[0].order_id[..], &results[1].order_id[..]),
+            ("order-1", "order-1")
+        );
+        assert_eq!(
+            (&results[0].item_id[..], &results[1].item_id[..]),
+            ("item-1", "item-2")
+        );
         assert_eq!(input.items[0].order_id, "old");
     }
 }

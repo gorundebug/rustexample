@@ -3,7 +3,7 @@ use servicelib::{
     operators::MapFunction,
     runtime::{
         common::Stream,
-        environment::{ServiceEnvironment, RuntimeResult},
+        environment::{RuntimeResult, ServiceEnvironment},
     },
 };
 
@@ -45,22 +45,27 @@ pub async fn make_build_substream_analytics_result(
 }
 
 #[cfg(test)]
-#[path = "../test_support.rs"]
-mod test_support;
-
-#[cfg(test)]
 mod tests {
     use super::*;
-    use super::test_support::*;
+    use crate::internal::functions::test_support::*;
 
     #[tokio::test]
     async fn doubles_value_and_preserves_identity() {
-        let input = AnalyticsEvent { key: "substream".into(), value: 7, kind: "input".into() };
+        let input = AnalyticsEvent {
+            key: "substream".into(),
+            value: 7,
+            kind: "input".into(),
+        };
         let out = Recording::default();
-        BuildSubstreamAnalyticsResult.map(context(), &stream(), &input, &out).await;
+        BuildSubstreamAnalyticsResult
+            .map(context(), &stream(), &input, &out)
+            .await;
         let results = out.take();
         assert_eq!(results.len(), 1);
-        assert_eq!((&results[0].key[..], results[0].total, &results[0].kind[..]), ("substream", 14, "substream"));
+        assert_eq!(
+            (&results[0].key[..], results[0].total, &results[0].kind[..]),
+            ("substream", 14, "substream")
+        );
         assert_eq!(input.value, 7);
     }
 }

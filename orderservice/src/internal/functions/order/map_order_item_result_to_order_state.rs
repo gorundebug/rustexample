@@ -5,12 +5,12 @@ use servicelib::{
     operators::MapFunction,
     runtime::{
         common::Stream,
-        environment::{ServiceEnvironment, RuntimeResult},
+        environment::{RuntimeResult, ServiceEnvironment},
     },
 };
 
-use example_model::types::OrderItemResult;
 use crate::internal::types::OrderState;
+use example_model::types::OrderItemResult;
 
 #[derive(Default)]
 pub struct MapOrderItemResultToOrderState;
@@ -55,23 +55,29 @@ pub async fn make_map_order_item_result_to_order_state(
 }
 
 #[cfg(test)]
-#[path = "../test_support.rs"]
-mod test_support;
-
-#[cfg(test)]
 mod tests {
     use super::*;
-    use super::test_support::*;
+    use crate::internal::functions::test_support::*;
 
     #[tokio::test]
     async fn maps_reservation_outcome_and_preserves_result() {
         let out = Recording::default();
         for (reserved, expected) in [(true, "CONFIRMED"), (false, "PARTIALLY_CONFIRMED")] {
-            let item = OrderItemResult { order_id: "order-1".into(), item_id: "item-1".into(), reserved, ..Default::default() };
-            MapOrderItemResultToOrderState.map(context(), &stream(), &item, &out).await;
+            let item = OrderItemResult {
+                order_id: "order-1".into(),
+                item_id: "item-1".into(),
+                reserved,
+                ..Default::default()
+            };
+            MapOrderItemResultToOrderState
+                .map(context(), &stream(), &item, &out)
+                .await;
             let results = out.take();
             assert_eq!(results.len(), 1);
-            assert_eq!((&results[0].order_id[..], &results[0].status[..]), ("order-1", expected));
+            assert_eq!(
+                (&results[0].order_id[..], &results[0].status[..]),
+                ("order-1", expected)
+            );
             assert_eq!(results[0].confirmed_items[0].item_id, item.item_id);
             assert_eq!(results[0].confirmed_items[0].reserved, reserved);
         }
