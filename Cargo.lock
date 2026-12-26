@@ -110,7 +110,7 @@ dependencies = [
 
 [[package]]
 name = "analytics_service"
-version = "0.2.209"
+version = "0.2.210"
 dependencies = [
  "async-trait",
  "croner",
@@ -1525,7 +1525,7 @@ dependencies = [
 
 [[package]]
 name = "example-model"
-version = "0.2.209"
+version = "0.2.210"
 dependencies = [
  "serde",
  "servicelib-gorundebug",
@@ -2329,7 +2329,7 @@ dependencies = [
 
 [[package]]
 name = "inventory-service-api"
-version = "0.2.209"
+version = "0.2.210"
 dependencies = [
  "prost 0.13.5",
  "protoc-bin-vendored",
@@ -2340,7 +2340,7 @@ dependencies = [
 
 [[package]]
 name = "inventory_service"
-version = "0.2.209"
+version = "0.2.210"
 dependencies = [
  "async-trait",
  "example-model",
@@ -3024,7 +3024,7 @@ dependencies = [
 
 [[package]]
 name = "order-service-api"
-version = "0.2.209"
+version = "0.2.210"
 dependencies = [
  "ammonia",
  "async-trait",
@@ -3049,7 +3049,7 @@ dependencies = [
 
 [[package]]
 name = "order_service"
-version = "0.2.209"
+version = "0.2.210"
 dependencies = [
  "async-trait",
  "axum 0.8.9",
@@ -3383,9 +3383,9 @@ dependencies = [
 
 [[package]]
 name = "proc-macro2"
-version = "1.0.107"
+version = "1.0.109"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9"
+checksum = "34611df00ec4384840ce3db3961b9140195898b223594a99760834a95c39a2b0"
 dependencies = [
  "unicode-ident",
 ]
@@ -4240,7 +4240,7 @@ dependencies = [
 
 [[package]]
 name = "servicelib-gorundebug"
-version = "0.2.209"
+version = "0.2.210"
 dependencies = [
  "aerospike",
  "arc-swap",
