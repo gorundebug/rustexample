@@ -7,6 +7,13 @@ use super::streams_generated::ServiceStreams;
 struct SubStreamHandle<T: Send + Sync + 'static, R: Send + Sync + 'static> {
     // Makers may retain handles without creating an Arc cycle through the graph.
     target: OnceLock<Weak<SubStream<T, R>>>,
+    config: OnceLock<servicelib::SubStreamConfig>,
+}
+
+impl<T: Send + Sync + 'static, R: Send + Sync + 'static> servicelib::SubStreamEntry for SubStreamHandle<T, R> {
+    fn config(&self) -> &servicelib::SubStreamConfig {
+        self.config.get().expect("SubStream configuration is bound before makers run")
+    }
 }
 
 #[async_trait::async_trait]
@@ -27,14 +34,21 @@ pub struct ServiceSubStreams {
 impl Default for ServiceSubStreams {
     fn default() -> Self {
         Self {
-            analyze_analytics_substream: Arc::new(SubStreamHandle { target: OnceLock::new() }),
+            analyze_analytics_substream: Arc::new(SubStreamHandle { target: OnceLock::new(), config: OnceLock::new() }),
         }
     }
 }
 
 impl ServiceSubStreams {
-    pub fn get_analyze_analytics_substream_substream(&self) -> Arc<dyn CallableSubStream<AnalyticsEvent, AnalyticsResult>> {
+    pub fn get_analyze_analytics_substream_substream(&self) -> Arc<dyn servicelib::SubStreamHandle<AnalyticsEvent, AnalyticsResult>> {
         self.analyze_analytics_substream.clone()
+    }
+
+    pub fn bind_config(&self, config: &Config) -> RuntimeResult<()> {
+        self.analyze_analytics_substream.config.set(config.streams.analyze_analytics_substream.clone()).map_err(|_|
+            RuntimeError::DuplicateResource("SubStream analyze_analytics_substream configuration".to_owned())
+        )?;
+        Ok(())
     }
 
     pub fn bind(&self, streams: &ServiceStreams) -> RuntimeResult<()> {

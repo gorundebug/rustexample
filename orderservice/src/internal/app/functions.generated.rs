@@ -139,12 +139,15 @@ fn init_default_group(
     let map_to_order_state_config = config.streams.map_to_order_state.clone();
     let process_order_maker = makers.process_order.clone();
     let process_order_config = config.endpoints.process_order.clone();
+    let process_order_stream = config.streams.process_order.stream.clone();
     let process_order_item_maker = makers.process_order_item.clone();
     let process_order_item_config = config.endpoints.process_order_item.clone();
+    let process_order_item_stream = config.streams.process_order_item.stream.clone();
     let process_order_items_maker = makers.process_order_items.clone();
     let process_order_items_config = config.streams.process_order_items.clone();
     let publish_order_processed_maker = makers.publish_order_processed.clone();
     let publish_order_processed_config = config.endpoints.order_processed.clone();
+    let publish_order_processed_stream = config.streams.publish_order_processed.stream.clone();
     let soft_deadline_maker = makers.soft_deadline.clone();
     let soft_deadline_config = config.streams.soft_deadline.clone();
     Box::pin(async move {
@@ -213,7 +216,7 @@ fn init_default_group(
         let mut map_to_order_state = None;
         let process_order_context = maker_group_context.clone();
         let process_order_group_context = maker_group_context.clone();
-        let process_order_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.config_listener_environment("endpoint", process_order_config.id, &process_order_config.name));
+        let process_order_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.config_listener_environment("endpoint", process_order_config.id, &process_order_config.name).with_calling_stream(process_order_stream.id, &process_order_stream.name));
         let process_order_error_sender = maker_error_sender.clone();
         let process_order_future = async move {
             let result = (process_order_maker)(
@@ -234,7 +237,7 @@ fn init_default_group(
         let mut process_order = None;
         let process_order_item_context = maker_group_context.clone();
         let process_order_item_group_context = maker_group_context.clone();
-        let process_order_item_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.config_listener_environment("endpoint", process_order_item_config.id, &process_order_item_config.name));
+        let process_order_item_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.config_listener_environment("endpoint", process_order_item_config.id, &process_order_item_config.name).with_calling_stream(process_order_item_stream.id, &process_order_item_stream.name));
         let process_order_item_error_sender = maker_error_sender.clone();
         let process_order_item_future = async move {
             let result = (process_order_item_maker)(
@@ -276,7 +279,7 @@ fn init_default_group(
         let mut process_order_items = None;
         let publish_order_processed_context = maker_group_context.clone();
         let publish_order_processed_group_context = maker_group_context.clone();
-        let publish_order_processed_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.config_listener_environment("endpoint", publish_order_processed_config.id, &publish_order_processed_config.name));
+        let publish_order_processed_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.config_listener_environment("endpoint", publish_order_processed_config.id, &publish_order_processed_config.name).with_calling_stream(publish_order_processed_stream.id, &publish_order_processed_stream.name));
         let publish_order_processed_error_sender = maker_error_sender.clone();
         let publish_order_processed_future = async move {
             let result = (publish_order_processed_maker)(

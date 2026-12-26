@@ -34,7 +34,7 @@ Key the order analytics event for the multi-way join.
 - [x] Implement the Rust function without changing its generated trait contract
 - [x] Preserve `MessageContext` and await collector, sender and result operations
 - [x] Add meaningful `#[cfg(test)]` coverage in the user-owned function module
-- [x] Run `cargo test --workspace --all-targets`
+- [ ] Run `make test`
 - [x] Re-read this checklist
 - [x] Answer the current review units via `make architecture-check ARCHITECTURE_CHECK_ARGS="--review-queue --task analyticsservice/rust/multijoinanalytics/KeyOrdersForMultiJoin/operator"` and record answers through the checker (task ledger `review-multijoinanalytics.KeyOrdersForMultiJoin.md`, model ledgers per subject)
 - [x] Append to `spec/progress.md`: `- [x] analyticsservice/multi_join_analytics/task-multijoinanalytics.KeyOrdersForMultiJoin.md — KeyOrdersForMultiJoin — Rust — done`

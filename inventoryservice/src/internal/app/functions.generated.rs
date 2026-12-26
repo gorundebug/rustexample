@@ -87,6 +87,7 @@ fn init_default_group(
     let map_inventory_item_error_config = config.streams.map_inventory_item_error.clone();
     let process_inventory_item_maker = makers.process_inventory_item.clone();
     let process_inventory_item_config = config.endpoints.process_order_item.clone();
+    let process_inventory_item_stream = config.streams.process_inventory_item.stream.clone();
     Box::pin(async move {
         let get_inventory_item_data_context = maker_group_context.clone();
         let get_inventory_item_data_group_context = maker_group_context.clone();
@@ -132,7 +133,7 @@ fn init_default_group(
         let mut map_inventory_item_error = None;
         let process_inventory_item_context = maker_group_context.clone();
         let process_inventory_item_group_context = maker_group_context.clone();
-        let process_inventory_item_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.config_listener_environment("endpoint", process_inventory_item_config.id, &process_inventory_item_config.name));
+        let process_inventory_item_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.config_listener_environment("endpoint", process_inventory_item_config.id, &process_inventory_item_config.name).with_calling_stream(process_inventory_item_stream.id, &process_inventory_item_stream.name));
         let process_inventory_item_error_sender = maker_error_sender.clone();
         let process_inventory_item_future = async move {
             let result = (process_inventory_item_maker)(

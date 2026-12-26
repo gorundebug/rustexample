@@ -3,11 +3,12 @@
 .DEFAULT_GOAL := build
 COMPOSE := docker compose -f $(if $(wildcard docker-compose.yml),docker-compose.yml,docker-compose.generated.yml)
 COMPOSE_DEV := $(COMPOSE) -f docker-compose.dev.generated.yml
+COMPOSE_CHECKS := $(COMPOSE) -f docker-compose.checks.generated.yml
 # Keep SHELL relative: GNU Make parses an absolute shell path containing spaces as words.
 DEPENDENCY_DOWNLOAD_ENV := $(if $(wildcard dependency-download-env.generated.sh),./dependency-download-env.generated.sh,$(if $(wildcard ../dependency-download-env.generated.sh),../dependency-download-env.generated.sh,/bin/sh))
 SHELL := $(DEPENDENCY_DOWNLOAD_ENV)
 .SHELLFLAGS := -c
-DEPENDENCY_DOCKER_TARGETS := docker-build docker-up docker-build-dev docker-up-dev debug
+DEPENDENCY_DOCKER_TARGETS := docker-build docker-up docker-build-dev docker-up-dev debug test lint fmt
 include dependency-proxy.generated.mk
 
 USE_LOCAL_MODULES ?= 0
@@ -24,15 +25,15 @@ endif
 
 ifneq ($(strip $(DEPENDENCY_PROXY_DIR)),)
 ifeq ($(origin RUSTSERVICELIB_SOURCE_CONTEXT),undefined)
-export RUSTSERVICELIB_SOURCE_CONTEXT := $(DEPENDENCY_GIT_MIRROR_DOCKER_BASE)/github.com/gorundebug/rustservicelib.git\#v0.2.211
+export RUSTSERVICELIB_SOURCE_CONTEXT := $(DEPENDENCY_GIT_MIRROR_DOCKER_BASE)/github.com/gorundebug/rustservicelib.git\#v0.2.212
 endif
 ifneq ($(strip $(USE_LOCAL_MODULES)),1)
-export EXAMPLE_MODEL_SOURCE_CONTEXT := $(DEPENDENCY_GIT_MIRROR_DOCKER_BASE)/github.com/gorundebug/rustexample.git\#v0.2.211
-export INVENTORY_SERVICE_API_SOURCE_CONTEXT := $(DEPENDENCY_GIT_MIRROR_DOCKER_BASE)/github.com/gorundebug/rustexample.git\#v0.2.211
+export EXAMPLE_MODEL_SOURCE_CONTEXT := $(DEPENDENCY_GIT_MIRROR_DOCKER_BASE)/github.com/gorundebug/rustexample.git\#v0.2.212
+export INVENTORY_SERVICE_API_SOURCE_CONTEXT := $(DEPENDENCY_GIT_MIRROR_DOCKER_BASE)/github.com/gorundebug/rustexample.git\#v0.2.212
 endif
 endif
 
-.PHONY: generate build test lint fmt clean docker-build docker-build-dev docker-up docker-up-dev debug docker-down docker-down-dev docker-clean help
+.PHONY: generate build test test-host lint lint-host fmt fmt-host clean docker-build docker-build-dev docker-up docker-up-dev debug docker-down docker-down-dev docker-clean help
 
 generate: ## Generate transport bindings when this service owns a schema
 	@if [ -x ./generate-openapi.generated.sh ]; then ./generate-openapi.generated.sh; fi
@@ -40,14 +41,24 @@ generate: ## Generate transport bindings when this service owns a schema
 build: generate ## [host] Build this service (set USE_LOCAL_MODULES=1 for sibling modules)
 	@cargo $(HOST_LOCAL_MODULE_ARGS) build
 
-test: generate ## [host] Test this service
+test: ## [Docker] Test this service from copied sources
+	@CHECK_TARGET=test BUILDKIT_PROGRESS=plain $(COMPOSE_CHECKS) build inventoryservice
+
+test-host: generate ## [host] Test this service with the local toolchain
 	@cargo $(HOST_LOCAL_MODULE_ARGS) test --all-targets
 
-lint: ## Check formatting and Clippy warnings
+lint: ## [Docker] Check formatting and Clippy warnings on copied sources
+	@CHECK_TARGET=lint BUILDKIT_PROGRESS=plain $(COMPOSE_CHECKS) build inventoryservice
+
+fmt: ## [Docker] Format the sources in this directory
+	@CHECK_TARGET=lint-fix $(COMPOSE_CHECKS) build inventoryservice
+	@docker run --rm -v "$(abspath .):/source" inventoryservice-rust:lint-fix
+
+lint-host: ## [host] Check formatting and Clippy with the local toolchain
 	@cargo $(HOST_LOCAL_MODULE_ARGS) fmt -- --check
 	@cargo $(HOST_LOCAL_MODULE_ARGS) clippy --all-targets -- -D warnings
 
-fmt: ## Format sources
+fmt-host: ## [host] Format sources with the local toolchain
 	@cargo fmt
 
 clean: ## Remove Rust artifacts

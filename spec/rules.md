@@ -63,6 +63,11 @@ user-owned extension points.
   infrastructure makers additionally receive their typed configuration. Runtime-owned router, handler
   or owner values are additional explicit typed arguments where required;
   makers must not recover these inputs from globals.
+- Never lose the cause of a failure. When you return or raise an error from
+  another call, wrap the original one and say what was being done:
+  `fmt.Errorf("load order %s: %w", id, err)`, with `%w` and not `%v`.
+  Do not replace it with a new general message, turn it into text, or ignore it.
+  A public response may hide the details, but log the complete error first.
 - Use generated `Makefile` targets:
   - regenerate: `make gen`
   - build: `make build`
@@ -91,8 +96,13 @@ user-owned extension points.
   Tokio. Do not introduce native threads or a second executor.
 - Keep generated ownership boundaries: payload values and `Arc` state must not
   outlive the request or graph lifecycle without an explicit runtime contract.
+- Never lose the cause of a failure. When you return or raise an error from
+  another call, wrap the original one and say what was being done:
+  keep it as `source()` of your error type, not only as text in the message.
+  Do not replace it with a new general message, turn it into text, or ignore it.
+  A public response may hide the details, but log the complete error first.
 - Use the generated workspace commands for build and test; the canonical test
-  command is `cargo test --workspace --all-targets`.
+  command is `make test`.
 - Put meaningful unit tests in `#[cfg(test)]` modules next to user-owned
   functions.
 - Do not modify `service.generated.rs`, `config.generated.rs`, generated

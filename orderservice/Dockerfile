@@ -111,7 +111,7 @@ RUN set -eu; \
 # Dev/debug uses the same dependency contexts; only the service source is mounted.
 WORKDIR /workspace/service
 
-FROM development AS build
+FROM development AS sources
 COPY . /workspace/service
 RUN set -eu; \
     sed -i -E 's|^servicelib-gorundebug[[:space:]]*=.*$|servicelib-gorundebug = { path = "/workspace/rustservicelib" }|' Cargo.toml; \
@@ -126,6 +126,33 @@ RUN set -eu; \
     sed -i -E 's|^inventory-service-api[[:space:]]*=.*$|inventory-service-api = { path = "/workspace/modules/inventory_service_api" }|' Cargo.toml; \
     grep -F 'inventory-service-api = { path = "/workspace/modules/inventory_service_api" }' Cargo.toml >/dev/null
 RUN find /workspace/modules -name 'generate-openapi.generated.sh' -exec {} \;
+
+# Unit tests run while this stage is built, so a failing test fails the build.
+FROM sources AS test
+RUN --mount=type=cache,id=orderservice-cargo-registry,target=/usr/local/cargo/registry \
+    --mount=type=cache,id=orderservice-cargo-git,target=/usr/local/cargo/git \
+    --mount=type=cache,id=orderservice-target,target=/workspace/service/target \
+    cargo test --all-targets
+
+FROM sources AS linter
+RUN rustup component add rustfmt clippy
+
+FROM linter AS lint
+RUN --mount=type=cache,id=orderservice-cargo-registry,target=/usr/local/cargo/registry \
+    --mount=type=cache,id=orderservice-cargo-git,target=/usr/local/cargo/git \
+    --mount=type=cache,id=orderservice-target,target=/workspace/service/target \
+    cargo fmt -- --check && cargo clippy --all-targets -- -D warnings
+
+FROM linter AS lint-fix
+RUN touch /tmp/fix-start; status=0; \
+    { cargo fmt; } >/tmp/fix.log 2>&1 || status=$?; \
+    echo "$status" >/tmp/fix.status; mkdir -p /fixed; \
+    find . -type f -name '*.rs' -newer /tmp/fix-start -not -path '*/node_modules/*' -exec cp --parents {} /fixed \;
+# Running this image writes the corrected files into the project mounted at
+# /source. Files that exist only in the image are left out.
+ENTRYPOINT ["/bin/sh", "-c", "cat /tmp/fix.log; cd /fixed; find . -type f | while IFS= read -r file; do if [ -f \"/source/$file\" ] && ! cmp -s \"$file\" \"/source/$file\"; then cat \"$file\" > \"/source/$file\"; echo \"fixed $file\"; fi; done; exit $(cat /tmp/fix.status)"]
+
+FROM sources AS build
 RUN --mount=type=cache,id=orderservice-cargo-registry,target=/usr/local/cargo/registry \
     --mount=type=cache,id=orderservice-cargo-git,target=/usr/local/cargo/git \
     --mount=type=cache,id=orderservice-target,target=/workspace/service/target \

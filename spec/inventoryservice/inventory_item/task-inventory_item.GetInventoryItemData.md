@@ -37,7 +37,7 @@ The example starts with SKU-001: 100, SKU-002: 50, and SKU-003: 25.
 - [x] Implement the Rust function without changing its generated trait contract
 - [x] Preserve `MessageContext` and await collector, sender and result operations
 - [x] Add meaningful `#[cfg(test)]` coverage in the user-owned function module
-- [x] Run `cargo test --workspace --all-targets`
+- [ ] Run `make test`
 - [x] Re-read this checklist
 - [x] Answer the current review units via `make architecture-check ARCHITECTURE_CHECK_ARGS="--review-queue --task inventoryservice/rust/inventoryItem/GetInventoryItemData/operator"` and record answers through the checker (task ledger `review-inventory_item.GetInventoryItemData.md`, model ledgers per subject)
 - [x] Append to `spec/progress.md`: `- [x] inventoryservice/inventory_item/task-inventory_item.GetInventoryItemData.md — GetInventoryItemData — Rust — done`

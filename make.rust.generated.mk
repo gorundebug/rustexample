@@ -26,13 +26,13 @@ endif
 rust-build: rust-gen ## [host] Build every autonomous Rust service
 	@for service in $(RUST_SERVICE_DIRS); do $(MAKE) -C "$$service" build USE_LOCAL_MODULES="$(USE_LOCAL_MODULES)" || exit $$?; done
 
-rust-test: rust-gen ## [host] Test every autonomous Rust service
+rust-test: ## [Docker] Test every autonomous Rust service
 	@for service in $(RUST_SERVICE_DIRS); do $(MAKE) -C "$$service" test USE_LOCAL_MODULES="$(USE_LOCAL_MODULES)" || exit $$?; done
 
-rust-lint: rust-gen ## Check Rust formatting and Clippy warnings
+rust-lint: ## [Docker] Check Rust formatting and Clippy warnings
 	@for service in $(RUST_SERVICE_DIRS); do $(MAKE) -C "$$service" lint USE_LOCAL_MODULES="$(USE_LOCAL_MODULES)" || exit $$?; done
 
-rust-format: ## Format Rust sources
+rust-format: ## [Docker] Format Rust sources
 	@for service in $(RUST_SERVICE_DIRS); do $(MAKE) -C "$$service" fmt USE_LOCAL_MODULES="$(USE_LOCAL_MODULES)" || exit $$?; done
 
 rust-gen: ## Generate Rust HTTP transport sources

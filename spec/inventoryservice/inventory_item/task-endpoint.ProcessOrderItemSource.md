@@ -66,7 +66,7 @@ TODO_RESPONSE
 - [x] Implement the Rust function without changing its generated trait contract
 - [x] Preserve `MessageContext` and await collector, sender and result operations
 - [x] Add meaningful `#[cfg(test)]` coverage in the user-owned function module
-- [x] Run `cargo test --workspace --all-targets`
+- [ ] Run `make test`
 - [x] Verify the endpoint/result lifecycle, including completion and error paths
 - [ ] Start the project, run the command from `Call example` and record the response there
 - [x] Re-read this checklist

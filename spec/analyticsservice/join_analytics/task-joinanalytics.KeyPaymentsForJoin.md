@@ -34,7 +34,7 @@ Key the payment analytics event by correlation key.
 - [x] Implement the Rust function without changing its generated trait contract
 - [x] Preserve `MessageContext` and await collector, sender and result operations
 - [x] Add meaningful `#[cfg(test)]` coverage in the user-owned function module
-- [x] Run `cargo test --workspace --all-targets`
+- [ ] Run `make test`
 - [x] Re-read this checklist
 - [x] Answer the current review units via `make architecture-check ARCHITECTURE_CHECK_ARGS="--review-queue --task analyticsservice/rust/joinanalytics/KeyPaymentsForJoin/operator"` and record answers through the checker (task ledger `review-joinanalytics.KeyPaymentsForJoin.md`, model ledgers per subject)
 - [x] Append to `spec/progress.md`: `- [x] analyticsservice/join_analytics/task-joinanalytics.KeyPaymentsForJoin.md — KeyPaymentsForJoin — Rust — done`

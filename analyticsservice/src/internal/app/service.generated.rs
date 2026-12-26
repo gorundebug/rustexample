@@ -46,6 +46,7 @@ impl GeneratedService {
         let mut app = ServiceApp::new(environment, config.service())?;
         app.environment().set_serde_provider(super::serde_generated::get_serde)?;
         let mut makers = ServiceMakers::init_makers();
+        makers.substreams.bind_config(config)?;
         custom_makers_init(context.clone(), &mut makers)?;
         let mut functions = ServiceFunctions::init_functions(
             context.clone(), config, app.environment().clone(), &makers,
@@ -57,6 +58,7 @@ impl GeneratedService {
         let streams = ServiceStreams::init_streams(config, app.environment(), &functions)?;
         let runtime = ServiceBindings::build(config, streams, functions, infrastructure)?;
         makers.substreams.bind(&runtime.streams)?;
+        app.environment().finish_substream_calls()?;
         let endpoints = ServiceEndpoints::init_endpoints(config, &runtime)?;
         runtime.data_connectors.register(&mut app)?;
         runtime.register_query_requests(&mut app)?;
@@ -83,7 +85,7 @@ impl GeneratedService {
         service.inner.app.set(Arc::new(app)).map_err(|_| "service application initialized twice".to_owned())?;
         Ok(service)
     }
-    pub fn get_analyze_analytics_substream_substream(&self) -> Arc<dyn CallableSubStream<AnalyticsEvent, AnalyticsResult>> {
+    pub fn get_analyze_analytics_substream_substream(&self) -> Arc<dyn servicelib::SubStreamHandle<AnalyticsEvent, AnalyticsResult>> {
         self.inner.substreams.get_analyze_analytics_substream_substream()
     }
 
