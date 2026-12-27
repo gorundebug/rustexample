@@ -17,13 +17,19 @@ fn connector_config(
     environment: &RuntimeEnvironment,
     connector_id: i32,
 ) -> RuntimeResult<Arc<RuntimeDataConnectorConfig>> {
-    environment.runtime_config().data_connector_by_id(connector_id).ok_or_else(||
-        RuntimeError::InvalidConfiguration(format!(
-            "data connector {connector_id} is not configured"
-        ))
-    )
+    environment
+        .runtime_config()
+        .data_connector_by_id(connector_id)
+        .ok_or_else(|| {
+            RuntimeError::InvalidConfiguration(format!(
+                "data connector {connector_id} is not configured"
+            ))
+        })
 }
-fn grpc_connector_config(environment: &RuntimeEnvironment, connector_id: i32) -> RuntimeResult<GrpcDataConnectorConfig> {
+fn grpc_connector_config(
+    environment: &RuntimeEnvironment,
+    connector_id: i32,
+) -> RuntimeResult<GrpcDataConnectorConfig> {
     match connector_config(environment, connector_id)?.as_ref() {
         RuntimeDataConnectorConfig::Grpc(config) => Ok(config.clone()),
         _ => Err(RuntimeError::InvalidConfiguration(format!(
@@ -32,7 +38,7 @@ fn grpc_connector_config(environment: &RuntimeEnvironment, connector_id: i32) ->
     }
 }
 macro_rules! infrastructure_maker_future {
-    ($maker:expr, $context:expr, $environment:expr, $config:expr, $group:expr, $errors:expr) => ({
+    ($maker:expr, $context:expr, $environment:expr, $config:expr, $group:expr, $errors:expr) => {{
         let maker = $maker.clone();
         let context = $context.clone();
         let environment = $environment.clone();
@@ -44,42 +50,50 @@ macro_rules! infrastructure_maker_future {
                 Ok(value) => Some(value),
                 Err(error) => {
                     group.cancel();
-                    errors.send(error).expect("infrastructure maker error receiver was dropped");
+                    errors
+                        .send(error)
+                        .expect("infrastructure maker error receiver was dropped");
                     None
                 }
             }
         }
-    });
+    }};
 }
 
 impl ServiceInfrastructure {
-pub async fn init_infrastructure(
-    context: MessageContext,
-    environment: RuntimeEnvironment,
-    makers: &ServiceMakers,
-) -> RuntimeResult<ServiceInfrastructure> {
-    let maker_group_context = context.child();
-    let (maker_error_sender, maker_error_receiver) = mpsc::channel::<RuntimeError>();
-    let inventory_service_api_data_source_future = infrastructure_maker_future!(
-        makers.inventory_service_api_data_source, maker_group_context, environment,
-        grpc_connector_config(&environment, crate::internal::config::INVENTORY_SERVICE_API_CONNECTOR_ID)?, maker_group_context, maker_error_sender
-    );
-    let mut inventory_service_api_data_source = None;
-    let maker_futures: Vec<Pin<Box<dyn Future<Output = ()> + Send + '_>>> = vec![
-        Box::pin(async { inventory_service_api_data_source = inventory_service_api_data_source_future.await; }),
-    ];
-    futures_util::future::join_all(maker_futures).await;
-    // Successful makers retain this scope until their owner is cancelled.
-    drop(maker_error_sender);
-    if let Ok(error) = maker_error_receiver.try_recv() {
-        return Err(error);
-    }
-    Ok(ServiceInfrastructure {
+    pub async fn init_infrastructure(
+        context: MessageContext,
+        environment: RuntimeEnvironment,
+        makers: &ServiceMakers,
+    ) -> RuntimeResult<ServiceInfrastructure> {
+        let maker_group_context = context.child();
+        let (maker_error_sender, maker_error_receiver) = mpsc::channel::<RuntimeError>();
+        let inventory_service_api_data_source_future = infrastructure_maker_future!(
+            makers.inventory_service_api_data_source,
+            maker_group_context,
+            environment,
+            grpc_connector_config(
+                &environment,
+                crate::internal::config::INVENTORY_SERVICE_API_CONNECTOR_ID
+            )?,
+            maker_group_context,
+            maker_error_sender
+        );
+        let mut inventory_service_api_data_source = None;
+        let maker_futures: Vec<Pin<Box<dyn Future<Output = ()> + Send + '_>>> =
+            vec![Box::pin(async {
+                inventory_service_api_data_source = inventory_service_api_data_source_future.await;
+            })];
+        futures_util::future::join_all(maker_futures).await;
+        // Successful makers retain this scope until their owner is cancelled.
+        drop(maker_error_sender);
+        if let Ok(error) = maker_error_receiver.try_recv() {
+            return Err(error);
+        }
+        Ok(ServiceInfrastructure {
         inventory_service_api_data_source: inventory_service_api_data_source.ok_or_else(|| RuntimeError::InvalidConfiguration("infrastructure maker inventory_service_api_data_source failed without an error".to_owned()))?,
     })
-}
-
-
+    }
 }
 
 impl ServiceDataConnectors {
@@ -89,7 +103,11 @@ impl ServiceDataConnectors {
         Ok(())
     }
 
-    pub fn validate_reload(&self, config: &Config, snapshot: &servicelib::runtime::config::RuntimeConfig) -> Result<(), String> {
+    pub fn validate_reload(
+        &self,
+        config: &Config,
+        snapshot: &servicelib::runtime::config::RuntimeConfig,
+    ) -> Result<(), String> {
         let _ = (config, snapshot);
         Ok(())
     }

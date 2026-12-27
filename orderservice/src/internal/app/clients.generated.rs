@@ -4,36 +4,46 @@
 
 use futures_util::{Stream as FuturesStream, StreamExt};
 
-use super::imports::*;
 use super::connectors_generated::ServiceInfrastructure;
+use super::imports::*;
 
-fn grpc_request_stream<T>(receiver: tokio::sync::mpsc::Receiver<T>)
-    -> impl FuturesStream<Item = T> + Send
-where T: Send + 'static {
+fn grpc_request_stream<T>(
+    receiver: tokio::sync::mpsc::Receiver<T>,
+) -> impl FuturesStream<Item = T> + Send
+where
+    T: Send + 'static,
+{
     futures_util::stream::unfold(receiver, |mut receiver| async move {
         receiver.recv().await.map(|value| (value, receiver))
     })
 }
 
-
 // The RPC future runs while requests are sent. Waiting to start it until EOF
 // would deadlock a bounded request channel.
 struct GrpcStreamingCall<Req, Res> {
     sender: tokio::sync::Mutex<Option<tokio::sync::mpsc::Sender<Req>>>,
-    response: tokio::sync::Mutex<Option<tokio::task::JoinHandle<servicelib::datasink::grpc::HandlerResult<Res>>>>,
+    response: tokio::sync::Mutex<
+        Option<tokio::task::JoinHandle<servicelib::datasink::grpc::HandlerResult<Res>>>,
+    >,
     context: MessageContext,
 }
 
 impl<Req, Res> Drop for GrpcStreamingCall<Req, Res> {
     fn drop(&mut self) {
         self.context.cancel();
-        if let Some(task) = self.response.get_mut().take() { task.abort(); }
+        if let Some(task) = self.response.get_mut().take() {
+            task.abort();
+        }
     }
 }
 
 impl<Req: Send + 'static, Res: Send + 'static> GrpcStreamingCall<Req, Res> {
     async fn send_request(&self, value: Req) -> servicelib::datasink::grpc::HandlerResult {
-        let sender = self.sender.lock().await.clone()
+        let sender = self
+            .sender
+            .lock()
+            .await
+            .clone()
             .ok_or_else(|| tonic::Status::failed_precondition("request stream closed"))?;
         tokio::select! {
             _ = self.context.cancelled() => Err(Box::new(tonic::Status::cancelled("RPC cancelled")) as _),
@@ -42,7 +52,8 @@ impl<Req: Send + 'static, Res: Send + 'static> GrpcStreamingCall<Req, Res> {
     }
     async fn receive_response(&self) -> servicelib::datasink::grpc::HandlerResult<Res> {
         let mut response = self.response.lock().await;
-        let task = response.as_mut()
+        let task = response
+            .as_mut()
             .ok_or_else(|| tonic::Status::failed_precondition("RPC result already consumed"))?;
         let result = tokio::select! {
             _ = self.context.cancelled() => {
@@ -57,7 +68,9 @@ impl<Req: Send + 'static, Res: Send + 'static> GrpcStreamingCall<Req, Res> {
 }
 
 #[tonic::async_trait]
-impl<Req: Send + 'static, Res: Send + 'static> ClientStreamingCall<Req, Res> for GrpcStreamingCall<Req, Res> {
+impl<Req: Send + 'static, Res: Send + 'static> ClientStreamingCall<Req, Res>
+    for GrpcStreamingCall<Req, Res>
+{
     async fn send(&self, request: Req) -> servicelib::datasink::grpc::HandlerResult {
         self.send_request(request).await
     }
@@ -73,14 +86,22 @@ struct GrpcBidiCall<Req, Res> {
 }
 
 #[tonic::async_trait]
-impl<Req: Send + 'static, Res: Send + 'static> BidiStreamingCall<Req, Res> for GrpcBidiCall<Req, Res> {
+impl<Req: Send + 'static, Res: Send + 'static> BidiStreamingCall<Req, Res>
+    for GrpcBidiCall<Req, Res>
+{
     async fn send(&self, request: Req) -> servicelib::datasink::grpc::HandlerResult {
         self.call.send_request(request).await
     }
     async fn recv(&self) -> servicelib::datasink::grpc::HandlerResult<Option<Res>> {
-        let responses = self.responses.get_or_try_init(|| async {
-            self.call.receive_response().await.map(tokio::sync::Mutex::new)
-        }).await?;
+        let responses = self
+            .responses
+            .get_or_try_init(|| async {
+                self.call
+                    .receive_response()
+                    .await
+                    .map(tokio::sync::Mutex::new)
+            })
+            .await?;
         let mut responses = responses.lock().await;
         tokio::select! {
             _ = self.call.context.cancelled() => Err(Box::new(tonic::Status::cancelled("RPC cancelled")) as _),
@@ -93,38 +114,39 @@ impl<Req: Send + 'static, Res: Send + 'static> BidiStreamingCall<Req, Res> for G
     }
 }
 
-
-
 pub struct ServiceClients {
-    pub process_order_item: NoStreamingClientFunction<inventory_service_api::inventoryserviceapi::processorderitem::ProcessOrderItemRequest, inventory_service_api::inventoryserviceapi::processorderitem::ProcessOrderItemResponse>,
+    pub process_order_item: NoStreamingClientFunction<
+        inventory_service_api::inventoryserviceapi::processorderitem::ProcessOrderItemRequest,
+        inventory_service_api::inventoryserviceapi::processorderitem::ProcessOrderItemResponse,
+    >,
 }
 
 impl ServiceClients {
     pub fn init_clients(infrastructure: &ServiceInfrastructure) -> Self {
         let _ = infrastructure;
-    let inventory_data_sink = Arc::clone(&infrastructure.inventory_data_sink);
-    let client_sink = Arc::clone(&inventory_data_sink);
-    let client: NoStreamingClientFunction<inventory_service_api::inventoryserviceapi::processorderitem::ProcessOrderItemRequest, inventory_service_api::inventoryserviceapi::processorderitem::ProcessOrderItemResponse> = Arc::new(move |context, request| {
-        let client_sink = Arc::clone(&client_sink);
-        Box::pin(async move {
-            let channel = client_sink.channel().await?;
+        let inventory_data_sink = Arc::clone(&infrastructure.inventory_data_sink);
+        let client_sink = Arc::clone(&inventory_data_sink);
+        let client: NoStreamingClientFunction<
+            inventory_service_api::inventoryserviceapi::processorderitem::ProcessOrderItemRequest,
+            inventory_service_api::inventoryserviceapi::processorderitem::ProcessOrderItemResponse,
+        > = Arc::new(move |context, request| {
+            let client_sink = Arc::clone(&client_sink);
+            Box::pin(async move {
+                let channel = client_sink.channel().await?;
 
-            let mut request = tonic::Request::new(request);
-            context.apply_to_tonic_request(&mut request);
-            let mut client = inventory_service_api::inventoryserviceapi::inventory_service_api_client::InventoryServiceApiClient::new(channel);
-            let response = tokio::select! {
-                _ = context.cancelled() => return Err(Box::new(tonic::Status::cancelled("RPC cancelled")) as servicelib::datasink::grpc::HandlerError),
-                response = client.process_order_item(request) => response?,
-            };
+                let mut request = tonic::Request::new(request);
+                context.apply_to_tonic_request(&mut request);
+                let mut client = inventory_service_api::inventoryserviceapi::inventory_service_api_client::InventoryServiceApiClient::new(channel);
+                let response = tokio::select! {
+                    _ = context.cancelled() => return Err(Box::new(tonic::Status::cancelled("RPC cancelled")) as servicelib::datasink::grpc::HandlerError),
+                    response = client.process_order_item(request) => response?,
+                };
 
-            Ok(response.into_inner())
+                Ok(response.into_inner())
+            })
+        });
+        let process_order_item = client;
 
-        })
-    });
-    let process_order_item = client;
-
-        Self {
-            process_order_item,
-        }
+        Self { process_order_item }
     }
 }

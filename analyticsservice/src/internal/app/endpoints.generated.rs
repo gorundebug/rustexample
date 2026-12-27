@@ -2,19 +2,15 @@
 
 #![allow(dead_code, unused_imports)]
 
-use super::imports::*;
 use super::bindings_generated::ServiceRuntime;
+use super::imports::*;
 
-pub struct ServiceEndpoints {
-
-}
+pub struct ServiceEndpoints {}
 
 impl ServiceEndpoints {
     pub fn init_endpoints(config: &Config, runtime: &ServiceRuntime) -> RuntimeResult<Self> {
         let _ = (config, runtime);
 
-
-        Ok(Self {
-        })
+        Ok(Self {})
     }
 }

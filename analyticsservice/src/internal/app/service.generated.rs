@@ -4,13 +4,15 @@
 
 use std::sync::{Arc, OnceLock, Weak};
 
-use servicelib::{MessageContext, runtime::{
-    config::ConfigLoader,
-    environment::{RuntimeEnvironment, RuntimeResult},
-    serviceapp::ServiceApp,
-}};
+use servicelib::{
+    MessageContext,
+    runtime::{
+        config::ConfigLoader,
+        environment::{RuntimeEnvironment, RuntimeResult},
+        serviceapp::ServiceApp,
+    },
+};
 
-use crate::internal::config::Config;
 use super::{
     bindings_generated::{ServiceBindings, ServiceRuntime},
     connectors_generated::ServiceInfrastructure,
@@ -20,6 +22,7 @@ use super::{
 };
 pub use super::{functions_generated::ServiceFunctions, makers_generated::ServiceMakers};
 use super::{imports::*, substreams_generated::ServiceSubStreams};
+use crate::internal::config::Config;
 
 pub(super) struct GeneratedServiceInner {
     pub(super) runtime: ServiceRuntime,
@@ -44,17 +47,22 @@ impl GeneratedService {
         custom_functions_init: fn(MessageContext, &mut ServiceFunctions) -> RuntimeResult<()>,
     ) -> Result<Self, Box<dyn std::error::Error>> {
         let mut app = ServiceApp::new(environment, config.service())?;
-        app.environment().set_serde_provider(super::serde_generated::get_serde)?;
+        app.environment()
+            .set_serde_provider(super::serde_generated::get_serde)?;
         let mut makers = ServiceMakers::init_makers();
         makers.substreams.bind_config(config)?;
         custom_makers_init(context.clone(), &mut makers)?;
         let mut functions = ServiceFunctions::init_functions(
-            context.clone(), config, app.environment().clone(), &makers,
-        ).await?;
+            context.clone(),
+            config,
+            app.environment().clone(),
+            &makers,
+        )
+        .await?;
         custom_functions_init(context.clone(), &mut functions)?;
-        let infrastructure = ServiceInfrastructure::init_infrastructure(
-            context, app.environment().clone(), &makers,
-        ).await?;
+        let infrastructure =
+            ServiceInfrastructure::init_infrastructure(context, app.environment().clone(), &makers)
+                .await?;
         let streams = ServiceStreams::init_streams(config, app.environment(), &functions)?;
         let runtime = ServiceBindings::build(config, streams, functions, infrastructure)?;
         makers.substreams.bind(&runtime.streams)?;
@@ -64,7 +72,8 @@ impl GeneratedService {
         runtime.register_query_requests(&mut app)?;
         let service = Self {
             inner: Arc::new(GeneratedServiceInner {
-                runtime, endpoints,
+                runtime,
+                endpoints,
                 tracing_enabled: app.environment().tracing_enabled(),
                 substreams: makers.substreams,
                 app: OnceLock::new(),
@@ -72,33 +81,57 @@ impl GeneratedService {
         };
         let weak: Weak<GeneratedServiceInner> = Arc::downgrade(&service.inner);
         config_loader.set_reload_handler(move |config, runtime_config| {
-            let Some(inner) = weak.upgrade() else { return Ok(()); };
-            let app = inner.app.get().ok_or_else(|| "service application is not initialized".to_owned())?;
-            app.validate_reload(&config.service()).map_err(|error| error.to_string())?;
-            inner.runtime.data_connectors.validate_reload(&config, &runtime_config)?;
-            app.environment().publish_runtime_config(runtime_config).map_err(|error| error.to_string())?;
-            inner.runtime.data_connectors.reload(&config).expect("verified connector configuration failed to apply");
+            let Some(inner) = weak.upgrade() else {
+                return Ok(());
+            };
+            let app = inner
+                .app
+                .get()
+                .ok_or_else(|| "service application is not initialized".to_owned())?;
+            app.validate_reload(&config.service())
+                .map_err(|error| error.to_string())?;
+            inner
+                .runtime
+                .data_connectors
+                .validate_reload(&config, &runtime_config)?;
+            app.environment()
+                .publish_runtime_config(runtime_config)
+                .map_err(|error| error.to_string())?;
+            inner
+                .runtime
+                .data_connectors
+                .reload(&config)
+                .expect("verified connector configuration failed to apply");
             Ok(())
         });
         app.add_component(Arc::new(config_loader))?;
         ServiceServers::register(&mut app, service.clone())?;
-        service.inner.app.set(Arc::new(app)).map_err(|_| "service application initialized twice".to_owned())?;
+        service
+            .inner
+            .app
+            .set(Arc::new(app))
+            .map_err(|_| "service application initialized twice".to_owned())?;
         Ok(service)
     }
-    pub fn get_analyze_analytics_substream_substream(&self) -> Arc<dyn servicelib::SubStreamHandle<AnalyticsEvent, AnalyticsResult>> {
-        self.inner.substreams.get_analyze_analytics_substream_substream()
+    pub fn get_analyze_analytics_substream_substream(
+        &self,
+    ) -> Arc<dyn servicelib::SubStreamHandle<AnalyticsEvent, AnalyticsResult>> {
+        self.inner
+            .substreams
+            .get_analyze_analytics_substream_substream()
     }
 
     pub async fn run(self, context: MessageContext) -> Result<(), Box<dyn std::error::Error>> {
-        let app = self.inner.app.get().ok_or_else(||
-            "service application is not initialized".to_owned()
-        )?;
+        let app = self
+            .inner
+            .app
+            .get()
+            .ok_or_else(|| "service application is not initialized".to_owned())?;
         app.start(context.clone()).await?;
         #[cfg(unix)]
         {
-            let mut terminate = tokio::signal::unix::signal(
-                tokio::signal::unix::SignalKind::terminate(),
-            )?;
+            let mut terminate =
+                tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())?;
             tokio::select! {
                 result = tokio::signal::ctrl_c() => result?,
                 _ = terminate.recv() => {},

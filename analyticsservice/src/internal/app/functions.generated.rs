@@ -160,84 +160,158 @@ impl ServiceFunctionsBuilder {
     #[inline(never)]
     fn complete_part_0(&mut self) -> RuntimeResult<FunctionCompletionPart0> {
         Ok(FunctionCompletionPart0 {
-            advance_cycle_analytics: self.advance_cycle_analytics.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
-                "function maker advance_cycle_analytics failed without an error".to_owned(),
-            ))?,
-            analytics_orders: self.analytics_orders.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
-                "function maker analytics_orders failed without an error".to_owned(),
-            ))?,
-            analytics_payments: self.analytics_payments.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
-                "function maker analytics_payments failed without an error".to_owned(),
-            ))?,
-            analytics_schedule: self.analytics_schedule.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
-                "function maker analytics_schedule failed without an error".to_owned(),
-            ))?,
-            analytics_shipments: self.analytics_shipments.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
-                "function maker analytics_shipments failed without an error".to_owned(),
-            ))?,
-            build_substream_analytics_result: self.build_substream_analytics_result.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
-                "function maker build_substream_analytics_result failed without an error".to_owned(),
-            ))?,
-            complete_cycle_analytics: self.complete_cycle_analytics.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
-                "function maker complete_cycle_analytics failed without an error".to_owned(),
-            ))?,
-            consume_order_processed: self.consume_order_processed.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
-                "function maker consume_order_processed failed without an error".to_owned(),
-            ))?,
-            continue_cycle_analytics: self.continue_cycle_analytics.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
-                "function maker continue_cycle_analytics failed without an error".to_owned(),
-            ))?,
-            count_order_processed: self.count_order_processed.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
-                "function maker count_order_processed failed without an error".to_owned(),
-            ))?,
-            cycle_analytics_input: self.cycle_analytics_input.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
-                "function maker cycle_analytics_input failed without an error".to_owned(),
-            ))?,
-            invoke_analytics_substream: self.invoke_analytics_substream.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
-                "function maker invoke_analytics_substream failed without an error".to_owned(),
-            ))?,
-            join_order_payment_analytics: self.join_order_payment_analytics.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
-                "function maker join_order_payment_analytics failed without an error".to_owned(),
-            ))?,
-            key_orders_for_join: self.key_orders_for_join.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
-                "function maker key_orders_for_join failed without an error".to_owned(),
-            ))?,
-            key_orders_for_multi_join: self.key_orders_for_multi_join.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
-                "function maker key_orders_for_multi_join failed without an error".to_owned(),
-            ))?,
-            key_payments_for_join: self.key_payments_for_join.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
-                "function maker key_payments_for_join failed without an error".to_owned(),
-            ))?,
-            key_payments_for_multi_join: self.key_payments_for_multi_join.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
-                "function maker key_payments_for_multi_join failed without an error".to_owned(),
-            ))?,
-            key_shipments_for_multi_join: self.key_shipments_for_multi_join.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
-                "function maker key_shipments_for_multi_join failed without an error".to_owned(),
-            ))?,
-            multi_join_analytics_events: self.multi_join_analytics_events.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
-                "function maker multi_join_analytics_events failed without an error".to_owned(),
-            ))?,
-            route_analytics_result: self.route_analytics_result.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
-                "function maker route_analytics_result failed without an error".to_owned(),
-            ))?,
-            substream_analytics_input: self.substream_analytics_input.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
-                "function maker substream_analytics_input failed without an error".to_owned(),
-            ))?,
-            write_cycle_analytics: self.write_cycle_analytics.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
-                "function maker write_cycle_analytics failed without an error".to_owned(),
-            ))?,
-            write_high_value_analytics: self.write_high_value_analytics.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
-                "function maker write_high_value_analytics failed without an error".to_owned(),
-            ))?,
-            write_joined_analytics: self.write_joined_analytics.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
-                "function maker write_joined_analytics failed without an error".to_owned(),
-            ))?,
-            write_standard_analytics: self.write_standard_analytics.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
-                "function maker write_standard_analytics failed without an error".to_owned(),
-            ))?,
-            write_substream_analytics: self.write_substream_analytics.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
-                "function maker write_substream_analytics failed without an error".to_owned(),
-            ))?,
+            advance_cycle_analytics: self.advance_cycle_analytics.take().ok_or_else(|| {
+                RuntimeError::InvalidConfiguration(
+                    "function maker advance_cycle_analytics failed without an error".to_owned(),
+                )
+            })?,
+            analytics_orders: self.analytics_orders.take().ok_or_else(|| {
+                RuntimeError::InvalidConfiguration(
+                    "function maker analytics_orders failed without an error".to_owned(),
+                )
+            })?,
+            analytics_payments: self.analytics_payments.take().ok_or_else(|| {
+                RuntimeError::InvalidConfiguration(
+                    "function maker analytics_payments failed without an error".to_owned(),
+                )
+            })?,
+            analytics_schedule: self.analytics_schedule.take().ok_or_else(|| {
+                RuntimeError::InvalidConfiguration(
+                    "function maker analytics_schedule failed without an error".to_owned(),
+                )
+            })?,
+            analytics_shipments: self.analytics_shipments.take().ok_or_else(|| {
+                RuntimeError::InvalidConfiguration(
+                    "function maker analytics_shipments failed without an error".to_owned(),
+                )
+            })?,
+            build_substream_analytics_result: self
+                .build_substream_analytics_result
+                .take()
+                .ok_or_else(|| {
+                    RuntimeError::InvalidConfiguration(
+                        "function maker build_substream_analytics_result failed without an error"
+                            .to_owned(),
+                    )
+                })?,
+            complete_cycle_analytics: self.complete_cycle_analytics.take().ok_or_else(|| {
+                RuntimeError::InvalidConfiguration(
+                    "function maker complete_cycle_analytics failed without an error".to_owned(),
+                )
+            })?,
+            consume_order_processed: self.consume_order_processed.take().ok_or_else(|| {
+                RuntimeError::InvalidConfiguration(
+                    "function maker consume_order_processed failed without an error".to_owned(),
+                )
+            })?,
+            continue_cycle_analytics: self.continue_cycle_analytics.take().ok_or_else(|| {
+                RuntimeError::InvalidConfiguration(
+                    "function maker continue_cycle_analytics failed without an error".to_owned(),
+                )
+            })?,
+            count_order_processed: self.count_order_processed.take().ok_or_else(|| {
+                RuntimeError::InvalidConfiguration(
+                    "function maker count_order_processed failed without an error".to_owned(),
+                )
+            })?,
+            cycle_analytics_input: self.cycle_analytics_input.take().ok_or_else(|| {
+                RuntimeError::InvalidConfiguration(
+                    "function maker cycle_analytics_input failed without an error".to_owned(),
+                )
+            })?,
+            invoke_analytics_substream: self.invoke_analytics_substream.take().ok_or_else(
+                || {
+                    RuntimeError::InvalidConfiguration(
+                        "function maker invoke_analytics_substream failed without an error"
+                            .to_owned(),
+                    )
+                },
+            )?,
+            join_order_payment_analytics: self.join_order_payment_analytics.take().ok_or_else(
+                || {
+                    RuntimeError::InvalidConfiguration(
+                        "function maker join_order_payment_analytics failed without an error"
+                            .to_owned(),
+                    )
+                },
+            )?,
+            key_orders_for_join: self.key_orders_for_join.take().ok_or_else(|| {
+                RuntimeError::InvalidConfiguration(
+                    "function maker key_orders_for_join failed without an error".to_owned(),
+                )
+            })?,
+            key_orders_for_multi_join: self.key_orders_for_multi_join.take().ok_or_else(|| {
+                RuntimeError::InvalidConfiguration(
+                    "function maker key_orders_for_multi_join failed without an error".to_owned(),
+                )
+            })?,
+            key_payments_for_join: self.key_payments_for_join.take().ok_or_else(|| {
+                RuntimeError::InvalidConfiguration(
+                    "function maker key_payments_for_join failed without an error".to_owned(),
+                )
+            })?,
+            key_payments_for_multi_join: self.key_payments_for_multi_join.take().ok_or_else(
+                || {
+                    RuntimeError::InvalidConfiguration(
+                        "function maker key_payments_for_multi_join failed without an error"
+                            .to_owned(),
+                    )
+                },
+            )?,
+            key_shipments_for_multi_join: self.key_shipments_for_multi_join.take().ok_or_else(
+                || {
+                    RuntimeError::InvalidConfiguration(
+                        "function maker key_shipments_for_multi_join failed without an error"
+                            .to_owned(),
+                    )
+                },
+            )?,
+            multi_join_analytics_events: self.multi_join_analytics_events.take().ok_or_else(
+                || {
+                    RuntimeError::InvalidConfiguration(
+                        "function maker multi_join_analytics_events failed without an error"
+                            .to_owned(),
+                    )
+                },
+            )?,
+            route_analytics_result: self.route_analytics_result.take().ok_or_else(|| {
+                RuntimeError::InvalidConfiguration(
+                    "function maker route_analytics_result failed without an error".to_owned(),
+                )
+            })?,
+            substream_analytics_input: self.substream_analytics_input.take().ok_or_else(|| {
+                RuntimeError::InvalidConfiguration(
+                    "function maker substream_analytics_input failed without an error".to_owned(),
+                )
+            })?,
+            write_cycle_analytics: self.write_cycle_analytics.take().ok_or_else(|| {
+                RuntimeError::InvalidConfiguration(
+                    "function maker write_cycle_analytics failed without an error".to_owned(),
+                )
+            })?,
+            write_high_value_analytics: self.write_high_value_analytics.take().ok_or_else(
+                || {
+                    RuntimeError::InvalidConfiguration(
+                        "function maker write_high_value_analytics failed without an error"
+                            .to_owned(),
+                    )
+                },
+            )?,
+            write_joined_analytics: self.write_joined_analytics.take().ok_or_else(|| {
+                RuntimeError::InvalidConfiguration(
+                    "function maker write_joined_analytics failed without an error".to_owned(),
+                )
+            })?,
+            write_standard_analytics: self.write_standard_analytics.take().ok_or_else(|| {
+                RuntimeError::InvalidConfiguration(
+                    "function maker write_standard_analytics failed without an error".to_owned(),
+                )
+            })?,
+            write_substream_analytics: self.write_substream_analytics.take().ok_or_else(|| {
+                RuntimeError::InvalidConfiguration(
+                    "function maker write_substream_analytics failed without an error".to_owned(),
+                )
+            })?,
         })
     }
 
@@ -326,7 +400,8 @@ fn init_default_group(
     let analytics_shipments_config = config.endpoints.analytics_shipments.clone();
     let analytics_shipments_stream = config.streams.analytics_shipments.stream.clone();
     let build_substream_analytics_result_maker = makers.build_substream_analytics_result.clone();
-    let build_substream_analytics_result_config = config.streams.build_substream_analytics_result.clone();
+    let build_substream_analytics_result_config =
+        config.streams.build_substream_analytics_result.clone();
     let complete_cycle_analytics_maker = makers.complete_cycle_analytics.clone();
     let complete_cycle_analytics_config = config.streams.complete_cycle_analytics.clone();
     let consume_order_processed_maker = makers.consume_order_processed.clone();
@@ -365,7 +440,8 @@ fn init_default_group(
     let write_cycle_analytics_stream = config.streams.write_cycle_analytics.stream.clone();
     let write_high_value_analytics_maker = makers.write_high_value_analytics.clone();
     let write_high_value_analytics_config = config.endpoints.high_value_analytics.clone();
-    let write_high_value_analytics_stream = config.streams.write_high_value_analytics.stream.clone();
+    let write_high_value_analytics_stream =
+        config.streams.write_high_value_analytics.stream.clone();
     let write_joined_analytics_maker = makers.write_joined_analytics.clone();
     let write_joined_analytics_config = config.endpoints.joined_analytics.clone();
     let write_joined_analytics_stream = config.streams.write_joined_analytics.stream.clone();
@@ -378,19 +454,27 @@ fn init_default_group(
     Box::pin(async move {
         let advance_cycle_analytics_context = maker_group_context.clone();
         let advance_cycle_analytics_group_context = maker_group_context.clone();
-        let advance_cycle_analytics_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.config_listener_environment("stream", advance_cycle_analytics_config.stream.id, &advance_cycle_analytics_config.stream.name));
+        let advance_cycle_analytics_environment: Arc<
+            dyn servicelib::runtime::environment::ServiceEnvironment,
+        > = Arc::new(environment.config_listener_environment(
+            "stream",
+            advance_cycle_analytics_config.stream.id,
+            &advance_cycle_analytics_config.stream.name,
+        ));
         let advance_cycle_analytics_error_sender = maker_error_sender.clone();
         let advance_cycle_analytics_future = async move {
             let result = (advance_cycle_analytics_maker)(
                 advance_cycle_analytics_context,
                 advance_cycle_analytics_config,
                 advance_cycle_analytics_environment,
-            ).await;
+            )
+            .await;
             match result {
                 Ok(value) => Some(Arc::new(value)),
                 Err(error) => {
                     advance_cycle_analytics_group_context.cancel();
-                    advance_cycle_analytics_error_sender.send(error)
+                    advance_cycle_analytics_error_sender
+                        .send(error)
                         .expect("function maker error receiver was dropped");
                     None
                 }
@@ -399,19 +483,31 @@ fn init_default_group(
         let mut advance_cycle_analytics = None;
         let analytics_orders_context = maker_group_context.clone();
         let analytics_orders_group_context = maker_group_context.clone();
-        let analytics_orders_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.config_listener_environment("endpoint", analytics_orders_config.id, &analytics_orders_config.name).with_calling_stream(analytics_orders_stream.id, &analytics_orders_stream.name));
+        let analytics_orders_environment: Arc<
+            dyn servicelib::runtime::environment::ServiceEnvironment,
+        > = Arc::new(
+            environment
+                .config_listener_environment(
+                    "endpoint",
+                    analytics_orders_config.id,
+                    &analytics_orders_config.name,
+                )
+                .with_calling_stream(analytics_orders_stream.id, &analytics_orders_stream.name),
+        );
         let analytics_orders_error_sender = maker_error_sender.clone();
         let analytics_orders_future = async move {
             let result = (analytics_orders_maker)(
                 analytics_orders_context,
                 analytics_orders_config,
                 analytics_orders_environment,
-            ).await;
+            )
+            .await;
             match result {
                 Ok(value) => Some(value),
                 Err(error) => {
                     analytics_orders_group_context.cancel();
-                    analytics_orders_error_sender.send(error)
+                    analytics_orders_error_sender
+                        .send(error)
                         .expect("function maker error receiver was dropped");
                     None
                 }
@@ -420,19 +516,34 @@ fn init_default_group(
         let mut analytics_orders = None;
         let analytics_payments_context = maker_group_context.clone();
         let analytics_payments_group_context = maker_group_context.clone();
-        let analytics_payments_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.config_listener_environment("endpoint", analytics_payments_config.id, &analytics_payments_config.name).with_calling_stream(analytics_payments_stream.id, &analytics_payments_stream.name));
+        let analytics_payments_environment: Arc<
+            dyn servicelib::runtime::environment::ServiceEnvironment,
+        > = Arc::new(
+            environment
+                .config_listener_environment(
+                    "endpoint",
+                    analytics_payments_config.id,
+                    &analytics_payments_config.name,
+                )
+                .with_calling_stream(
+                    analytics_payments_stream.id,
+                    &analytics_payments_stream.name,
+                ),
+        );
         let analytics_payments_error_sender = maker_error_sender.clone();
         let analytics_payments_future = async move {
             let result = (analytics_payments_maker)(
                 analytics_payments_context,
                 analytics_payments_config,
                 analytics_payments_environment,
-            ).await;
+            )
+            .await;
             match result {
                 Ok(value) => Some(value),
                 Err(error) => {
                     analytics_payments_group_context.cancel();
-                    analytics_payments_error_sender.send(error)
+                    analytics_payments_error_sender
+                        .send(error)
                         .expect("function maker error receiver was dropped");
                     None
                 }
@@ -441,19 +552,34 @@ fn init_default_group(
         let mut analytics_payments = None;
         let analytics_schedule_context = maker_group_context.clone();
         let analytics_schedule_group_context = maker_group_context.clone();
-        let analytics_schedule_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.config_listener_environment("endpoint", analytics_schedule_config.id, &analytics_schedule_config.name).with_calling_stream(analytics_schedule_stream.id, &analytics_schedule_stream.name));
+        let analytics_schedule_environment: Arc<
+            dyn servicelib::runtime::environment::ServiceEnvironment,
+        > = Arc::new(
+            environment
+                .config_listener_environment(
+                    "endpoint",
+                    analytics_schedule_config.id,
+                    &analytics_schedule_config.name,
+                )
+                .with_calling_stream(
+                    analytics_schedule_stream.id,
+                    &analytics_schedule_stream.name,
+                ),
+        );
         let analytics_schedule_error_sender = maker_error_sender.clone();
         let analytics_schedule_future = async move {
             let result = (analytics_schedule_maker)(
                 analytics_schedule_context,
                 analytics_schedule_config,
                 analytics_schedule_environment,
-            ).await;
+            )
+            .await;
             match result {
                 Ok(value) => Some(value),
                 Err(error) => {
                     analytics_schedule_group_context.cancel();
-                    analytics_schedule_error_sender.send(error)
+                    analytics_schedule_error_sender
+                        .send(error)
                         .expect("function maker error receiver was dropped");
                     None
                 }
@@ -462,19 +588,34 @@ fn init_default_group(
         let mut analytics_schedule = None;
         let analytics_shipments_context = maker_group_context.clone();
         let analytics_shipments_group_context = maker_group_context.clone();
-        let analytics_shipments_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.config_listener_environment("endpoint", analytics_shipments_config.id, &analytics_shipments_config.name).with_calling_stream(analytics_shipments_stream.id, &analytics_shipments_stream.name));
+        let analytics_shipments_environment: Arc<
+            dyn servicelib::runtime::environment::ServiceEnvironment,
+        > = Arc::new(
+            environment
+                .config_listener_environment(
+                    "endpoint",
+                    analytics_shipments_config.id,
+                    &analytics_shipments_config.name,
+                )
+                .with_calling_stream(
+                    analytics_shipments_stream.id,
+                    &analytics_shipments_stream.name,
+                ),
+        );
         let analytics_shipments_error_sender = maker_error_sender.clone();
         let analytics_shipments_future = async move {
             let result = (analytics_shipments_maker)(
                 analytics_shipments_context,
                 analytics_shipments_config,
                 analytics_shipments_environment,
-            ).await;
+            )
+            .await;
             match result {
                 Ok(value) => Some(value),
                 Err(error) => {
                     analytics_shipments_group_context.cancel();
-                    analytics_shipments_error_sender.send(error)
+                    analytics_shipments_error_sender
+                        .send(error)
                         .expect("function maker error receiver was dropped");
                     None
                 }
@@ -483,19 +624,27 @@ fn init_default_group(
         let mut analytics_shipments = None;
         let build_substream_analytics_result_context = maker_group_context.clone();
         let build_substream_analytics_result_group_context = maker_group_context.clone();
-        let build_substream_analytics_result_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.config_listener_environment("stream", build_substream_analytics_result_config.stream.id, &build_substream_analytics_result_config.stream.name));
+        let build_substream_analytics_result_environment: Arc<
+            dyn servicelib::runtime::environment::ServiceEnvironment,
+        > = Arc::new(environment.config_listener_environment(
+            "stream",
+            build_substream_analytics_result_config.stream.id,
+            &build_substream_analytics_result_config.stream.name,
+        ));
         let build_substream_analytics_result_error_sender = maker_error_sender.clone();
         let build_substream_analytics_result_future = async move {
             let result = (build_substream_analytics_result_maker)(
                 build_substream_analytics_result_context,
                 build_substream_analytics_result_config,
                 build_substream_analytics_result_environment,
-            ).await;
+            )
+            .await;
             match result {
                 Ok(value) => Some(Arc::new(value)),
                 Err(error) => {
                     build_substream_analytics_result_group_context.cancel();
-                    build_substream_analytics_result_error_sender.send(error)
+                    build_substream_analytics_result_error_sender
+                        .send(error)
                         .expect("function maker error receiver was dropped");
                     None
                 }
@@ -504,19 +653,27 @@ fn init_default_group(
         let mut build_substream_analytics_result = None;
         let complete_cycle_analytics_context = maker_group_context.clone();
         let complete_cycle_analytics_group_context = maker_group_context.clone();
-        let complete_cycle_analytics_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.config_listener_environment("stream", complete_cycle_analytics_config.stream.id, &complete_cycle_analytics_config.stream.name));
+        let complete_cycle_analytics_environment: Arc<
+            dyn servicelib::runtime::environment::ServiceEnvironment,
+        > = Arc::new(environment.config_listener_environment(
+            "stream",
+            complete_cycle_analytics_config.stream.id,
+            &complete_cycle_analytics_config.stream.name,
+        ));
         let complete_cycle_analytics_error_sender = maker_error_sender.clone();
         let complete_cycle_analytics_future = async move {
             let result = (complete_cycle_analytics_maker)(
                 complete_cycle_analytics_context,
                 complete_cycle_analytics_config,
                 complete_cycle_analytics_environment,
-            ).await;
+            )
+            .await;
             match result {
                 Ok(value) => Some(Arc::new(value)),
                 Err(error) => {
                     complete_cycle_analytics_group_context.cancel();
-                    complete_cycle_analytics_error_sender.send(error)
+                    complete_cycle_analytics_error_sender
+                        .send(error)
                         .expect("function maker error receiver was dropped");
                     None
                 }
@@ -525,19 +682,34 @@ fn init_default_group(
         let mut complete_cycle_analytics = None;
         let consume_order_processed_context = maker_group_context.clone();
         let consume_order_processed_group_context = maker_group_context.clone();
-        let consume_order_processed_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.config_listener_environment("endpoint", consume_order_processed_config.id, &consume_order_processed_config.name).with_calling_stream(consume_order_processed_stream.id, &consume_order_processed_stream.name));
+        let consume_order_processed_environment: Arc<
+            dyn servicelib::runtime::environment::ServiceEnvironment,
+        > = Arc::new(
+            environment
+                .config_listener_environment(
+                    "endpoint",
+                    consume_order_processed_config.id,
+                    &consume_order_processed_config.name,
+                )
+                .with_calling_stream(
+                    consume_order_processed_stream.id,
+                    &consume_order_processed_stream.name,
+                ),
+        );
         let consume_order_processed_error_sender = maker_error_sender.clone();
         let consume_order_processed_future = async move {
             let result = (consume_order_processed_maker)(
                 consume_order_processed_context,
                 consume_order_processed_config,
                 consume_order_processed_environment,
-            ).await;
+            )
+            .await;
             match result {
                 Ok(value) => Some(value),
                 Err(error) => {
                     consume_order_processed_group_context.cancel();
-                    consume_order_processed_error_sender.send(error)
+                    consume_order_processed_error_sender
+                        .send(error)
                         .expect("function maker error receiver was dropped");
                     None
                 }
@@ -546,19 +718,27 @@ fn init_default_group(
         let mut consume_order_processed = None;
         let continue_cycle_analytics_context = maker_group_context.clone();
         let continue_cycle_analytics_group_context = maker_group_context.clone();
-        let continue_cycle_analytics_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.config_listener_environment("stream", continue_cycle_analytics_config.stream.id, &continue_cycle_analytics_config.stream.name));
+        let continue_cycle_analytics_environment: Arc<
+            dyn servicelib::runtime::environment::ServiceEnvironment,
+        > = Arc::new(environment.config_listener_environment(
+            "stream",
+            continue_cycle_analytics_config.stream.id,
+            &continue_cycle_analytics_config.stream.name,
+        ));
         let continue_cycle_analytics_error_sender = maker_error_sender.clone();
         let continue_cycle_analytics_future = async move {
             let result = (continue_cycle_analytics_maker)(
                 continue_cycle_analytics_context,
                 continue_cycle_analytics_config,
                 continue_cycle_analytics_environment,
-            ).await;
+            )
+            .await;
             match result {
                 Ok(value) => Some(Arc::new(value)),
                 Err(error) => {
                     continue_cycle_analytics_group_context.cancel();
-                    continue_cycle_analytics_error_sender.send(error)
+                    continue_cycle_analytics_error_sender
+                        .send(error)
                         .expect("function maker error receiver was dropped");
                     None
                 }
@@ -567,19 +747,27 @@ fn init_default_group(
         let mut continue_cycle_analytics = None;
         let count_order_processed_context = maker_group_context.clone();
         let count_order_processed_group_context = maker_group_context.clone();
-        let count_order_processed_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.config_listener_environment("stream", count_order_processed_config.stream.id, &count_order_processed_config.stream.name));
+        let count_order_processed_environment: Arc<
+            dyn servicelib::runtime::environment::ServiceEnvironment,
+        > = Arc::new(environment.config_listener_environment(
+            "stream",
+            count_order_processed_config.stream.id,
+            &count_order_processed_config.stream.name,
+        ));
         let count_order_processed_error_sender = maker_error_sender.clone();
         let count_order_processed_future = async move {
             let result = (count_order_processed_maker)(
                 count_order_processed_context,
                 count_order_processed_config,
                 count_order_processed_environment,
-            ).await;
+            )
+            .await;
             match result {
                 Ok(value) => Some(Arc::new(value)),
                 Err(error) => {
                     count_order_processed_group_context.cancel();
-                    count_order_processed_error_sender.send(error)
+                    count_order_processed_error_sender
+                        .send(error)
                         .expect("function maker error receiver was dropped");
                     None
                 }
@@ -588,19 +776,34 @@ fn init_default_group(
         let mut count_order_processed = None;
         let cycle_analytics_input_context = maker_group_context.clone();
         let cycle_analytics_input_group_context = maker_group_context.clone();
-        let cycle_analytics_input_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.config_listener_environment("endpoint", cycle_analytics_input_config.id, &cycle_analytics_input_config.name).with_calling_stream(cycle_analytics_input_stream.id, &cycle_analytics_input_stream.name));
+        let cycle_analytics_input_environment: Arc<
+            dyn servicelib::runtime::environment::ServiceEnvironment,
+        > = Arc::new(
+            environment
+                .config_listener_environment(
+                    "endpoint",
+                    cycle_analytics_input_config.id,
+                    &cycle_analytics_input_config.name,
+                )
+                .with_calling_stream(
+                    cycle_analytics_input_stream.id,
+                    &cycle_analytics_input_stream.name,
+                ),
+        );
         let cycle_analytics_input_error_sender = maker_error_sender.clone();
         let cycle_analytics_input_future = async move {
             let result = (cycle_analytics_input_maker)(
                 cycle_analytics_input_context,
                 cycle_analytics_input_config,
                 cycle_analytics_input_environment,
-            ).await;
+            )
+            .await;
             match result {
                 Ok(value) => Some(value),
                 Err(error) => {
                     cycle_analytics_input_group_context.cancel();
-                    cycle_analytics_input_error_sender.send(error)
+                    cycle_analytics_input_error_sender
+                        .send(error)
                         .expect("function maker error receiver was dropped");
                     None
                 }
@@ -609,19 +812,27 @@ fn init_default_group(
         let mut cycle_analytics_input = None;
         let invoke_analytics_substream_context = maker_group_context.clone();
         let invoke_analytics_substream_group_context = maker_group_context.clone();
-        let invoke_analytics_substream_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.config_listener_environment("stream", invoke_analytics_substream_config.stream.id, &invoke_analytics_substream_config.stream.name));
+        let invoke_analytics_substream_environment: Arc<
+            dyn servicelib::runtime::environment::ServiceEnvironment,
+        > = Arc::new(environment.config_listener_environment(
+            "stream",
+            invoke_analytics_substream_config.stream.id,
+            &invoke_analytics_substream_config.stream.name,
+        ));
         let invoke_analytics_substream_error_sender = maker_error_sender.clone();
         let invoke_analytics_substream_future = async move {
             let result = (invoke_analytics_substream_maker)(
                 invoke_analytics_substream_context,
                 invoke_analytics_substream_config,
                 invoke_analytics_substream_environment,
-            ).await;
+            )
+            .await;
             match result {
                 Ok(value) => Some(Arc::new(value)),
                 Err(error) => {
                     invoke_analytics_substream_group_context.cancel();
-                    invoke_analytics_substream_error_sender.send(error)
+                    invoke_analytics_substream_error_sender
+                        .send(error)
                         .expect("function maker error receiver was dropped");
                     None
                 }
@@ -630,19 +841,27 @@ fn init_default_group(
         let mut invoke_analytics_substream = None;
         let join_order_payment_analytics_context = maker_group_context.clone();
         let join_order_payment_analytics_group_context = maker_group_context.clone();
-        let join_order_payment_analytics_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.config_listener_environment("stream", join_order_payment_analytics_config.stream.id, &join_order_payment_analytics_config.stream.name));
+        let join_order_payment_analytics_environment: Arc<
+            dyn servicelib::runtime::environment::ServiceEnvironment,
+        > = Arc::new(environment.config_listener_environment(
+            "stream",
+            join_order_payment_analytics_config.stream.id,
+            &join_order_payment_analytics_config.stream.name,
+        ));
         let join_order_payment_analytics_error_sender = maker_error_sender.clone();
         let join_order_payment_analytics_future = async move {
             let result = (join_order_payment_analytics_maker)(
                 join_order_payment_analytics_context,
                 join_order_payment_analytics_config,
                 join_order_payment_analytics_environment,
-            ).await;
+            )
+            .await;
             match result {
                 Ok(value) => Some(Arc::new(value)),
                 Err(error) => {
                     join_order_payment_analytics_group_context.cancel();
-                    join_order_payment_analytics_error_sender.send(error)
+                    join_order_payment_analytics_error_sender
+                        .send(error)
                         .expect("function maker error receiver was dropped");
                     None
                 }
@@ -651,19 +870,27 @@ fn init_default_group(
         let mut join_order_payment_analytics = None;
         let key_orders_for_join_context = maker_group_context.clone();
         let key_orders_for_join_group_context = maker_group_context.clone();
-        let key_orders_for_join_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.config_listener_environment("stream", key_orders_for_join_config.stream.id, &key_orders_for_join_config.stream.name));
+        let key_orders_for_join_environment: Arc<
+            dyn servicelib::runtime::environment::ServiceEnvironment,
+        > = Arc::new(environment.config_listener_environment(
+            "stream",
+            key_orders_for_join_config.stream.id,
+            &key_orders_for_join_config.stream.name,
+        ));
         let key_orders_for_join_error_sender = maker_error_sender.clone();
         let key_orders_for_join_future = async move {
             let result = (key_orders_for_join_maker)(
                 key_orders_for_join_context,
                 key_orders_for_join_config,
                 key_orders_for_join_environment,
-            ).await;
+            )
+            .await;
             match result {
                 Ok(value) => Some(Arc::new(value)),
                 Err(error) => {
                     key_orders_for_join_group_context.cancel();
-                    key_orders_for_join_error_sender.send(error)
+                    key_orders_for_join_error_sender
+                        .send(error)
                         .expect("function maker error receiver was dropped");
                     None
                 }
@@ -672,19 +899,27 @@ fn init_default_group(
         let mut key_orders_for_join = None;
         let key_orders_for_multi_join_context = maker_group_context.clone();
         let key_orders_for_multi_join_group_context = maker_group_context.clone();
-        let key_orders_for_multi_join_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.config_listener_environment("stream", key_orders_for_multi_join_config.stream.id, &key_orders_for_multi_join_config.stream.name));
+        let key_orders_for_multi_join_environment: Arc<
+            dyn servicelib::runtime::environment::ServiceEnvironment,
+        > = Arc::new(environment.config_listener_environment(
+            "stream",
+            key_orders_for_multi_join_config.stream.id,
+            &key_orders_for_multi_join_config.stream.name,
+        ));
         let key_orders_for_multi_join_error_sender = maker_error_sender.clone();
         let key_orders_for_multi_join_future = async move {
             let result = (key_orders_for_multi_join_maker)(
                 key_orders_for_multi_join_context,
                 key_orders_for_multi_join_config,
                 key_orders_for_multi_join_environment,
-            ).await;
+            )
+            .await;
             match result {
                 Ok(value) => Some(Arc::new(value)),
                 Err(error) => {
                     key_orders_for_multi_join_group_context.cancel();
-                    key_orders_for_multi_join_error_sender.send(error)
+                    key_orders_for_multi_join_error_sender
+                        .send(error)
                         .expect("function maker error receiver was dropped");
                     None
                 }
@@ -693,19 +928,27 @@ fn init_default_group(
         let mut key_orders_for_multi_join = None;
         let key_payments_for_join_context = maker_group_context.clone();
         let key_payments_for_join_group_context = maker_group_context.clone();
-        let key_payments_for_join_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.config_listener_environment("stream", key_payments_for_join_config.stream.id, &key_payments_for_join_config.stream.name));
+        let key_payments_for_join_environment: Arc<
+            dyn servicelib::runtime::environment::ServiceEnvironment,
+        > = Arc::new(environment.config_listener_environment(
+            "stream",
+            key_payments_for_join_config.stream.id,
+            &key_payments_for_join_config.stream.name,
+        ));
         let key_payments_for_join_error_sender = maker_error_sender.clone();
         let key_payments_for_join_future = async move {
             let result = (key_payments_for_join_maker)(
                 key_payments_for_join_context,
                 key_payments_for_join_config,
                 key_payments_for_join_environment,
-            ).await;
+            )
+            .await;
             match result {
                 Ok(value) => Some(Arc::new(value)),
                 Err(error) => {
                     key_payments_for_join_group_context.cancel();
-                    key_payments_for_join_error_sender.send(error)
+                    key_payments_for_join_error_sender
+                        .send(error)
                         .expect("function maker error receiver was dropped");
                     None
                 }
@@ -714,19 +957,27 @@ fn init_default_group(
         let mut key_payments_for_join = None;
         let key_payments_for_multi_join_context = maker_group_context.clone();
         let key_payments_for_multi_join_group_context = maker_group_context.clone();
-        let key_payments_for_multi_join_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.config_listener_environment("stream", key_payments_for_multi_join_config.stream.id, &key_payments_for_multi_join_config.stream.name));
+        let key_payments_for_multi_join_environment: Arc<
+            dyn servicelib::runtime::environment::ServiceEnvironment,
+        > = Arc::new(environment.config_listener_environment(
+            "stream",
+            key_payments_for_multi_join_config.stream.id,
+            &key_payments_for_multi_join_config.stream.name,
+        ));
         let key_payments_for_multi_join_error_sender = maker_error_sender.clone();
         let key_payments_for_multi_join_future = async move {
             let result = (key_payments_for_multi_join_maker)(
                 key_payments_for_multi_join_context,
                 key_payments_for_multi_join_config,
                 key_payments_for_multi_join_environment,
-            ).await;
+            )
+            .await;
             match result {
                 Ok(value) => Some(Arc::new(value)),
                 Err(error) => {
                     key_payments_for_multi_join_group_context.cancel();
-                    key_payments_for_multi_join_error_sender.send(error)
+                    key_payments_for_multi_join_error_sender
+                        .send(error)
                         .expect("function maker error receiver was dropped");
                     None
                 }
@@ -735,19 +986,27 @@ fn init_default_group(
         let mut key_payments_for_multi_join = None;
         let key_shipments_for_multi_join_context = maker_group_context.clone();
         let key_shipments_for_multi_join_group_context = maker_group_context.clone();
-        let key_shipments_for_multi_join_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.config_listener_environment("stream", key_shipments_for_multi_join_config.stream.id, &key_shipments_for_multi_join_config.stream.name));
+        let key_shipments_for_multi_join_environment: Arc<
+            dyn servicelib::runtime::environment::ServiceEnvironment,
+        > = Arc::new(environment.config_listener_environment(
+            "stream",
+            key_shipments_for_multi_join_config.stream.id,
+            &key_shipments_for_multi_join_config.stream.name,
+        ));
         let key_shipments_for_multi_join_error_sender = maker_error_sender.clone();
         let key_shipments_for_multi_join_future = async move {
             let result = (key_shipments_for_multi_join_maker)(
                 key_shipments_for_multi_join_context,
                 key_shipments_for_multi_join_config,
                 key_shipments_for_multi_join_environment,
-            ).await;
+            )
+            .await;
             match result {
                 Ok(value) => Some(Arc::new(value)),
                 Err(error) => {
                     key_shipments_for_multi_join_group_context.cancel();
-                    key_shipments_for_multi_join_error_sender.send(error)
+                    key_shipments_for_multi_join_error_sender
+                        .send(error)
                         .expect("function maker error receiver was dropped");
                     None
                 }
@@ -756,19 +1015,27 @@ fn init_default_group(
         let mut key_shipments_for_multi_join = None;
         let multi_join_analytics_events_context = maker_group_context.clone();
         let multi_join_analytics_events_group_context = maker_group_context.clone();
-        let multi_join_analytics_events_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.config_listener_environment("stream", multi_join_analytics_events_config.stream.id, &multi_join_analytics_events_config.stream.name));
+        let multi_join_analytics_events_environment: Arc<
+            dyn servicelib::runtime::environment::ServiceEnvironment,
+        > = Arc::new(environment.config_listener_environment(
+            "stream",
+            multi_join_analytics_events_config.stream.id,
+            &multi_join_analytics_events_config.stream.name,
+        ));
         let multi_join_analytics_events_error_sender = maker_error_sender.clone();
         let multi_join_analytics_events_future = async move {
             let result = (multi_join_analytics_events_maker)(
                 multi_join_analytics_events_context,
                 multi_join_analytics_events_config,
                 multi_join_analytics_events_environment,
-            ).await;
+            )
+            .await;
             match result {
                 Ok(value) => Some(Arc::new(value)),
                 Err(error) => {
                     multi_join_analytics_events_group_context.cancel();
-                    multi_join_analytics_events_error_sender.send(error)
+                    multi_join_analytics_events_error_sender
+                        .send(error)
                         .expect("function maker error receiver was dropped");
                     None
                 }
@@ -777,19 +1044,27 @@ fn init_default_group(
         let mut multi_join_analytics_events = None;
         let route_analytics_result_context = maker_group_context.clone();
         let route_analytics_result_group_context = maker_group_context.clone();
-        let route_analytics_result_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.config_listener_environment("stream", route_analytics_result_config.stream.id, &route_analytics_result_config.stream.name));
+        let route_analytics_result_environment: Arc<
+            dyn servicelib::runtime::environment::ServiceEnvironment,
+        > = Arc::new(environment.config_listener_environment(
+            "stream",
+            route_analytics_result_config.stream.id,
+            &route_analytics_result_config.stream.name,
+        ));
         let route_analytics_result_error_sender = maker_error_sender.clone();
         let route_analytics_result_future = async move {
             let result = (route_analytics_result_maker)(
                 route_analytics_result_context,
                 route_analytics_result_config,
                 route_analytics_result_environment,
-            ).await;
+            )
+            .await;
             match result {
                 Ok(value) => Some(Arc::new(value)),
                 Err(error) => {
                     route_analytics_result_group_context.cancel();
-                    route_analytics_result_error_sender.send(error)
+                    route_analytics_result_error_sender
+                        .send(error)
                         .expect("function maker error receiver was dropped");
                     None
                 }
@@ -798,19 +1073,34 @@ fn init_default_group(
         let mut route_analytics_result = None;
         let substream_analytics_input_context = maker_group_context.clone();
         let substream_analytics_input_group_context = maker_group_context.clone();
-        let substream_analytics_input_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.config_listener_environment("endpoint", substream_analytics_input_config.id, &substream_analytics_input_config.name).with_calling_stream(substream_analytics_input_stream.id, &substream_analytics_input_stream.name));
+        let substream_analytics_input_environment: Arc<
+            dyn servicelib::runtime::environment::ServiceEnvironment,
+        > = Arc::new(
+            environment
+                .config_listener_environment(
+                    "endpoint",
+                    substream_analytics_input_config.id,
+                    &substream_analytics_input_config.name,
+                )
+                .with_calling_stream(
+                    substream_analytics_input_stream.id,
+                    &substream_analytics_input_stream.name,
+                ),
+        );
         let substream_analytics_input_error_sender = maker_error_sender.clone();
         let substream_analytics_input_future = async move {
             let result = (substream_analytics_input_maker)(
                 substream_analytics_input_context,
                 substream_analytics_input_config,
                 substream_analytics_input_environment,
-            ).await;
+            )
+            .await;
             match result {
                 Ok(value) => Some(value),
                 Err(error) => {
                     substream_analytics_input_group_context.cancel();
-                    substream_analytics_input_error_sender.send(error)
+                    substream_analytics_input_error_sender
+                        .send(error)
                         .expect("function maker error receiver was dropped");
                     None
                 }
@@ -819,19 +1109,34 @@ fn init_default_group(
         let mut substream_analytics_input = None;
         let write_cycle_analytics_context = maker_group_context.clone();
         let write_cycle_analytics_group_context = maker_group_context.clone();
-        let write_cycle_analytics_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.config_listener_environment("endpoint", write_cycle_analytics_config.id, &write_cycle_analytics_config.name).with_calling_stream(write_cycle_analytics_stream.id, &write_cycle_analytics_stream.name));
+        let write_cycle_analytics_environment: Arc<
+            dyn servicelib::runtime::environment::ServiceEnvironment,
+        > = Arc::new(
+            environment
+                .config_listener_environment(
+                    "endpoint",
+                    write_cycle_analytics_config.id,
+                    &write_cycle_analytics_config.name,
+                )
+                .with_calling_stream(
+                    write_cycle_analytics_stream.id,
+                    &write_cycle_analytics_stream.name,
+                ),
+        );
         let write_cycle_analytics_error_sender = maker_error_sender.clone();
         let write_cycle_analytics_future = async move {
             let result = (write_cycle_analytics_maker)(
                 write_cycle_analytics_context,
                 write_cycle_analytics_config,
                 write_cycle_analytics_environment,
-            ).await;
+            )
+            .await;
             match result {
                 Ok(value) => Some(value),
                 Err(error) => {
                     write_cycle_analytics_group_context.cancel();
-                    write_cycle_analytics_error_sender.send(error)
+                    write_cycle_analytics_error_sender
+                        .send(error)
                         .expect("function maker error receiver was dropped");
                     None
                 }
@@ -840,19 +1145,34 @@ fn init_default_group(
         let mut write_cycle_analytics = None;
         let write_high_value_analytics_context = maker_group_context.clone();
         let write_high_value_analytics_group_context = maker_group_context.clone();
-        let write_high_value_analytics_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.config_listener_environment("endpoint", write_high_value_analytics_config.id, &write_high_value_analytics_config.name).with_calling_stream(write_high_value_analytics_stream.id, &write_high_value_analytics_stream.name));
+        let write_high_value_analytics_environment: Arc<
+            dyn servicelib::runtime::environment::ServiceEnvironment,
+        > = Arc::new(
+            environment
+                .config_listener_environment(
+                    "endpoint",
+                    write_high_value_analytics_config.id,
+                    &write_high_value_analytics_config.name,
+                )
+                .with_calling_stream(
+                    write_high_value_analytics_stream.id,
+                    &write_high_value_analytics_stream.name,
+                ),
+        );
         let write_high_value_analytics_error_sender = maker_error_sender.clone();
         let write_high_value_analytics_future = async move {
             let result = (write_high_value_analytics_maker)(
                 write_high_value_analytics_context,
                 write_high_value_analytics_config,
                 write_high_value_analytics_environment,
-            ).await;
+            )
+            .await;
             match result {
                 Ok(value) => Some(value),
                 Err(error) => {
                     write_high_value_analytics_group_context.cancel();
-                    write_high_value_analytics_error_sender.send(error)
+                    write_high_value_analytics_error_sender
+                        .send(error)
                         .expect("function maker error receiver was dropped");
                     None
                 }
@@ -861,19 +1181,34 @@ fn init_default_group(
         let mut write_high_value_analytics = None;
         let write_joined_analytics_context = maker_group_context.clone();
         let write_joined_analytics_group_context = maker_group_context.clone();
-        let write_joined_analytics_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.config_listener_environment("endpoint", write_joined_analytics_config.id, &write_joined_analytics_config.name).with_calling_stream(write_joined_analytics_stream.id, &write_joined_analytics_stream.name));
+        let write_joined_analytics_environment: Arc<
+            dyn servicelib::runtime::environment::ServiceEnvironment,
+        > = Arc::new(
+            environment
+                .config_listener_environment(
+                    "endpoint",
+                    write_joined_analytics_config.id,
+                    &write_joined_analytics_config.name,
+                )
+                .with_calling_stream(
+                    write_joined_analytics_stream.id,
+                    &write_joined_analytics_stream.name,
+                ),
+        );
         let write_joined_analytics_error_sender = maker_error_sender.clone();
         let write_joined_analytics_future = async move {
             let result = (write_joined_analytics_maker)(
                 write_joined_analytics_context,
                 write_joined_analytics_config,
                 write_joined_analytics_environment,
-            ).await;
+            )
+            .await;
             match result {
                 Ok(value) => Some(value),
                 Err(error) => {
                     write_joined_analytics_group_context.cancel();
-                    write_joined_analytics_error_sender.send(error)
+                    write_joined_analytics_error_sender
+                        .send(error)
                         .expect("function maker error receiver was dropped");
                     None
                 }
@@ -882,19 +1217,34 @@ fn init_default_group(
         let mut write_joined_analytics = None;
         let write_standard_analytics_context = maker_group_context.clone();
         let write_standard_analytics_group_context = maker_group_context.clone();
-        let write_standard_analytics_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.config_listener_environment("endpoint", write_standard_analytics_config.id, &write_standard_analytics_config.name).with_calling_stream(write_standard_analytics_stream.id, &write_standard_analytics_stream.name));
+        let write_standard_analytics_environment: Arc<
+            dyn servicelib::runtime::environment::ServiceEnvironment,
+        > = Arc::new(
+            environment
+                .config_listener_environment(
+                    "endpoint",
+                    write_standard_analytics_config.id,
+                    &write_standard_analytics_config.name,
+                )
+                .with_calling_stream(
+                    write_standard_analytics_stream.id,
+                    &write_standard_analytics_stream.name,
+                ),
+        );
         let write_standard_analytics_error_sender = maker_error_sender.clone();
         let write_standard_analytics_future = async move {
             let result = (write_standard_analytics_maker)(
                 write_standard_analytics_context,
                 write_standard_analytics_config,
                 write_standard_analytics_environment,
-            ).await;
+            )
+            .await;
             match result {
                 Ok(value) => Some(value),
                 Err(error) => {
                     write_standard_analytics_group_context.cancel();
-                    write_standard_analytics_error_sender.send(error)
+                    write_standard_analytics_error_sender
+                        .send(error)
                         .expect("function maker error receiver was dropped");
                     None
                 }
@@ -903,19 +1253,34 @@ fn init_default_group(
         let mut write_standard_analytics = None;
         let write_substream_analytics_context = maker_group_context.clone();
         let write_substream_analytics_group_context = maker_group_context.clone();
-        let write_substream_analytics_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.config_listener_environment("endpoint", write_substream_analytics_config.id, &write_substream_analytics_config.name).with_calling_stream(write_substream_analytics_stream.id, &write_substream_analytics_stream.name));
+        let write_substream_analytics_environment: Arc<
+            dyn servicelib::runtime::environment::ServiceEnvironment,
+        > = Arc::new(
+            environment
+                .config_listener_environment(
+                    "endpoint",
+                    write_substream_analytics_config.id,
+                    &write_substream_analytics_config.name,
+                )
+                .with_calling_stream(
+                    write_substream_analytics_stream.id,
+                    &write_substream_analytics_stream.name,
+                ),
+        );
         let write_substream_analytics_error_sender = maker_error_sender.clone();
         let write_substream_analytics_future = async move {
             let result = (write_substream_analytics_maker)(
                 write_substream_analytics_context,
                 write_substream_analytics_config,
                 write_substream_analytics_environment,
-            ).await;
+            )
+            .await;
             match result {
                 Ok(value) => Some(value),
                 Err(error) => {
                     write_substream_analytics_group_context.cancel();
-                    write_substream_analytics_error_sender.send(error)
+                    write_substream_analytics_error_sender
+                        .send(error)
                         .expect("function maker error receiver was dropped");
                     None
                 }
@@ -923,32 +1288,84 @@ fn init_default_group(
         };
         let mut write_substream_analytics = None;
         let maker_futures: Vec<Pin<Box<dyn Future<Output = ()> + Send + '_>>> = vec![
-            Box::pin(async { advance_cycle_analytics = advance_cycle_analytics_future.await; }),
-            Box::pin(async { analytics_orders = analytics_orders_future.await; }),
-            Box::pin(async { analytics_payments = analytics_payments_future.await; }),
-            Box::pin(async { analytics_schedule = analytics_schedule_future.await; }),
-            Box::pin(async { analytics_shipments = analytics_shipments_future.await; }),
-            Box::pin(async { build_substream_analytics_result = build_substream_analytics_result_future.await; }),
-            Box::pin(async { complete_cycle_analytics = complete_cycle_analytics_future.await; }),
-            Box::pin(async { consume_order_processed = consume_order_processed_future.await; }),
-            Box::pin(async { continue_cycle_analytics = continue_cycle_analytics_future.await; }),
-            Box::pin(async { count_order_processed = count_order_processed_future.await; }),
-            Box::pin(async { cycle_analytics_input = cycle_analytics_input_future.await; }),
-            Box::pin(async { invoke_analytics_substream = invoke_analytics_substream_future.await; }),
-            Box::pin(async { join_order_payment_analytics = join_order_payment_analytics_future.await; }),
-            Box::pin(async { key_orders_for_join = key_orders_for_join_future.await; }),
-            Box::pin(async { key_orders_for_multi_join = key_orders_for_multi_join_future.await; }),
-            Box::pin(async { key_payments_for_join = key_payments_for_join_future.await; }),
-            Box::pin(async { key_payments_for_multi_join = key_payments_for_multi_join_future.await; }),
-            Box::pin(async { key_shipments_for_multi_join = key_shipments_for_multi_join_future.await; }),
-            Box::pin(async { multi_join_analytics_events = multi_join_analytics_events_future.await; }),
-            Box::pin(async { route_analytics_result = route_analytics_result_future.await; }),
-            Box::pin(async { substream_analytics_input = substream_analytics_input_future.await; }),
-            Box::pin(async { write_cycle_analytics = write_cycle_analytics_future.await; }),
-            Box::pin(async { write_high_value_analytics = write_high_value_analytics_future.await; }),
-            Box::pin(async { write_joined_analytics = write_joined_analytics_future.await; }),
-            Box::pin(async { write_standard_analytics = write_standard_analytics_future.await; }),
-            Box::pin(async { write_substream_analytics = write_substream_analytics_future.await; }),
+            Box::pin(async {
+                advance_cycle_analytics = advance_cycle_analytics_future.await;
+            }),
+            Box::pin(async {
+                analytics_orders = analytics_orders_future.await;
+            }),
+            Box::pin(async {
+                analytics_payments = analytics_payments_future.await;
+            }),
+            Box::pin(async {
+                analytics_schedule = analytics_schedule_future.await;
+            }),
+            Box::pin(async {
+                analytics_shipments = analytics_shipments_future.await;
+            }),
+            Box::pin(async {
+                build_substream_analytics_result = build_substream_analytics_result_future.await;
+            }),
+            Box::pin(async {
+                complete_cycle_analytics = complete_cycle_analytics_future.await;
+            }),
+            Box::pin(async {
+                consume_order_processed = consume_order_processed_future.await;
+            }),
+            Box::pin(async {
+                continue_cycle_analytics = continue_cycle_analytics_future.await;
+            }),
+            Box::pin(async {
+                count_order_processed = count_order_processed_future.await;
+            }),
+            Box::pin(async {
+                cycle_analytics_input = cycle_analytics_input_future.await;
+            }),
+            Box::pin(async {
+                invoke_analytics_substream = invoke_analytics_substream_future.await;
+            }),
+            Box::pin(async {
+                join_order_payment_analytics = join_order_payment_analytics_future.await;
+            }),
+            Box::pin(async {
+                key_orders_for_join = key_orders_for_join_future.await;
+            }),
+            Box::pin(async {
+                key_orders_for_multi_join = key_orders_for_multi_join_future.await;
+            }),
+            Box::pin(async {
+                key_payments_for_join = key_payments_for_join_future.await;
+            }),
+            Box::pin(async {
+                key_payments_for_multi_join = key_payments_for_multi_join_future.await;
+            }),
+            Box::pin(async {
+                key_shipments_for_multi_join = key_shipments_for_multi_join_future.await;
+            }),
+            Box::pin(async {
+                multi_join_analytics_events = multi_join_analytics_events_future.await;
+            }),
+            Box::pin(async {
+                route_analytics_result = route_analytics_result_future.await;
+            }),
+            Box::pin(async {
+                substream_analytics_input = substream_analytics_input_future.await;
+            }),
+            Box::pin(async {
+                write_cycle_analytics = write_cycle_analytics_future.await;
+            }),
+            Box::pin(async {
+                write_high_value_analytics = write_high_value_analytics_future.await;
+            }),
+            Box::pin(async {
+                write_joined_analytics = write_joined_analytics_future.await;
+            }),
+            Box::pin(async {
+                write_standard_analytics = write_standard_analytics_future.await;
+            }),
+            Box::pin(async {
+                write_substream_analytics = write_substream_analytics_future.await;
+            }),
         ];
         futures_util::future::join_all(maker_futures).await;
         Box::new(DefaultFunctionGroupResults {
@@ -994,8 +1411,13 @@ impl ServiceFunctions {
         let maker_group_context = context.child();
         let (maker_error_sender, maker_error_receiver) = mpsc::channel::<RuntimeError>();
         let default_group = init_default_group(
-            maker_group_context.clone(), config, environment.clone(), makers, maker_error_sender.clone(),
-        ).await;
+            maker_group_context.clone(),
+            config,
+            environment.clone(),
+            makers,
+            maker_error_sender.clone(),
+        )
+        .await;
         // Keep successful maker contexts alive with their service owner.
         drop(maker_error_sender);
         if let Ok(error) = maker_error_receiver.try_recv() {
@@ -1006,5 +1428,4 @@ impl ServiceFunctions {
     }
 }
 
-pub struct ServiceHandlers {
-}
+pub struct ServiceHandlers {}

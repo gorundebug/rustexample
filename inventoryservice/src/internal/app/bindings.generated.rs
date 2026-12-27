@@ -46,19 +46,18 @@ impl ServiceBindings {
         Ok(ServiceRuntime {
             clients,
             streams: ServiceStreams {
-            process_inventory_item,
-            get_inventory_item_data,
-            get_inventory_item_error,
-            map_inventory_item_error,
-            merge_inventory_result,
+                process_inventory_item,
+                get_inventory_item_data,
+                get_inventory_item_error,
+                map_inventory_item_error,
+                merge_inventory_result,
             },
             handlers: ServiceHandlers {
                 process_inventory_item: functions.process_inventory_item,
             },
-      data_connectors: ServiceDataConnectors {
-        inventory_service_api_data_source: infrastructure.inventory_service_api_data_source,
-      },
-    })
-}
-
+            data_connectors: ServiceDataConnectors {
+                inventory_service_api_data_source: infrastructure.inventory_service_api_data_source,
+            },
+        })
+    }
 }

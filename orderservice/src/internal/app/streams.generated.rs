@@ -2,10 +2,13 @@
 
 #![allow(dead_code, unused_imports)]
 
-use servicelib::operators::{case, convert, delay, error, filter, flatmap, flatmapiterable, input, join, keyby, link, map, merge, multijoin, process, sink, split, substream};
+use servicelib::operators::{
+    case, convert, delay, error, filter, flatmap, flatmapiterable, input, join, keyby, link, map,
+    merge, multijoin, process, sink, split, substream,
+};
 
-use super::imports::*;
 use super::functions_generated::ServiceFunctions;
+use super::imports::*;
 
 pub struct GeneratedSharedCaseFunction<F>(pub Arc<F>);
 
@@ -54,18 +57,19 @@ struct ServiceStreamsBuilder {
 
 #[inline(never)]
 fn stream_builder_ref<'a, T>(value: &'a Option<T>, name: &str) -> RuntimeResult<&'a T> {
-    value.as_ref().ok_or_else(|| RuntimeError::InvalidConfiguration(
-        format!("stream {name} is required before it has been initialized"),
-    ))
+    value.as_ref().ok_or_else(|| {
+        RuntimeError::InvalidConfiguration(format!(
+            "stream {name} is required before it has been initialized"
+        ))
+    })
 }
 
 #[inline(never)]
 fn stream_builder_take<T>(value: &mut Option<T>, name: &str) -> RuntimeResult<T> {
-    value.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
-        format!("stream {name} was not initialized"),
-    ))
+    value.take().ok_or_else(|| {
+        RuntimeError::InvalidConfiguration(format!("stream {name} was not initialized"))
+    })
 }
-
 
 struct StreamCompletionPart0 {
     process_order: Arc<InputStream<Order, OrderState, String>>,
@@ -82,7 +86,6 @@ struct StreamCompletionPart0 {
     map_to_order_processed: Stream<OrderProcessed>,
     publish_order_processed: Arc<SinkStreamWithResult<OrderProcessed, String, String>>,
 }
-
 
 impl ServiceStreams {
     #[inline(never)]
@@ -103,11 +106,9 @@ impl ServiceStreams {
     pub fn build(&self) -> RuntimeResult<()> {
         Ok(())
     }
-
 }
 
 impl ServiceStreamsBuilder {
-
     #[inline(never)]
     fn init_part_0(
         &mut self,
@@ -116,79 +117,212 @@ impl ServiceStreamsBuilder {
         functions: &ServiceFunctions,
     ) -> RuntimeResult<()> {
         let _ = (config, environment, functions);
-        self.process_order = Some(
-            input::create(&config.streams.process_order, environment.clone())
-        );
-        self.convert_order = Some(
-            convert::create(&config.streams.convert_order, environment.clone())
-        );
-        self.split_pipeline = Some(
-            split::create(&config.streams.split_pipeline, &(*stream_builder_ref(&self.convert_order, "convert_order")?))
-        );
-        self.process_order_items = Some(
-            flatmap::create(&config.streams.process_order_items, environment.clone())
-        );
-        self.process_order_item = Some(
-            sink::create_with_result(&config.streams.process_order_item, environment.clone())?
-        );
+        self.process_order = Some(input::create(
+            &config.streams.process_order,
+            environment.clone(),
+        ));
+        self.convert_order = Some(convert::create(
+            &config.streams.convert_order,
+            environment.clone(),
+        ));
+        self.split_pipeline = Some(split::create(
+            &config.streams.split_pipeline,
+            &(*stream_builder_ref(&self.convert_order, "convert_order")?),
+        ));
+        self.process_order_items = Some(flatmap::create(
+            &config.streams.process_order_items,
+            environment.clone(),
+        ));
+        self.process_order_item = Some(sink::create_with_result(
+            &config.streams.process_order_item,
+            environment.clone(),
+        )?);
         self.process_order_item_error = Some(
-            stream_builder_ref(&self.process_order_item, "process_order_item")?.error_stream().clone(),
+            stream_builder_ref(&self.process_order_item, "process_order_item")?
+                .error_stream()
+                .clone(),
         );
-        self.map_order_item_result_to_order_state = Some(
-            map::create(&config.streams.map_order_item_result_to_order_state, environment.clone())
-        );
-        self.soft_deadline = Some(
-            delay::create(&config.streams.soft_deadline, &(*stream_builder_ref(&self.split_pipeline, "split_pipeline")?)[1])
-        );
-        self.map_to_order_state = Some(
-            map::create(&config.streams.map_to_order_state, environment.clone())
-        );
-        self.merge_results = Some(
-            merge::create(&config.streams.merge_results, &(*stream_builder_ref(&self.map_to_order_state, "map_to_order_state")?))
-        );
-        self.split_order_result = Some(
-            split::create(&config.streams.split_order_result, &(*stream_builder_ref(&self.merge_results, "merge_results")?))
-        );
-        self.map_to_order_processed = Some(
-            map::create(&config.streams.map_to_order_processed, environment.clone())
-        );
-        self.publish_order_processed = Some(
-            sink::create_with_result(&config.streams.publish_order_processed, environment.clone())?
-        );
+        self.map_order_item_result_to_order_state = Some(map::create(
+            &config.streams.map_order_item_result_to_order_state,
+            environment.clone(),
+        ));
+        self.soft_deadline = Some(delay::create(
+            &config.streams.soft_deadline,
+            &(*stream_builder_ref(&self.split_pipeline, "split_pipeline")?)[1],
+        ));
+        self.map_to_order_state = Some(map::create(
+            &config.streams.map_to_order_state,
+            environment.clone(),
+        ));
+        self.merge_results = Some(merge::create(
+            &config.streams.merge_results,
+            &(*stream_builder_ref(&self.map_to_order_state, "map_to_order_state")?),
+        ));
+        self.split_order_result = Some(split::create(
+            &config.streams.split_order_result,
+            &(*stream_builder_ref(&self.merge_results, "merge_results")?),
+        ));
+        self.map_to_order_processed = Some(map::create(
+            &config.streams.map_to_order_processed,
+            environment.clone(),
+        ));
+        self.publish_order_processed = Some(sink::create_with_result(
+            &config.streams.publish_order_processed,
+            environment.clone(),
+        )?);
         Ok(())
     }
 
     #[inline(never)]
     fn connect_part_0(&self, config: &Config, functions: &ServiceFunctions) -> RuntimeResult<()> {
         let _ = (config, functions);
-        let _collector_bound_process_order = (*stream_builder_ref(&self.process_order, "process_order")?).set_source_typed(&(*stream_builder_ref(&self.split_order_result, "split_order_result")?)[1])?;
-        let operator_publish_order_processed = Arc::clone(&(*stream_builder_ref(&self.publish_order_processed, "publish_order_processed")?));
-        let _collector_publish_order_processed = (*stream_builder_ref(&self.map_to_order_processed, "map_to_order_processed")?).try_set_typed_consumer(Arc::clone(&operator_publish_order_processed), config.streams.publish_order_processed.stream.id)?;
-        let operator_map_to_order_processed = Arc::new(servicelib::operators::map::MapStream::from_collector(_collector_publish_order_processed.clone(), functions.map_to_order_processed.clone()));
-        let _collector_map_to_order_processed = (*stream_builder_ref(&self.split_order_result, "split_order_result")?)[0].try_set_typed_consumer(Arc::clone(&operator_map_to_order_processed), config.streams.map_to_order_processed.stream.id)?;
-        let operator_split_order_result = servicelib::operators::split::SplitStream::<_, 2>::from_typed(&config.streams.split_order_result, &(*stream_builder_ref(&self.merge_results, "merge_results")?), (_collector_map_to_order_processed.clone(), (_collector_bound_process_order.clone(), ())))?;
-        let _collector_split_order_result = (*stream_builder_ref(&self.merge_results, "merge_results")?).try_set_typed_consumer(Arc::clone(&operator_split_order_result), config.streams.split_order_result.stream.id)?;
-        let operator_merge_results = Arc::new(servicelib::operators::merge::MergeStream::from_collector(_collector_split_order_result.clone()));
-        let _collector_merge_results_0 = (*stream_builder_ref(&self.map_to_order_state, "map_to_order_state")?).try_set_typed_consumer(Arc::clone(&operator_merge_results), config.streams.merge_results.stream.id)?;
-        let _collector_merge_results_1 = (*stream_builder_ref(&self.map_order_item_result_to_order_state, "map_order_item_result_to_order_state")?).try_set_typed_consumer(Arc::clone(&operator_merge_results), config.streams.merge_results.stream.id)?;
-        let _collector_merge_results_2 = (*stream_builder_ref(&self.process_order_item_error, "process_order_item_error")?).try_set_typed_consumer(Arc::clone(&operator_merge_results), config.streams.merge_results.stream.id)?;
-        let operator_map_to_order_state = Arc::new(servicelib::operators::map::MapStream::from_collector(_collector_merge_results_0.clone(), functions.map_to_order_state.clone()));
-        let _collector_map_to_order_state = (*stream_builder_ref(&self.soft_deadline, "soft_deadline")?).try_set_typed_consumer(Arc::clone(&operator_map_to_order_state), config.streams.map_to_order_state.stream.id)?;
-        let operator_soft_deadline = Arc::new(servicelib::operators::delay::DelayStream::from_collector(_collector_map_to_order_state.clone(), functions.soft_deadline.clone()));
-        let _collector_soft_deadline = (*stream_builder_ref(&self.split_pipeline, "split_pipeline")?)[1].try_set_typed_consumer(Arc::clone(&operator_soft_deadline), config.streams.soft_deadline.stream.id)?;
-        let operator_map_order_item_result_to_order_state = Arc::new(servicelib::operators::map::MapStream::from_collector(_collector_merge_results_1.clone(), functions.map_order_item_result_to_order_state.clone()));
-        let _collector_map_order_item_result_to_order_state = (*stream_builder_ref(&self.process_order_item, "process_order_item")?).stream().clone().try_set_typed_consumer(Arc::clone(&operator_map_order_item_result_to_order_state), config.streams.map_order_item_result_to_order_state.stream.id)?;
-        let operator_process_order_item = Arc::clone(&(*stream_builder_ref(&self.process_order_item, "process_order_item")?));
-        let _collector_process_order_item = (*stream_builder_ref(&self.process_order_items, "process_order_items")?).try_set_typed_consumer(Arc::clone(&operator_process_order_item), config.streams.process_order_item.stream.id)?;
-        let operator_process_order_items = Arc::new(servicelib::operators::flatmap::FlatMapStream::from_collector(_collector_process_order_item.clone(), functions.process_order_items.clone()));
-        let _collector_process_order_items = (*stream_builder_ref(&self.split_pipeline, "split_pipeline")?)[0].try_set_typed_consumer(Arc::clone(&operator_process_order_items), config.streams.process_order_items.stream.id)?;
-        let operator_split_pipeline = servicelib::operators::split::SplitStream::<_, 2>::from_typed(&config.streams.split_pipeline, &(*stream_builder_ref(&self.convert_order, "convert_order")?), (_collector_process_order_items.clone(), (_collector_soft_deadline.clone(), ())))?;
-        let _collector_split_pipeline = (*stream_builder_ref(&self.convert_order, "convert_order")?).try_set_typed_consumer(Arc::clone(&operator_split_pipeline), config.streams.split_pipeline.stream.id)?;
-        let operator_convert_order = Arc::new(servicelib::operators::convert::ConvertStream::from_collector(_collector_split_pipeline.clone()));
-        let _collector_convert_order = (*stream_builder_ref(&self.process_order, "process_order")?).stream().try_set_typed_consumer(Arc::clone(&operator_convert_order), config.streams.convert_order.stream.id)?;
+        let _collector_bound_process_order =
+            (*stream_builder_ref(&self.process_order, "process_order")?).set_source_typed(
+                &(*stream_builder_ref(&self.split_order_result, "split_order_result")?)[1],
+            )?;
+        let operator_publish_order_processed = Arc::clone(
+            &(*stream_builder_ref(&self.publish_order_processed, "publish_order_processed")?),
+        );
+        let _collector_publish_order_processed =
+            (*stream_builder_ref(&self.map_to_order_processed, "map_to_order_processed")?)
+                .try_set_typed_consumer(
+                    Arc::clone(&operator_publish_order_processed),
+                    config.streams.publish_order_processed.stream.id,
+                )?;
+        let operator_map_to_order_processed =
+            Arc::new(servicelib::operators::map::MapStream::from_collector(
+                _collector_publish_order_processed.clone(),
+                functions.map_to_order_processed.clone(),
+            ));
+        let _collector_map_to_order_processed =
+            (*stream_builder_ref(&self.split_order_result, "split_order_result")?)[0]
+                .try_set_typed_consumer(
+                    Arc::clone(&operator_map_to_order_processed),
+                    config.streams.map_to_order_processed.stream.id,
+                )?;
+        let operator_split_order_result =
+            servicelib::operators::split::SplitStream::<_, 2>::from_typed(
+                &config.streams.split_order_result,
+                &(*stream_builder_ref(&self.merge_results, "merge_results")?),
+                (
+                    _collector_map_to_order_processed.clone(),
+                    (_collector_bound_process_order.clone(), ()),
+                ),
+            )?;
+        let _collector_split_order_result =
+            (*stream_builder_ref(&self.merge_results, "merge_results")?).try_set_typed_consumer(
+                Arc::clone(&operator_split_order_result),
+                config.streams.split_order_result.stream.id,
+            )?;
+        let operator_merge_results =
+            Arc::new(servicelib::operators::merge::MergeStream::from_collector(
+                _collector_split_order_result.clone(),
+            ));
+        let _collector_merge_results_0 =
+            (*stream_builder_ref(&self.map_to_order_state, "map_to_order_state")?)
+                .try_set_typed_consumer(
+                    Arc::clone(&operator_merge_results),
+                    config.streams.merge_results.stream.id,
+                )?;
+        let _collector_merge_results_1 = (*stream_builder_ref(
+            &self.map_order_item_result_to_order_state,
+            "map_order_item_result_to_order_state",
+        )?)
+        .try_set_typed_consumer(
+            Arc::clone(&operator_merge_results),
+            config.streams.merge_results.stream.id,
+        )?;
+        let _collector_merge_results_2 =
+            (*stream_builder_ref(&self.process_order_item_error, "process_order_item_error")?)
+                .try_set_typed_consumer(
+                    Arc::clone(&operator_merge_results),
+                    config.streams.merge_results.stream.id,
+                )?;
+        let operator_map_to_order_state =
+            Arc::new(servicelib::operators::map::MapStream::from_collector(
+                _collector_merge_results_0.clone(),
+                functions.map_to_order_state.clone(),
+            ));
+        let _collector_map_to_order_state =
+            (*stream_builder_ref(&self.soft_deadline, "soft_deadline")?).try_set_typed_consumer(
+                Arc::clone(&operator_map_to_order_state),
+                config.streams.map_to_order_state.stream.id,
+            )?;
+        let operator_soft_deadline =
+            Arc::new(servicelib::operators::delay::DelayStream::from_collector(
+                _collector_map_to_order_state.clone(),
+                functions.soft_deadline.clone(),
+            ));
+        let _collector_soft_deadline =
+            (*stream_builder_ref(&self.split_pipeline, "split_pipeline")?)[1]
+                .try_set_typed_consumer(
+                    Arc::clone(&operator_soft_deadline),
+                    config.streams.soft_deadline.stream.id,
+                )?;
+        let operator_map_order_item_result_to_order_state =
+            Arc::new(servicelib::operators::map::MapStream::from_collector(
+                _collector_merge_results_1.clone(),
+                functions.map_order_item_result_to_order_state.clone(),
+            ));
+        let _collector_map_order_item_result_to_order_state =
+            (*stream_builder_ref(&self.process_order_item, "process_order_item")?)
+                .stream()
+                .clone()
+                .try_set_typed_consumer(
+                    Arc::clone(&operator_map_order_item_result_to_order_state),
+                    config
+                        .streams
+                        .map_order_item_result_to_order_state
+                        .stream
+                        .id,
+                )?;
+        let operator_process_order_item =
+            Arc::clone(&(*stream_builder_ref(&self.process_order_item, "process_order_item")?));
+        let _collector_process_order_item =
+            (*stream_builder_ref(&self.process_order_items, "process_order_items")?)
+                .try_set_typed_consumer(
+                    Arc::clone(&operator_process_order_item),
+                    config.streams.process_order_item.stream.id,
+                )?;
+        let operator_process_order_items = Arc::new(
+            servicelib::operators::flatmap::FlatMapStream::from_collector(
+                _collector_process_order_item.clone(),
+                functions.process_order_items.clone(),
+            ),
+        );
+        let _collector_process_order_items =
+            (*stream_builder_ref(&self.split_pipeline, "split_pipeline")?)[0]
+                .try_set_typed_consumer(
+                    Arc::clone(&operator_process_order_items),
+                    config.streams.process_order_items.stream.id,
+                )?;
+        let operator_split_pipeline =
+            servicelib::operators::split::SplitStream::<_, 2>::from_typed(
+                &config.streams.split_pipeline,
+                &(*stream_builder_ref(&self.convert_order, "convert_order")?),
+                (
+                    _collector_process_order_items.clone(),
+                    (_collector_soft_deadline.clone(), ()),
+                ),
+            )?;
+        let _collector_split_pipeline =
+            (*stream_builder_ref(&self.convert_order, "convert_order")?).try_set_typed_consumer(
+                Arc::clone(&operator_split_pipeline),
+                config.streams.split_pipeline.stream.id,
+            )?;
+        let operator_convert_order = Arc::new(
+            servicelib::operators::convert::ConvertStream::from_collector(
+                _collector_split_pipeline.clone(),
+            ),
+        );
+        let _collector_convert_order = (*stream_builder_ref(&self.process_order, "process_order")?)
+            .stream()
+            .try_set_typed_consumer(
+                Arc::clone(&operator_convert_order),
+                config.streams.convert_order.stream.id,
+            )?;
         Ok(())
     }
-
 
     #[inline(never)]
     fn complete_part_0(&mut self) -> RuntimeResult<StreamCompletionPart0> {
@@ -196,16 +330,40 @@ impl ServiceStreamsBuilder {
             process_order: stream_builder_take(&mut self.process_order, "process_order")?,
             convert_order: stream_builder_take(&mut self.convert_order, "convert_order")?,
             split_pipeline: stream_builder_take(&mut self.split_pipeline, "split_pipeline")?,
-            process_order_items: stream_builder_take(&mut self.process_order_items, "process_order_items")?,
-            process_order_item: stream_builder_take(&mut self.process_order_item, "process_order_item")?,
-            process_order_item_error: stream_builder_take(&mut self.process_order_item_error, "process_order_item_error")?,
-            map_order_item_result_to_order_state: stream_builder_take(&mut self.map_order_item_result_to_order_state, "map_order_item_result_to_order_state")?,
+            process_order_items: stream_builder_take(
+                &mut self.process_order_items,
+                "process_order_items",
+            )?,
+            process_order_item: stream_builder_take(
+                &mut self.process_order_item,
+                "process_order_item",
+            )?,
+            process_order_item_error: stream_builder_take(
+                &mut self.process_order_item_error,
+                "process_order_item_error",
+            )?,
+            map_order_item_result_to_order_state: stream_builder_take(
+                &mut self.map_order_item_result_to_order_state,
+                "map_order_item_result_to_order_state",
+            )?,
             soft_deadline: stream_builder_take(&mut self.soft_deadline, "soft_deadline")?,
-            map_to_order_state: stream_builder_take(&mut self.map_to_order_state, "map_to_order_state")?,
+            map_to_order_state: stream_builder_take(
+                &mut self.map_to_order_state,
+                "map_to_order_state",
+            )?,
             merge_results: stream_builder_take(&mut self.merge_results, "merge_results")?,
-            split_order_result: stream_builder_take(&mut self.split_order_result, "split_order_result")?,
-            map_to_order_processed: stream_builder_take(&mut self.map_to_order_processed, "map_to_order_processed")?,
-            publish_order_processed: stream_builder_take(&mut self.publish_order_processed, "publish_order_processed")?,
+            split_order_result: stream_builder_take(
+                &mut self.split_order_result,
+                "split_order_result",
+            )?,
+            map_to_order_processed: stream_builder_take(
+                &mut self.map_to_order_processed,
+                "map_to_order_processed",
+            )?,
+            publish_order_processed: stream_builder_take(
+                &mut self.publish_order_processed,
+                "publish_order_processed",
+            )?,
         })
     }
 

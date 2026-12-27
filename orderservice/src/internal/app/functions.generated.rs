@@ -58,7 +58,8 @@ impl ServiceFunctionsBuilder {
     }
     #[inline(never)]
     fn store_default_group_part_0(&mut self, results: &mut DefaultFunctionGroupResults) {
-        self.map_order_item_result_to_order_state = results.map_order_item_result_to_order_state.take();
+        self.map_order_item_result_to_order_state =
+            results.map_order_item_result_to_order_state.take();
         self.map_to_order_processed = results.map_to_order_processed.take();
         self.map_to_order_state = results.map_to_order_state.take();
         self.process_order = results.process_order.take();
@@ -131,8 +132,10 @@ fn init_default_group(
     makers: &ServiceMakers,
     maker_error_sender: mpsc::Sender<RuntimeError>,
 ) -> Pin<Box<dyn Future<Output = Box<DefaultFunctionGroupResults>> + Send>> {
-    let map_order_item_result_to_order_state_maker = makers.map_order_item_result_to_order_state.clone();
-    let map_order_item_result_to_order_state_config = config.streams.map_order_item_result_to_order_state.clone();
+    let map_order_item_result_to_order_state_maker =
+        makers.map_order_item_result_to_order_state.clone();
+    let map_order_item_result_to_order_state_config =
+        config.streams.map_order_item_result_to_order_state.clone();
     let map_to_order_processed_maker = makers.map_to_order_processed.clone();
     let map_to_order_processed_config = config.streams.map_to_order_processed.clone();
     let map_to_order_state_maker = makers.map_to_order_state.clone();
@@ -153,19 +156,27 @@ fn init_default_group(
     Box::pin(async move {
         let map_order_item_result_to_order_state_context = maker_group_context.clone();
         let map_order_item_result_to_order_state_group_context = maker_group_context.clone();
-        let map_order_item_result_to_order_state_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.config_listener_environment("stream", map_order_item_result_to_order_state_config.stream.id, &map_order_item_result_to_order_state_config.stream.name));
+        let map_order_item_result_to_order_state_environment: Arc<
+            dyn servicelib::runtime::environment::ServiceEnvironment,
+        > = Arc::new(environment.config_listener_environment(
+            "stream",
+            map_order_item_result_to_order_state_config.stream.id,
+            &map_order_item_result_to_order_state_config.stream.name,
+        ));
         let map_order_item_result_to_order_state_error_sender = maker_error_sender.clone();
         let map_order_item_result_to_order_state_future = async move {
             let result = (map_order_item_result_to_order_state_maker)(
                 map_order_item_result_to_order_state_context,
                 map_order_item_result_to_order_state_config,
                 map_order_item_result_to_order_state_environment,
-            ).await;
+            )
+            .await;
             match result {
                 Ok(value) => Some(Arc::new(value)),
                 Err(error) => {
                     map_order_item_result_to_order_state_group_context.cancel();
-                    map_order_item_result_to_order_state_error_sender.send(error)
+                    map_order_item_result_to_order_state_error_sender
+                        .send(error)
                         .expect("function maker error receiver was dropped");
                     None
                 }
@@ -174,19 +185,27 @@ fn init_default_group(
         let mut map_order_item_result_to_order_state = None;
         let map_to_order_processed_context = maker_group_context.clone();
         let map_to_order_processed_group_context = maker_group_context.clone();
-        let map_to_order_processed_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.config_listener_environment("stream", map_to_order_processed_config.stream.id, &map_to_order_processed_config.stream.name));
+        let map_to_order_processed_environment: Arc<
+            dyn servicelib::runtime::environment::ServiceEnvironment,
+        > = Arc::new(environment.config_listener_environment(
+            "stream",
+            map_to_order_processed_config.stream.id,
+            &map_to_order_processed_config.stream.name,
+        ));
         let map_to_order_processed_error_sender = maker_error_sender.clone();
         let map_to_order_processed_future = async move {
             let result = (map_to_order_processed_maker)(
                 map_to_order_processed_context,
                 map_to_order_processed_config,
                 map_to_order_processed_environment,
-            ).await;
+            )
+            .await;
             match result {
                 Ok(value) => Some(Arc::new(value)),
                 Err(error) => {
                     map_to_order_processed_group_context.cancel();
-                    map_to_order_processed_error_sender.send(error)
+                    map_to_order_processed_error_sender
+                        .send(error)
                         .expect("function maker error receiver was dropped");
                     None
                 }
@@ -195,19 +214,27 @@ fn init_default_group(
         let mut map_to_order_processed = None;
         let map_to_order_state_context = maker_group_context.clone();
         let map_to_order_state_group_context = maker_group_context.clone();
-        let map_to_order_state_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.config_listener_environment("stream", map_to_order_state_config.stream.id, &map_to_order_state_config.stream.name));
+        let map_to_order_state_environment: Arc<
+            dyn servicelib::runtime::environment::ServiceEnvironment,
+        > = Arc::new(environment.config_listener_environment(
+            "stream",
+            map_to_order_state_config.stream.id,
+            &map_to_order_state_config.stream.name,
+        ));
         let map_to_order_state_error_sender = maker_error_sender.clone();
         let map_to_order_state_future = async move {
             let result = (map_to_order_state_maker)(
                 map_to_order_state_context,
                 map_to_order_state_config,
                 map_to_order_state_environment,
-            ).await;
+            )
+            .await;
             match result {
                 Ok(value) => Some(Arc::new(value)),
                 Err(error) => {
                     map_to_order_state_group_context.cancel();
-                    map_to_order_state_error_sender.send(error)
+                    map_to_order_state_error_sender
+                        .send(error)
                         .expect("function maker error receiver was dropped");
                     None
                 }
@@ -216,19 +243,31 @@ fn init_default_group(
         let mut map_to_order_state = None;
         let process_order_context = maker_group_context.clone();
         let process_order_group_context = maker_group_context.clone();
-        let process_order_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.config_listener_environment("endpoint", process_order_config.id, &process_order_config.name).with_calling_stream(process_order_stream.id, &process_order_stream.name));
+        let process_order_environment: Arc<
+            dyn servicelib::runtime::environment::ServiceEnvironment,
+        > = Arc::new(
+            environment
+                .config_listener_environment(
+                    "endpoint",
+                    process_order_config.id,
+                    &process_order_config.name,
+                )
+                .with_calling_stream(process_order_stream.id, &process_order_stream.name),
+        );
         let process_order_error_sender = maker_error_sender.clone();
         let process_order_future = async move {
             let result = (process_order_maker)(
                 process_order_context,
                 process_order_config,
                 process_order_environment,
-            ).await;
+            )
+            .await;
             match result {
                 Ok(value) => Some(value),
                 Err(error) => {
                     process_order_group_context.cancel();
-                    process_order_error_sender.send(error)
+                    process_order_error_sender
+                        .send(error)
                         .expect("function maker error receiver was dropped");
                     None
                 }
@@ -237,19 +276,34 @@ fn init_default_group(
         let mut process_order = None;
         let process_order_item_context = maker_group_context.clone();
         let process_order_item_group_context = maker_group_context.clone();
-        let process_order_item_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.config_listener_environment("endpoint", process_order_item_config.id, &process_order_item_config.name).with_calling_stream(process_order_item_stream.id, &process_order_item_stream.name));
+        let process_order_item_environment: Arc<
+            dyn servicelib::runtime::environment::ServiceEnvironment,
+        > = Arc::new(
+            environment
+                .config_listener_environment(
+                    "endpoint",
+                    process_order_item_config.id,
+                    &process_order_item_config.name,
+                )
+                .with_calling_stream(
+                    process_order_item_stream.id,
+                    &process_order_item_stream.name,
+                ),
+        );
         let process_order_item_error_sender = maker_error_sender.clone();
         let process_order_item_future = async move {
             let result = (process_order_item_maker)(
                 process_order_item_context,
                 process_order_item_config,
                 process_order_item_environment,
-            ).await;
+            )
+            .await;
             match result {
                 Ok(value) => Some(Arc::new(value)),
                 Err(error) => {
                     process_order_item_group_context.cancel();
-                    process_order_item_error_sender.send(error)
+                    process_order_item_error_sender
+                        .send(error)
                         .expect("function maker error receiver was dropped");
                     None
                 }
@@ -258,19 +312,27 @@ fn init_default_group(
         let mut process_order_item = None;
         let process_order_items_context = maker_group_context.clone();
         let process_order_items_group_context = maker_group_context.clone();
-        let process_order_items_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.config_listener_environment("stream", process_order_items_config.stream.id, &process_order_items_config.stream.name));
+        let process_order_items_environment: Arc<
+            dyn servicelib::runtime::environment::ServiceEnvironment,
+        > = Arc::new(environment.config_listener_environment(
+            "stream",
+            process_order_items_config.stream.id,
+            &process_order_items_config.stream.name,
+        ));
         let process_order_items_error_sender = maker_error_sender.clone();
         let process_order_items_future = async move {
             let result = (process_order_items_maker)(
                 process_order_items_context,
                 process_order_items_config,
                 process_order_items_environment,
-            ).await;
+            )
+            .await;
             match result {
                 Ok(value) => Some(Arc::new(value)),
                 Err(error) => {
                     process_order_items_group_context.cancel();
-                    process_order_items_error_sender.send(error)
+                    process_order_items_error_sender
+                        .send(error)
                         .expect("function maker error receiver was dropped");
                     None
                 }
@@ -279,19 +341,34 @@ fn init_default_group(
         let mut process_order_items = None;
         let publish_order_processed_context = maker_group_context.clone();
         let publish_order_processed_group_context = maker_group_context.clone();
-        let publish_order_processed_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.config_listener_environment("endpoint", publish_order_processed_config.id, &publish_order_processed_config.name).with_calling_stream(publish_order_processed_stream.id, &publish_order_processed_stream.name));
+        let publish_order_processed_environment: Arc<
+            dyn servicelib::runtime::environment::ServiceEnvironment,
+        > = Arc::new(
+            environment
+                .config_listener_environment(
+                    "endpoint",
+                    publish_order_processed_config.id,
+                    &publish_order_processed_config.name,
+                )
+                .with_calling_stream(
+                    publish_order_processed_stream.id,
+                    &publish_order_processed_stream.name,
+                ),
+        );
         let publish_order_processed_error_sender = maker_error_sender.clone();
         let publish_order_processed_future = async move {
             let result = (publish_order_processed_maker)(
                 publish_order_processed_context,
                 publish_order_processed_config,
                 publish_order_processed_environment,
-            ).await;
+            )
+            .await;
             match result {
                 Ok(value) => Some(Arc::new(value)),
                 Err(error) => {
                     publish_order_processed_group_context.cancel();
-                    publish_order_processed_error_sender.send(error)
+                    publish_order_processed_error_sender
+                        .send(error)
                         .expect("function maker error receiver was dropped");
                     None
                 }
@@ -300,19 +377,27 @@ fn init_default_group(
         let mut publish_order_processed = None;
         let soft_deadline_context = maker_group_context.clone();
         let soft_deadline_group_context = maker_group_context.clone();
-        let soft_deadline_environment: Arc<dyn servicelib::runtime::environment::ServiceEnvironment> = Arc::new(environment.config_listener_environment("stream", soft_deadline_config.stream.id, &soft_deadline_config.stream.name));
+        let soft_deadline_environment: Arc<
+            dyn servicelib::runtime::environment::ServiceEnvironment,
+        > = Arc::new(environment.config_listener_environment(
+            "stream",
+            soft_deadline_config.stream.id,
+            &soft_deadline_config.stream.name,
+        ));
         let soft_deadline_error_sender = maker_error_sender.clone();
         let soft_deadline_future = async move {
             let result = (soft_deadline_maker)(
                 soft_deadline_context,
                 soft_deadline_config,
                 soft_deadline_environment,
-            ).await;
+            )
+            .await;
             match result {
                 Ok(value) => Some(Arc::new(value)),
                 Err(error) => {
                     soft_deadline_group_context.cancel();
-                    soft_deadline_error_sender.send(error)
+                    soft_deadline_error_sender
+                        .send(error)
                         .expect("function maker error receiver was dropped");
                     None
                 }
@@ -320,14 +405,31 @@ fn init_default_group(
         };
         let mut soft_deadline = None;
         let maker_futures: Vec<Pin<Box<dyn Future<Output = ()> + Send + '_>>> = vec![
-            Box::pin(async { map_order_item_result_to_order_state = map_order_item_result_to_order_state_future.await; }),
-            Box::pin(async { map_to_order_processed = map_to_order_processed_future.await; }),
-            Box::pin(async { map_to_order_state = map_to_order_state_future.await; }),
-            Box::pin(async { process_order = process_order_future.await; }),
-            Box::pin(async { process_order_item = process_order_item_future.await; }),
-            Box::pin(async { process_order_items = process_order_items_future.await; }),
-            Box::pin(async { publish_order_processed = publish_order_processed_future.await; }),
-            Box::pin(async { soft_deadline = soft_deadline_future.await; }),
+            Box::pin(async {
+                map_order_item_result_to_order_state =
+                    map_order_item_result_to_order_state_future.await;
+            }),
+            Box::pin(async {
+                map_to_order_processed = map_to_order_processed_future.await;
+            }),
+            Box::pin(async {
+                map_to_order_state = map_to_order_state_future.await;
+            }),
+            Box::pin(async {
+                process_order = process_order_future.await;
+            }),
+            Box::pin(async {
+                process_order_item = process_order_item_future.await;
+            }),
+            Box::pin(async {
+                process_order_items = process_order_items_future.await;
+            }),
+            Box::pin(async {
+                publish_order_processed = publish_order_processed_future.await;
+            }),
+            Box::pin(async {
+                soft_deadline = soft_deadline_future.await;
+            }),
         ];
         futures_util::future::join_all(maker_futures).await;
         Box::new(DefaultFunctionGroupResults {
@@ -355,8 +457,13 @@ impl ServiceFunctions {
         let maker_group_context = context.child();
         let (maker_error_sender, maker_error_receiver) = mpsc::channel::<RuntimeError>();
         let default_group = init_default_group(
-            maker_group_context.clone(), config, environment.clone(), makers, maker_error_sender.clone(),
-        ).await;
+            maker_group_context.clone(),
+            config,
+            environment.clone(),
+            makers,
+            maker_error_sender.clone(),
+        )
+        .await;
         // Keep successful maker contexts alive with their service owner.
         drop(maker_error_sender);
         if let Ok(error) = maker_error_receiver.try_recv() {

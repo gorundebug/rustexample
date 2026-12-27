@@ -6,23 +6,49 @@ use super::imports::*;
 
 #[derive(Clone)]
 pub struct ServiceMakers {
-    pub get_inventory_item_data: Arc<dyn Fn(
-        MessageContext, servicelib::runtime::config::ProcessStreamConfig, Arc<dyn servicelib::runtime::environment::ServiceEnvironment>,
-    ) -> Pin<Box<dyn Future<Output = RuntimeResult<GetInventoryItemData>> + Send>> + Send + Sync>,
-    pub map_inventory_item_error: Arc<dyn Fn(
-        MessageContext, servicelib::runtime::config::MapStreamConfig, Arc<dyn servicelib::runtime::environment::ServiceEnvironment>,
-    ) -> Pin<Box<dyn Future<Output = RuntimeResult<GetInventoryItemError>> + Send>> + Send + Sync>,
-    pub process_inventory_item: Arc<dyn Fn(
-        MessageContext, servicelib::runtime::config::GrpcEndpointConfig, Arc<dyn servicelib::runtime::environment::ServiceEnvironment>,
-    ) -> Pin<Box<dyn Future<Output = RuntimeResult<ProcessOrderItemSource>> + Send>> + Send + Sync>,
-    pub inventory_service_api_data_source: ServiceInfrastructureMaker<GrpcDataConnectorConfig, Arc<TonicDataSource>>,
+    pub get_inventory_item_data: Arc<
+        dyn Fn(
+                MessageContext,
+                servicelib::runtime::config::ProcessStreamConfig,
+                Arc<dyn servicelib::runtime::environment::ServiceEnvironment>,
+            )
+                -> Pin<Box<dyn Future<Output = RuntimeResult<GetInventoryItemData>> + Send>>
+            + Send
+            + Sync,
+    >,
+    pub map_inventory_item_error: Arc<
+        dyn Fn(
+                MessageContext,
+                servicelib::runtime::config::MapStreamConfig,
+                Arc<dyn servicelib::runtime::environment::ServiceEnvironment>,
+            )
+                -> Pin<Box<dyn Future<Output = RuntimeResult<GetInventoryItemError>> + Send>>
+            + Send
+            + Sync,
+    >,
+    pub process_inventory_item: Arc<
+        dyn Fn(
+                MessageContext,
+                servicelib::runtime::config::GrpcEndpointConfig,
+                Arc<dyn servicelib::runtime::environment::ServiceEnvironment>,
+            )
+                -> Pin<Box<dyn Future<Output = RuntimeResult<ProcessOrderItemSource>> + Send>>
+            + Send
+            + Sync,
+    >,
+    pub inventory_service_api_data_source:
+        ServiceInfrastructureMaker<GrpcDataConnectorConfig, Arc<TonicDataSource>>,
 }
 
-pub type ServiceInfrastructureMaker<C, T> = Arc<dyn for<'a> Fn(
-    MessageContext,
-    RuntimeEnvironment,
-    &'a C,
-) -> Pin<Box<dyn Future<Output = RuntimeResult<T>> + Send + 'a>> + Send + Sync>;
+pub type ServiceInfrastructureMaker<C, T> = Arc<
+    dyn for<'a> Fn(
+            MessageContext,
+            RuntimeEnvironment,
+            &'a C,
+        ) -> Pin<Box<dyn Future<Output = RuntimeResult<T>> + Send + 'a>>
+        + Send
+        + Sync,
+>;
 
 impl Default for ServiceMakers {
     fn default() -> Self {
@@ -73,7 +99,8 @@ impl Default for ServiceMakers {
     }
 }
 
-
 impl ServiceMakers {
-    pub fn init_makers() -> Self { Self::default() }
+    pub fn init_makers() -> Self {
+        Self::default()
+    }
 }

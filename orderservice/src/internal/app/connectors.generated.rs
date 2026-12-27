@@ -21,13 +21,19 @@ fn connector_config(
     environment: &RuntimeEnvironment,
     connector_id: i32,
 ) -> RuntimeResult<Arc<RuntimeDataConnectorConfig>> {
-    environment.runtime_config().data_connector_by_id(connector_id).ok_or_else(||
-        RuntimeError::InvalidConfiguration(format!(
-            "data connector {connector_id} is not configured"
-        ))
-    )
+    environment
+        .runtime_config()
+        .data_connector_by_id(connector_id)
+        .ok_or_else(|| {
+            RuntimeError::InvalidConfiguration(format!(
+                "data connector {connector_id} is not configured"
+            ))
+        })
 }
-pub(super) fn http_connector_config(environment: &RuntimeEnvironment, connector_id: i32) -> RuntimeResult<HttpDataConnectorConfig> {
+pub(super) fn http_connector_config(
+    environment: &RuntimeEnvironment,
+    connector_id: i32,
+) -> RuntimeResult<HttpDataConnectorConfig> {
     match connector_config(environment, connector_id)?.as_ref() {
         RuntimeDataConnectorConfig::Http(config) => Ok(config.clone()),
         _ => Err(RuntimeError::InvalidConfiguration(format!(
@@ -35,7 +41,10 @@ pub(super) fn http_connector_config(environment: &RuntimeEnvironment, connector_
         ))),
     }
 }
-fn grpc_connector_config(environment: &RuntimeEnvironment, connector_id: i32) -> RuntimeResult<GrpcDataConnectorConfig> {
+fn grpc_connector_config(
+    environment: &RuntimeEnvironment,
+    connector_id: i32,
+) -> RuntimeResult<GrpcDataConnectorConfig> {
     match connector_config(environment, connector_id)?.as_ref() {
         RuntimeDataConnectorConfig::Grpc(config) => Ok(config.clone()),
         _ => Err(RuntimeError::InvalidConfiguration(format!(
@@ -43,7 +52,10 @@ fn grpc_connector_config(environment: &RuntimeEnvironment, connector_id: i32) ->
         ))),
     }
 }
-fn kafka_connector_config(environment: &RuntimeEnvironment, connector_id: i32) -> RuntimeResult<KafkaDataConnectorConfig> {
+fn kafka_connector_config(
+    environment: &RuntimeEnvironment,
+    connector_id: i32,
+) -> RuntimeResult<KafkaDataConnectorConfig> {
     match connector_config(environment, connector_id)?.as_ref() {
         RuntimeDataConnectorConfig::Kafka(config) => Ok(config.clone()),
         _ => Err(RuntimeError::InvalidConfiguration(format!(
@@ -52,7 +64,7 @@ fn kafka_connector_config(environment: &RuntimeEnvironment, connector_id: i32) -
     }
 }
 macro_rules! infrastructure_maker_future {
-    ($maker:expr, $context:expr, $environment:expr, $config:expr, $group:expr, $errors:expr) => ({
+    ($maker:expr, $context:expr, $environment:expr, $config:expr, $group:expr, $errors:expr) => {{
         let maker = $maker.clone();
         let context = $context.clone();
         let environment = $environment.clone();
@@ -64,56 +76,97 @@ macro_rules! infrastructure_maker_future {
                 Ok(value) => Some(value),
                 Err(error) => {
                     group.cancel();
-                    errors.send(error).expect("infrastructure maker error receiver was dropped");
+                    errors
+                        .send(error)
+                        .expect("infrastructure maker error receiver was dropped");
                     None
                 }
             }
         }
-    });
+    }};
 }
 
 impl ServiceInfrastructure {
-pub async fn init_infrastructure(
-    context: MessageContext,
-    environment: RuntimeEnvironment,
-    makers: &ServiceMakers,
-) -> RuntimeResult<ServiceInfrastructure> {
-    let maker_group_context = context.child();
-    let (maker_error_sender, maker_error_receiver) = mpsc::channel::<RuntimeError>();
-    let order_service_api_data_source_future = infrastructure_maker_future!(
-        makers.order_service_api_data_source, maker_group_context, environment,
-        http_connector_config(&environment, crate::internal::config::ORDER_SERVICE_API_CONNECTOR_ID)?, maker_group_context, maker_error_sender
-    );
-    let order_events_data_sink_future = infrastructure_maker_future!(
-        makers.order_events_data_sink, maker_group_context, environment,
-        kafka_connector_config(&environment, crate::internal::config::ORDER_EVENTS_CONNECTOR_ID)?, maker_group_context, maker_error_sender
-    );
-    let inventory_data_sink_future = infrastructure_maker_future!(
-        makers.inventory_data_sink, maker_group_context, environment,
-        grpc_connector_config(&environment, crate::internal::config::INVENTORY_SERVICE_API_CONNECTOR_ID)?, maker_group_context, maker_error_sender
-    );
-    let mut order_service_api_data_source = None;
-    let mut order_events_data_sink = None;
-    let mut inventory_data_sink = None;
-    let maker_futures: Vec<Pin<Box<dyn Future<Output = ()> + Send + '_>>> = vec![
-        Box::pin(async { order_service_api_data_source = order_service_api_data_source_future.await; }),
-        Box::pin(async { order_events_data_sink = order_events_data_sink_future.await; }),
-        Box::pin(async { inventory_data_sink = inventory_data_sink_future.await; }),
-    ];
-    futures_util::future::join_all(maker_futures).await;
-    // Successful makers retain this scope until their owner is cancelled.
-    drop(maker_error_sender);
-    if let Ok(error) = maker_error_receiver.try_recv() {
-        return Err(error);
+    pub async fn init_infrastructure(
+        context: MessageContext,
+        environment: RuntimeEnvironment,
+        makers: &ServiceMakers,
+    ) -> RuntimeResult<ServiceInfrastructure> {
+        let maker_group_context = context.child();
+        let (maker_error_sender, maker_error_receiver) = mpsc::channel::<RuntimeError>();
+        let order_service_api_data_source_future = infrastructure_maker_future!(
+            makers.order_service_api_data_source,
+            maker_group_context,
+            environment,
+            http_connector_config(
+                &environment,
+                crate::internal::config::ORDER_SERVICE_API_CONNECTOR_ID
+            )?,
+            maker_group_context,
+            maker_error_sender
+        );
+        let order_events_data_sink_future = infrastructure_maker_future!(
+            makers.order_events_data_sink,
+            maker_group_context,
+            environment,
+            kafka_connector_config(
+                &environment,
+                crate::internal::config::ORDER_EVENTS_CONNECTOR_ID
+            )?,
+            maker_group_context,
+            maker_error_sender
+        );
+        let inventory_data_sink_future = infrastructure_maker_future!(
+            makers.inventory_data_sink,
+            maker_group_context,
+            environment,
+            grpc_connector_config(
+                &environment,
+                crate::internal::config::INVENTORY_SERVICE_API_CONNECTOR_ID
+            )?,
+            maker_group_context,
+            maker_error_sender
+        );
+        let mut order_service_api_data_source = None;
+        let mut order_events_data_sink = None;
+        let mut inventory_data_sink = None;
+        let maker_futures: Vec<Pin<Box<dyn Future<Output = ()> + Send + '_>>> = vec![
+            Box::pin(async {
+                order_service_api_data_source = order_service_api_data_source_future.await;
+            }),
+            Box::pin(async {
+                order_events_data_sink = order_events_data_sink_future.await;
+            }),
+            Box::pin(async {
+                inventory_data_sink = inventory_data_sink_future.await;
+            }),
+        ];
+        futures_util::future::join_all(maker_futures).await;
+        // Successful makers retain this scope until their owner is cancelled.
+        drop(maker_error_sender);
+        if let Ok(error) = maker_error_receiver.try_recv() {
+            return Err(error);
+        }
+        Ok(ServiceInfrastructure {
+            order_service_api_data_source: order_service_api_data_source.ok_or_else(|| {
+                RuntimeError::InvalidConfiguration(
+                    "infrastructure maker order_service_api_data_source failed without an error"
+                        .to_owned(),
+                )
+            })?,
+            order_events_data_sink: order_events_data_sink.ok_or_else(|| {
+                RuntimeError::InvalidConfiguration(
+                    "infrastructure maker order_events_data_sink failed without an error"
+                        .to_owned(),
+                )
+            })?,
+            inventory_data_sink: inventory_data_sink.ok_or_else(|| {
+                RuntimeError::InvalidConfiguration(
+                    "infrastructure maker inventory_data_sink failed without an error".to_owned(),
+                )
+            })?,
+        })
     }
-    Ok(ServiceInfrastructure {
-        order_service_api_data_source: order_service_api_data_source.ok_or_else(|| RuntimeError::InvalidConfiguration("infrastructure maker order_service_api_data_source failed without an error".to_owned()))?,
-        order_events_data_sink: order_events_data_sink.ok_or_else(|| RuntimeError::InvalidConfiguration("infrastructure maker order_events_data_sink failed without an error".to_owned()))?,
-        inventory_data_sink: inventory_data_sink.ok_or_else(|| RuntimeError::InvalidConfiguration("infrastructure maker inventory_data_sink failed without an error".to_owned()))?,
-    })
-}
-
-
 }
 
 impl ServiceDataConnectors {
@@ -126,16 +179,22 @@ impl ServiceDataConnectors {
         Ok(())
     }
 
-    pub fn validate_reload(&self, config: &Config, snapshot: &servicelib::runtime::config::RuntimeConfig) -> Result<(), String> {
+    pub fn validate_reload(
+        &self,
+        config: &Config,
+        snapshot: &servicelib::runtime::config::RuntimeConfig,
+    ) -> Result<(), String> {
         let _ = (config, snapshot);
-        self.inventory_data_sink.validate_reload(snapshot, &config.inventory_address)
+        self.inventory_data_sink
+            .validate_reload(snapshot, &config.inventory_address)
             .map_err(|error| error.to_string())?;
         Ok(())
     }
 
     pub fn reload(&self, config: &Config) -> Result<(), String> {
         let _ = config;
-        self.inventory_data_sink.reload_address(config.inventory_address.clone())
+        self.inventory_data_sink
+            .reload_address(config.inventory_address.clone())
             .map_err(|error| error.to_string())?;
         Ok(())
     }

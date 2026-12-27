@@ -2,41 +2,37 @@
 
 #![allow(dead_code, unused_imports)]
 
-pub(super) use std::{future::Future, pin::Pin, sync::{Arc, OnceLock, Weak, mpsc}};
+pub(super) use std::{
+    future::Future,
+    pin::Pin,
+    sync::{Arc, OnceLock, Weak, mpsc},
+};
 
+pub(super) use servicelib::datasink::grpc::{
+    BidiStreamingCall, BidiStreamingClientFunction, ClientStreamingCall,
+    ClientStreamingClientFunction, NoStreamingClientFunction, ResponseStream,
+    ServerStreamingClientFunction, TonicDataSink, make_grpc_bidi_streaming_endpoint_consumer,
+    make_grpc_client_streaming_endpoint_consumer, make_grpc_no_streaming_endpoint_consumer,
+    make_grpc_server_streaming_endpoint_consumer,
+};
+pub(super) use servicelib::datasink::kafka::{
+    RdkafkaKafkaDataSink, make_rdkafka_kafka_endpoint_consumer,
+};
+pub(super) use servicelib::datasource::http::{AxumDataSource, EndpointHandler as _};
 pub(super) use servicelib::{
     MessageContext, Stream,
-    operators::{InputStream, SinkStream, SinkStreamWithResult, MultiJoinStream, TypedCaseStream},
+    operators::{InputStream, MultiJoinStream, SinkStream, SinkStreamWithResult, TypedCaseStream},
     runtime::{
         config::{
-            ConfigLoader, RuntimeDataConnectorConfig,
-            GrpcEndpointConfig,
-            HttpEndpointConfig,
-            KafkaEndpointConfig,
-            HttpDataConnectorConfig,
-            GrpcDataConnectorConfig,
-            KafkaDataConnectorConfig,
+            ConfigLoader, GrpcDataConnectorConfig, GrpcEndpointConfig, HttpDataConnectorConfig,
+            HttpEndpointConfig, KafkaDataConnectorConfig, KafkaEndpointConfig,
+            RuntimeDataConnectorConfig,
         },
-        environment::{RuntimeEnvironment, RuntimeError, RuntimeResult},
         datastruct::KeyValue,
+        environment::{RuntimeEnvironment, RuntimeError, RuntimeResult},
         serviceapp::ServiceApp,
     },
 };
-pub(super) use servicelib::datasink::grpc::{
-    NoStreamingClientFunction, ServerStreamingClientFunction,
-    ClientStreamingClientFunction, BidiStreamingClientFunction,
-    ClientStreamingCall, BidiStreamingCall, ResponseStream,
-    TonicDataSink, make_grpc_no_streaming_endpoint_consumer,
-    make_grpc_server_streaming_endpoint_consumer,
-    make_grpc_client_streaming_endpoint_consumer,
-    make_grpc_bidi_streaming_endpoint_consumer,
-};
-pub(super) use servicelib::{
-    datasink::kafka::{RdkafkaKafkaDataSink, make_rdkafka_kafka_endpoint_consumer},
-};
-pub(super) use servicelib::{
-    datasource::http::{AxumDataSource, EndpointHandler as _},
-};
 
-pub(super) use example_model::model_types::*;
 pub(super) use crate::internal::{config::Config, functions::*, types::*};
+pub(super) use example_model::model_types::*;

@@ -2,21 +2,15 @@
 
 #![allow(dead_code, unused_imports)]
 
-use super::imports::*;
 use super::connectors_generated::ServiceInfrastructure;
+use super::imports::*;
 
-
-
-
-
-pub struct ServiceClients {
-}
+pub struct ServiceClients {}
 
 impl ServiceClients {
     pub fn init_clients(infrastructure: &ServiceInfrastructure) -> Self {
         let _ = infrastructure;
 
-        Self {
-        }
+        Self {}
     }
 }

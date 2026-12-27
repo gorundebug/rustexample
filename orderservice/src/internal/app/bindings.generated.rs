@@ -50,42 +50,43 @@ impl ServiceBindings {
             map_to_order_processed,
             publish_order_processed,
         } = streams;
-    make_grpc_no_streaming_endpoint_consumer(
-        &process_order_item,
-        Arc::clone(&functions.process_order_item),
-        clients.process_order_item.clone(),
-    )?;
-    make_rdkafka_kafka_endpoint_consumer(
-        &publish_order_processed, Arc::clone(&infrastructure.order_events_data_sink), None,
-        Arc::clone(&functions.publish_order_processed),
-    )?;
+        make_grpc_no_streaming_endpoint_consumer(
+            &process_order_item,
+            Arc::clone(&functions.process_order_item),
+            clients.process_order_item.clone(),
+        )?;
+        make_rdkafka_kafka_endpoint_consumer(
+            &publish_order_processed,
+            Arc::clone(&infrastructure.order_events_data_sink),
+            None,
+            Arc::clone(&functions.publish_order_processed),
+        )?;
 
         Ok(ServiceRuntime {
             clients,
             streams: ServiceStreams {
-            process_order,
-            convert_order,
-            split_pipeline,
-            process_order_items,
-            process_order_item,
-            process_order_item_error,
-            map_order_item_result_to_order_state,
-            soft_deadline,
-            map_to_order_state,
-            merge_results,
-            split_order_result,
-            map_to_order_processed,
-            publish_order_processed,
+                process_order,
+                convert_order,
+                split_pipeline,
+                process_order_items,
+                process_order_item,
+                process_order_item_error,
+                map_order_item_result_to_order_state,
+                soft_deadline,
+                map_to_order_state,
+                merge_results,
+                split_order_result,
+                map_to_order_processed,
+                publish_order_processed,
             },
             handlers: ServiceHandlers {
                 process_order: functions.process_order,
             },
-      data_connectors: ServiceDataConnectors {
-        order_service_api_data_source: infrastructure.order_service_api_data_source,
-        order_events_data_sink: infrastructure.order_events_data_sink,
-        inventory_data_sink: infrastructure.inventory_data_sink,
-      },
-    })
-}
-
+            data_connectors: ServiceDataConnectors {
+                order_service_api_data_source: infrastructure.order_service_api_data_source,
+                order_events_data_sink: infrastructure.order_events_data_sink,
+                inventory_data_sink: infrastructure.inventory_data_sink,
+            },
+        })
+    }
 }

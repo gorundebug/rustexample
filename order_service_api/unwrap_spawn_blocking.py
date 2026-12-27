@@ -88,7 +88,10 @@ def main() -> int:
         if count:
             with open(path, "w") as f:
                 f.write(new_text)
-        print(f"unwrap_spawn_blocking: {path}: {count} occurrence(s) unwrapped", file=sys.stderr)
+        print(
+            f"unwrap_spawn_blocking: {path}: {count} occurrence(s) unwrapped",
+            file=sys.stderr,
+        )
     return 0
 
 

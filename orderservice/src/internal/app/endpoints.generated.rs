@@ -2,24 +2,23 @@
 
 #![allow(dead_code, unused_imports)]
 
-use super::imports::*;
 use super::bindings_generated::ServiceRuntime;
+use super::imports::*;
 
-pub struct ServiceEndpoints {
-
-}
+pub struct ServiceEndpoints {}
 
 impl ServiceEndpoints {
     pub fn init_endpoints(config: &Config, runtime: &ServiceRuntime) -> RuntimeResult<Self> {
         let _ = (config, runtime);
-        runtime.data_connectors.order_service_api_data_source.add_endpoint(
-            runtime.streams.process_order.as_ref().clone(),
-            config.endpoints.process_order.clone(),
-            runtime.handlers.process_order.clone(),
-        )?;
+        runtime
+            .data_connectors
+            .order_service_api_data_source
+            .add_endpoint(
+                runtime.streams.process_order.as_ref().clone(),
+                config.endpoints.process_order.clone(),
+                runtime.handlers.process_order.clone(),
+            )?;
 
-
-        Ok(Self {
-        })
+        Ok(Self {})
     }
 }

@@ -2,10 +2,13 @@
 
 #![allow(dead_code, unused_imports)]
 
-use servicelib::operators::{case, delay, error, filter, flatmap, flatmapiterable, input, join, keyby, link, map, merge, multijoin, process, sink, split, substream};
+use servicelib::operators::{
+    case, delay, error, filter, flatmap, flatmapiterable, input, join, keyby, link, map, merge,
+    multijoin, process, sink, split, substream,
+};
 
-use super::imports::*;
 use super::functions_generated::ServiceFunctions;
+use super::imports::*;
 
 pub struct GeneratedSharedCaseFunction<F>(pub Arc<F>);
 
@@ -38,18 +41,19 @@ struct ServiceStreamsBuilder {
 
 #[inline(never)]
 fn stream_builder_ref<'a, T>(value: &'a Option<T>, name: &str) -> RuntimeResult<&'a T> {
-    value.as_ref().ok_or_else(|| RuntimeError::InvalidConfiguration(
-        format!("stream {name} is required before it has been initialized"),
-    ))
+    value.as_ref().ok_or_else(|| {
+        RuntimeError::InvalidConfiguration(format!(
+            "stream {name} is required before it has been initialized"
+        ))
+    })
 }
 
 #[inline(never)]
 fn stream_builder_take<T>(value: &mut Option<T>, name: &str) -> RuntimeResult<T> {
-    value.take().ok_or_else(|| RuntimeError::InvalidConfiguration(
-        format!("stream {name} was not initialized"),
-    ))
+    value.take().ok_or_else(|| {
+        RuntimeError::InvalidConfiguration(format!("stream {name} was not initialized"))
+    })
 }
-
 
 struct StreamCompletionPart0 {
     process_inventory_item: Arc<InputStream<OrderItem, OrderItemResult, OrderItemResult>>,
@@ -58,7 +62,6 @@ struct StreamCompletionPart0 {
     map_inventory_item_error: Stream<OrderItemResult>,
     merge_inventory_result: Stream<OrderItemResult>,
 }
-
 
 impl ServiceStreams {
     #[inline(never)]
@@ -79,11 +82,9 @@ impl ServiceStreams {
     pub fn build(&self) -> RuntimeResult<()> {
         Ok(())
     }
-
 }
 
 impl ServiceStreamsBuilder {
-
     #[inline(never)]
     fn init_part_0(
         &mut self,
@@ -92,47 +93,104 @@ impl ServiceStreamsBuilder {
         functions: &ServiceFunctions,
     ) -> RuntimeResult<()> {
         let _ = (config, environment, functions);
-        self.process_inventory_item = Some(
-            input::create(&config.streams.process_inventory_item, environment.clone())
-        );
-        self.get_inventory_item_data = Some(
-            process::create(&config.streams.get_inventory_item_data, environment.clone())
-        );
-        self.get_inventory_item_error = Some(
-            error::create(&config.streams.get_inventory_item_data.stream, environment.clone()),
-        );
-        self.map_inventory_item_error = Some(
-            map::create(&config.streams.map_inventory_item_error, environment.clone())
-        );
-        self.merge_inventory_result = Some(
-            merge::create(&config.streams.merge_inventory_result, &(*stream_builder_ref(&self.get_inventory_item_data, "get_inventory_item_data")?))
-        );
+        self.process_inventory_item = Some(input::create(
+            &config.streams.process_inventory_item,
+            environment.clone(),
+        ));
+        self.get_inventory_item_data = Some(process::create(
+            &config.streams.get_inventory_item_data,
+            environment.clone(),
+        ));
+        self.get_inventory_item_error = Some(error::create(
+            &config.streams.get_inventory_item_data.stream,
+            environment.clone(),
+        ));
+        self.map_inventory_item_error = Some(map::create(
+            &config.streams.map_inventory_item_error,
+            environment.clone(),
+        ));
+        self.merge_inventory_result = Some(merge::create(
+            &config.streams.merge_inventory_result,
+            &(*stream_builder_ref(&self.get_inventory_item_data, "get_inventory_item_data")?),
+        ));
         Ok(())
     }
 
     #[inline(never)]
     fn connect_part_0(&self, config: &Config, functions: &ServiceFunctions) -> RuntimeResult<()> {
         let _ = (config, functions);
-        let _collector_bound_process_inventory_item = (*stream_builder_ref(&self.process_inventory_item, "process_inventory_item")?).set_source_typed(&(*stream_builder_ref(&self.merge_inventory_result, "merge_inventory_result")?))?;
-        let operator_merge_inventory_result = Arc::new(servicelib::operators::merge::MergeStream::from_collector(_collector_bound_process_inventory_item.clone()));
-        let _collector_merge_inventory_result_0 = (*stream_builder_ref(&self.get_inventory_item_data, "get_inventory_item_data")?).try_set_typed_consumer(Arc::clone(&operator_merge_inventory_result), config.streams.merge_inventory_result.stream.id)?;
-        let _collector_merge_inventory_result_1 = (*stream_builder_ref(&self.map_inventory_item_error, "map_inventory_item_error")?).try_set_typed_consumer(Arc::clone(&operator_merge_inventory_result), config.streams.merge_inventory_result.stream.id)?;
-        let operator_map_inventory_item_error = Arc::new(servicelib::operators::map::MapStream::from_collector(_collector_merge_inventory_result_1.clone(), functions.map_inventory_item_error.clone()));
-        let _collector_map_inventory_item_error = (*stream_builder_ref(&self.get_inventory_item_error, "get_inventory_item_error")?).try_set_typed_consumer(Arc::clone(&operator_map_inventory_item_error), config.streams.map_inventory_item_error.stream.id)?;
-        let operator_get_inventory_item_data = Arc::new(servicelib::operators::process::ProcessStream::from_collectors(_collector_merge_inventory_result_0.clone(), _collector_map_inventory_item_error.clone(), functions.get_inventory_item_data.clone()));
-        let _collector_get_inventory_item_data = (*stream_builder_ref(&self.process_inventory_item, "process_inventory_item")?).stream().try_set_typed_consumer(Arc::clone(&operator_get_inventory_item_data), config.streams.get_inventory_item_data.stream.id)?;
+        let _collector_bound_process_inventory_item =
+            (*stream_builder_ref(&self.process_inventory_item, "process_inventory_item")?)
+                .set_source_typed(
+                    &(*stream_builder_ref(&self.merge_inventory_result, "merge_inventory_result")?),
+                )?;
+        let operator_merge_inventory_result =
+            Arc::new(servicelib::operators::merge::MergeStream::from_collector(
+                _collector_bound_process_inventory_item.clone(),
+            ));
+        let _collector_merge_inventory_result_0 =
+            (*stream_builder_ref(&self.get_inventory_item_data, "get_inventory_item_data")?)
+                .try_set_typed_consumer(
+                    Arc::clone(&operator_merge_inventory_result),
+                    config.streams.merge_inventory_result.stream.id,
+                )?;
+        let _collector_merge_inventory_result_1 =
+            (*stream_builder_ref(&self.map_inventory_item_error, "map_inventory_item_error")?)
+                .try_set_typed_consumer(
+                    Arc::clone(&operator_merge_inventory_result),
+                    config.streams.merge_inventory_result.stream.id,
+                )?;
+        let operator_map_inventory_item_error =
+            Arc::new(servicelib::operators::map::MapStream::from_collector(
+                _collector_merge_inventory_result_1.clone(),
+                functions.map_inventory_item_error.clone(),
+            ));
+        let _collector_map_inventory_item_error =
+            (*stream_builder_ref(&self.get_inventory_item_error, "get_inventory_item_error")?)
+                .try_set_typed_consumer(
+                    Arc::clone(&operator_map_inventory_item_error),
+                    config.streams.map_inventory_item_error.stream.id,
+                )?;
+        let operator_get_inventory_item_data = Arc::new(
+            servicelib::operators::process::ProcessStream::from_collectors(
+                _collector_merge_inventory_result_0.clone(),
+                _collector_map_inventory_item_error.clone(),
+                functions.get_inventory_item_data.clone(),
+            ),
+        );
+        let _collector_get_inventory_item_data =
+            (*stream_builder_ref(&self.process_inventory_item, "process_inventory_item")?)
+                .stream()
+                .try_set_typed_consumer(
+                    Arc::clone(&operator_get_inventory_item_data),
+                    config.streams.get_inventory_item_data.stream.id,
+                )?;
         Ok(())
     }
-
 
     #[inline(never)]
     fn complete_part_0(&mut self) -> RuntimeResult<StreamCompletionPart0> {
         Ok(StreamCompletionPart0 {
-            process_inventory_item: stream_builder_take(&mut self.process_inventory_item, "process_inventory_item")?,
-            get_inventory_item_data: stream_builder_take(&mut self.get_inventory_item_data, "get_inventory_item_data")?,
-            get_inventory_item_error: stream_builder_take(&mut self.get_inventory_item_error, "get_inventory_item_error")?,
-            map_inventory_item_error: stream_builder_take(&mut self.map_inventory_item_error, "map_inventory_item_error")?,
-            merge_inventory_result: stream_builder_take(&mut self.merge_inventory_result, "merge_inventory_result")?,
+            process_inventory_item: stream_builder_take(
+                &mut self.process_inventory_item,
+                "process_inventory_item",
+            )?,
+            get_inventory_item_data: stream_builder_take(
+                &mut self.get_inventory_item_data,
+                "get_inventory_item_data",
+            )?,
+            get_inventory_item_error: stream_builder_take(
+                &mut self.get_inventory_item_error,
+                "get_inventory_item_error",
+            )?,
+            map_inventory_item_error: stream_builder_take(
+                &mut self.map_inventory_item_error,
+                "map_inventory_item_error",
+            )?,
+            merge_inventory_result: stream_builder_take(
+                &mut self.merge_inventory_result,
+                "merge_inventory_result",
+            )?,
         })
     }
 

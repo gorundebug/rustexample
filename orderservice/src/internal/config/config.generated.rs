@@ -6,19 +6,24 @@ use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 
-use servicelib::api::{DataConnectorType, DataType, Environment, GrpcMethodType, HTTPMethodType, JoinType, KafkaSaslMechanism, KafkaSecurityProtocol, LogLevel, VisualStyle, ScheduleMissedRunPolicy, ScheduleOverlapPolicy, TypeDefinitionFormat};
+use servicelib::api::{
+    DataConnectorType, DataType, Environment, GrpcMethodType, HTTPMethodType, JoinType,
+    KafkaSaslMechanism, KafkaSecurityProtocol, LogLevel, ScheduleMissedRunPolicy,
+    ScheduleOverlapPolicy, TypeDefinitionFormat, VisualStyle,
+};
 use servicelib::runtime::config::{
-    CallSemantics, Config as ServiceConfigContract, CycleLinkStreamConfig,
-    DelayStreamConfig, FilterStreamConfig, FlatMapIterableStreamConfig,
-    FlatMapStreamConfig, InputStreamConfig, JoinStreamConfig, KeyByStreamConfig,
-    LinkConfig, ConvertStreamConfig, MapStreamConfig, MergeStreamConfig, MultiJoinStreamConfig,
-    ModuleConfig, PoolConfig, ProcessStreamConfig, RuntimeDataConnectorConfig,
-    RuntimeEndpointConfig, RuntimeStreamConfig, ServiceConfig, SinkStreamConfig, QueryStreamConfig,
-    SplitStreamConfig, StreamConfig, WhenStreamConfig, CaseStreamConfig, SubStreamConfig,
-    TypeConfig, HttpDataConnectorConfig, GrpcDataConnectorConfig, KafkaDataConnectorConfig,
-    CronDataConnectorConfig, NatsDataConnectorConfig, NatsEndpointConfig,
-    CustomDataConnectorConfig, HttpEndpointConfig, GrpcEndpointConfig, KafkaEndpointConfig,
-    S3AWSDataConnectorConfig, S3QueryEndpointConfig, S3QueryOperation, CustomEndpointConfig, CronEndpointConfig, QueryEndpointConfig, PostgreSQLQueryOperation, PostgreSQLSQLxDataConnectorConfig,
+    CallSemantics, CaseStreamConfig, Config as ServiceConfigContract, ConvertStreamConfig,
+    CronDataConnectorConfig, CronEndpointConfig, CustomDataConnectorConfig, CustomEndpointConfig,
+    CycleLinkStreamConfig, DelayStreamConfig, FilterStreamConfig, FlatMapIterableStreamConfig,
+    FlatMapStreamConfig, GrpcDataConnectorConfig, GrpcEndpointConfig, HttpDataConnectorConfig,
+    HttpEndpointConfig, InputStreamConfig, JoinStreamConfig, KafkaDataConnectorConfig,
+    KafkaEndpointConfig, KeyByStreamConfig, LinkConfig, MapStreamConfig, MergeStreamConfig,
+    ModuleConfig, MultiJoinStreamConfig, NatsDataConnectorConfig, NatsEndpointConfig, PoolConfig,
+    PostgreSQLQueryOperation, PostgreSQLSQLxDataConnectorConfig, ProcessStreamConfig,
+    QueryEndpointConfig, QueryStreamConfig, RuntimeDataConnectorConfig, RuntimeEndpointConfig,
+    RuntimeStreamConfig, S3AWSDataConnectorConfig, S3QueryEndpointConfig, S3QueryOperation,
+    ServiceConfig, SinkStreamConfig, SplitStreamConfig, StreamConfig, SubStreamConfig, TypeConfig,
+    WhenStreamConfig,
 };
 
 use super::custom::CustomConfig;
@@ -120,7 +125,9 @@ impl<'de> Deserialize<'de> for StreamConfigField {
 
             fn visit_u64<E: serde::de::Error>(self, value: u64) -> Result<Self::Value, E> {
                 match usize::try_from(value) {
-                    Ok(index) if index < STREAM_CONFIG_FIELDS.len() => Ok(StreamConfigField(Some(index))),
+                    Ok(index) if index < STREAM_CONFIG_FIELDS.len() => {
+                        Ok(StreamConfigField(Some(index)))
+                    }
                     _ => Err(E::invalid_value(
                         serde::de::Unexpected::Unsigned(value),
                         &"field index 0 <= i < 12",
@@ -149,7 +156,9 @@ impl<'de> serde::de::Visitor<'de> for StreamsVisitor<'_> {
         while let Some(StreamConfigField(index)) = map.next_key::<StreamConfigField>()? {
             if let Some(index) = index {
                 if seen[index] {
-                    return Err(serde::de::Error::duplicate_field(STREAM_CONFIG_FIELDS[index]));
+                    return Err(serde::de::Error::duplicate_field(
+                        STREAM_CONFIG_FIELDS[index],
+                    ));
                 }
                 seen[index] = true;
                 self.target.read_stream_map_field(index, &mut map)?;
@@ -172,7 +181,11 @@ impl<'de> Deserialize<'de> for Streams {
     fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         let mut result = Self::default();
         deserializer.deserialize_struct(
-            "Streams", STREAM_CONFIG_FIELDS, StreamsVisitor { target: &mut result },
+            "Streams",
+            STREAM_CONFIG_FIELDS,
+            StreamsVisitor {
+                target: &mut result,
+            },
         )?;
         Ok(result)
     }
@@ -181,7 +194,9 @@ impl<'de> Deserialize<'de> for Streams {
 impl Streams {
     #[inline(never)]
     fn read_stream_map_field<'de, M: serde::de::MapAccess<'de>>(
-        &mut self, index: usize, map: &mut M,
+        &mut self,
+        index: usize,
+        map: &mut M,
     ) -> Result<(), M::Error> {
         match index / 32 {
             0 => self.read_stream_map_part_0(index, map),
@@ -190,7 +205,9 @@ impl Streams {
     }
     #[inline(never)]
     fn read_stream_map_part_0<'de, M: serde::de::MapAccess<'de>>(
-        &mut self, index: usize, map: &mut M,
+        &mut self,
+        index: usize,
+        map: &mut M,
     ) -> Result<(), M::Error> {
         match index {
             0 => self.convert_order = map.next_value::<ConvertStreamConfig>()?,
@@ -212,7 +229,8 @@ impl Streams {
 
     #[inline(never)]
     fn read_stream_seq_part_0<'de, S: serde::de::SeqAccess<'de>>(
-        &mut self, seq: &mut S,
+        &mut self,
+        seq: &mut S,
     ) -> Result<(), S::Error> {
         if let Some(value) = seq.next_element::<ConvertStreamConfig>()? {
             self.convert_order = value;
@@ -257,78 +275,176 @@ impl Streams {
 impl Default for Streams {
     fn default() -> Self {
         Self {
-            convert_order: ConvertStreamConfig::from(StreamConfig::new(CONVERT_ORDER_STREAM_ID, "Convert Order").with_graph(
-    ORDER_SERVICE_ID, PROCESS_ORDER_STREAM_ID, [],
-    Some("Order"),
-    None::<String>,
-    -760_f64, -597_f64,
-).with_pipeline("order")),
-            map_order_item_result_to_order_state: MapStreamConfig::from(StreamConfig::new(MAP_ORDER_ITEM_RESULT_TO_ORDER_STATE_STREAM_ID, "Map Order Item Result To Order State").with_graph(
-    ORDER_SERVICE_ID, PROCESS_ORDER_ITEM_STREAM_ID, [],
-    Some("OrderState"),
-    None::<String>,
-    103_f64, -52_f64,
-).with_pipeline("order")),
-            map_to_order_processed: MapStreamConfig::from(StreamConfig::new(MAP_TO_ORDER_PROCESSED_STREAM_ID, "MapToOrderProcessed").with_graph(
-    ORDER_SERVICE_ID, SPLIT_ORDER_RESULT_STREAM_ID, [],
-    Some("OrderProcessed"),
-    None::<String>,
-    -821_f64, -26_f64,
-).with_pipeline("order")),
-            map_to_order_state: MapStreamConfig::from(StreamConfig::new(MAP_TO_ORDER_STATE_STREAM_ID, "Map to Order State").with_graph(
-    ORDER_SERVICE_ID, SOFT_DEADLINE_STREAM_ID, [],
-    Some("OrderState"),
-    None::<String>,
-    -368_f64, -227_f64,
-).with_pipeline("order")),
-            merge_results: MergeStreamConfig::from(StreamConfig::new(MERGE_RESULTS_STREAM_ID, "Merge Results").with_graph(
-    ORDER_SERVICE_ID, 0, [MAP_TO_ORDER_STATE_STREAM_ID, MAP_ORDER_ITEM_RESULT_TO_ORDER_STATE_STREAM_ID, -PROCESS_ORDER_ITEM_STREAM_ID],
-    None::<String>,
-    None::<String>,
-    -228_f64, 130_f64,
-).with_pipeline("order")),
-            process_order: InputStreamConfig { stream: StreamConfig::new(PROCESS_ORDER_STREAM_ID, "Process Order").with_graph(
-    ORDER_SERVICE_ID, SPLIT_ORDER_RESULT_STREAM_ID, [],
-    Some("Order"),
-    None::<String>,
-    -760_f64, -367_f64,
-).with_pipeline("order"), endpoint_id: PROCESS_ORDER_ENDPOINT_ID },
-            process_order_item: SinkStreamConfig { stream: StreamConfig::new(PROCESS_ORDER_ITEM_STREAM_ID, "Process Order Item").with_graph(
-    ORDER_SERVICE_ID, PROCESS_ORDER_ITEMS_STREAM_ID, [],
-    Some("OrderItemResult"),
-    None::<String>,
-    -60_f64, -375_f64,
-).with_pipeline("order"), endpoint_id: PROCESS_ORDER_ITEM_ENDPOINT_ID },
-            process_order_items: FlatMapStreamConfig::from(StreamConfig::new(PROCESS_ORDER_ITEMS_STREAM_ID, "Process Order Items").with_graph(
-    ORDER_SERVICE_ID, SPLIT_PIPELINE_STREAM_ID, [],
-    Some("OrderItem"),
-    None::<String>,
-    -198_f64, -662_f64,
-).with_pipeline("order")),
-            publish_order_processed: SinkStreamConfig { stream: StreamConfig::new(PUBLISH_ORDER_PROCESSED_STREAM_ID, "Publish Order Processed").with_graph(
-    ORDER_SERVICE_ID, MAP_TO_ORDER_PROCESSED_STREAM_ID, [],
-    Some("OrderProcessed"),
-    None::<String>,
-    -944_f64, -255_f64,
-).with_pipeline("order"), endpoint_id: ORDER_PROCESSED_ENDPOINT_ID },
-            soft_deadline: DelayStreamConfig { stream: StreamConfig::new(SOFT_DEADLINE_STREAM_ID, "Soft Deadline").with_graph(
-    ORDER_SERVICE_ID, SPLIT_PIPELINE_STREAM_ID, [],
-    None::<String>,
-    None::<String>,
-    -477_f64, -444_f64,
-).with_pipeline("order"), duration: Duration::from_millis(1000) },
-            split_order_result: SplitStreamConfig::from(StreamConfig::new(SPLIT_ORDER_RESULT_STREAM_ID, "Split Order Result").with_graph(
-    ORDER_SERVICE_ID, MERGE_RESULTS_STREAM_ID, [],
-    None::<String>,
-    None::<String>,
-    -671_f64, -129_f64,
-).with_pipeline("order")),
-            split_pipeline: SplitStreamConfig::from(StreamConfig::new(SPLIT_PIPELINE_STREAM_ID, "Split Pipeline").with_graph(
-    ORDER_SERVICE_ID, CONVERT_ORDER_STREAM_ID, [],
-    None::<String>,
-    None::<String>,
-    -640_f64, -597_f64,
-).with_pipeline("order")),
+            convert_order: ConvertStreamConfig::from(
+                StreamConfig::new(CONVERT_ORDER_STREAM_ID, "Convert Order")
+                    .with_graph(
+                        ORDER_SERVICE_ID,
+                        PROCESS_ORDER_STREAM_ID,
+                        [],
+                        Some("Order"),
+                        None::<String>,
+                        -760_f64,
+                        -597_f64,
+                    )
+                    .with_pipeline("order"),
+            ),
+            map_order_item_result_to_order_state: MapStreamConfig::from(
+                StreamConfig::new(
+                    MAP_ORDER_ITEM_RESULT_TO_ORDER_STATE_STREAM_ID,
+                    "Map Order Item Result To Order State",
+                )
+                .with_graph(
+                    ORDER_SERVICE_ID,
+                    PROCESS_ORDER_ITEM_STREAM_ID,
+                    [],
+                    Some("OrderState"),
+                    None::<String>,
+                    103_f64,
+                    -52_f64,
+                )
+                .with_pipeline("order"),
+            ),
+            map_to_order_processed: MapStreamConfig::from(
+                StreamConfig::new(MAP_TO_ORDER_PROCESSED_STREAM_ID, "MapToOrderProcessed")
+                    .with_graph(
+                        ORDER_SERVICE_ID,
+                        SPLIT_ORDER_RESULT_STREAM_ID,
+                        [],
+                        Some("OrderProcessed"),
+                        None::<String>,
+                        -821_f64,
+                        -26_f64,
+                    )
+                    .with_pipeline("order"),
+            ),
+            map_to_order_state: MapStreamConfig::from(
+                StreamConfig::new(MAP_TO_ORDER_STATE_STREAM_ID, "Map to Order State")
+                    .with_graph(
+                        ORDER_SERVICE_ID,
+                        SOFT_DEADLINE_STREAM_ID,
+                        [],
+                        Some("OrderState"),
+                        None::<String>,
+                        -368_f64,
+                        -227_f64,
+                    )
+                    .with_pipeline("order"),
+            ),
+            merge_results: MergeStreamConfig::from(
+                StreamConfig::new(MERGE_RESULTS_STREAM_ID, "Merge Results")
+                    .with_graph(
+                        ORDER_SERVICE_ID,
+                        0,
+                        [
+                            MAP_TO_ORDER_STATE_STREAM_ID,
+                            MAP_ORDER_ITEM_RESULT_TO_ORDER_STATE_STREAM_ID,
+                            -PROCESS_ORDER_ITEM_STREAM_ID,
+                        ],
+                        None::<String>,
+                        None::<String>,
+                        -228_f64,
+                        130_f64,
+                    )
+                    .with_pipeline("order"),
+            ),
+            process_order: InputStreamConfig {
+                stream: StreamConfig::new(PROCESS_ORDER_STREAM_ID, "Process Order")
+                    .with_graph(
+                        ORDER_SERVICE_ID,
+                        SPLIT_ORDER_RESULT_STREAM_ID,
+                        [],
+                        Some("Order"),
+                        None::<String>,
+                        -760_f64,
+                        -367_f64,
+                    )
+                    .with_pipeline("order"),
+                endpoint_id: PROCESS_ORDER_ENDPOINT_ID,
+            },
+            process_order_item: SinkStreamConfig {
+                stream: StreamConfig::new(PROCESS_ORDER_ITEM_STREAM_ID, "Process Order Item")
+                    .with_graph(
+                        ORDER_SERVICE_ID,
+                        PROCESS_ORDER_ITEMS_STREAM_ID,
+                        [],
+                        Some("OrderItemResult"),
+                        None::<String>,
+                        -60_f64,
+                        -375_f64,
+                    )
+                    .with_pipeline("order"),
+                endpoint_id: PROCESS_ORDER_ITEM_ENDPOINT_ID,
+            },
+            process_order_items: FlatMapStreamConfig::from(
+                StreamConfig::new(PROCESS_ORDER_ITEMS_STREAM_ID, "Process Order Items")
+                    .with_graph(
+                        ORDER_SERVICE_ID,
+                        SPLIT_PIPELINE_STREAM_ID,
+                        [],
+                        Some("OrderItem"),
+                        None::<String>,
+                        -198_f64,
+                        -662_f64,
+                    )
+                    .with_pipeline("order"),
+            ),
+            publish_order_processed: SinkStreamConfig {
+                stream: StreamConfig::new(
+                    PUBLISH_ORDER_PROCESSED_STREAM_ID,
+                    "Publish Order Processed",
+                )
+                .with_graph(
+                    ORDER_SERVICE_ID,
+                    MAP_TO_ORDER_PROCESSED_STREAM_ID,
+                    [],
+                    Some("OrderProcessed"),
+                    None::<String>,
+                    -944_f64,
+                    -255_f64,
+                )
+                .with_pipeline("order"),
+                endpoint_id: ORDER_PROCESSED_ENDPOINT_ID,
+            },
+            soft_deadline: DelayStreamConfig {
+                stream: StreamConfig::new(SOFT_DEADLINE_STREAM_ID, "Soft Deadline")
+                    .with_graph(
+                        ORDER_SERVICE_ID,
+                        SPLIT_PIPELINE_STREAM_ID,
+                        [],
+                        None::<String>,
+                        None::<String>,
+                        -477_f64,
+                        -444_f64,
+                    )
+                    .with_pipeline("order"),
+                duration: Duration::from_millis(1000),
+            },
+            split_order_result: SplitStreamConfig::from(
+                StreamConfig::new(SPLIT_ORDER_RESULT_STREAM_ID, "Split Order Result")
+                    .with_graph(
+                        ORDER_SERVICE_ID,
+                        MERGE_RESULTS_STREAM_ID,
+                        [],
+                        None::<String>,
+                        None::<String>,
+                        -671_f64,
+                        -129_f64,
+                    )
+                    .with_pipeline("order"),
+            ),
+            split_pipeline: SplitStreamConfig::from(
+                StreamConfig::new(SPLIT_PIPELINE_STREAM_ID, "Split Pipeline")
+                    .with_graph(
+                        ORDER_SERVICE_ID,
+                        CONVERT_ORDER_STREAM_ID,
+                        [],
+                        None::<String>,
+                        None::<String>,
+                        -640_f64,
+                        -597_f64,
+                    )
+                    .with_pipeline("order"),
+            ),
         }
     }
 }
@@ -363,22 +479,35 @@ pub struct Endpoints {
 impl Default for Endpoints {
     fn default() -> Self {
         Self {
-            process_order_item: GrpcEndpointConfig { properties: Default::default(),
-                id: PROCESS_ORDER_ITEM_ENDPOINT_ID, name: "Process Order Item".to_owned(), id_data_connector: INVENTORY_SERVICE_API_CONNECTOR_ID,
+            process_order_item: GrpcEndpointConfig {
+                properties: Default::default(),
+                id: PROCESS_ORDER_ITEM_ENDPOINT_ID,
+                name: "Process Order Item".to_owned(),
+                id_data_connector: INVENTORY_SERVICE_API_CONNECTOR_ID,
                 tracing_enabled: false,
                 grpc_method_type: GrpcMethodType::NoStreaming,
             },
-            order_processed: KafkaEndpointConfig { properties: Default::default(),
-                id: ORDER_PROCESSED_ENDPOINT_ID, name: "Order Processed".to_owned(), id_data_connector: ORDER_EVENTS_CONNECTOR_ID,
+            order_processed: KafkaEndpointConfig {
+                properties: Default::default(),
+                id: ORDER_PROCESSED_ENDPOINT_ID,
+                name: "Order Processed".to_owned(),
+                id_data_connector: ORDER_EVENTS_CONNECTOR_ID,
                 tracing_enabled: false,
-                enabled: true, create_topic: true, topic: "order-processed".to_owned(),
-                partitions: 1, consumer_group: "analytics-service".to_owned(),
+                enabled: true,
+                create_topic: true,
+                topic: "order-processed".to_owned(),
+                partitions: 1,
+                consumer_group: "analytics-service".to_owned(),
                 replication_factor: 1,
             },
-            process_order: HttpEndpointConfig { properties: Default::default(),
-                id: PROCESS_ORDER_ENDPOINT_ID, name: "Process Order".to_owned(), id_data_connector: ORDER_SERVICE_API_CONNECTOR_ID,
+            process_order: HttpEndpointConfig {
+                properties: Default::default(),
+                id: PROCESS_ORDER_ENDPOINT_ID,
+                name: "Process Order".to_owned(),
+                id_data_connector: ORDER_SERVICE_API_CONNECTOR_ID,
                 tracing_enabled: false,
-                http_method_type: HTTPMethodType::POST, path: "/v1/processorder".to_owned(),
+                http_method_type: HTTPMethodType::POST,
+                path: "/v1/processorder".to_owned(),
             },
         }
     }
@@ -455,7 +584,11 @@ impl Default for Config {
 }
 
 impl Config {
-    fn record_properties(&self, section: &str, name: &str) -> servicelib::runtime::config::Properties {
+    fn record_properties(
+        &self,
+        section: &str,
+        name: &str,
+    ) -> servicelib::runtime::config::Properties {
         // YAML record keys are model identifiers, not display names.
         let key = match (section, name) {
             ("services", "Order Service") => "orderService",
@@ -473,8 +606,10 @@ impl Config {
             ("types", "OrderState") => "orderState",
             _ => name,
         };
-        self.properties.object(section).expect("configuration section validated")
-            .and_then(|records|records.object(key).expect("configuration record validated"))
+        self.properties
+            .object(section)
+            .expect("configuration section validated")
+            .and_then(|records| records.object(key).expect("configuration record validated"))
             .unwrap_or_default()
     }
     pub fn service(&self) -> ServiceConfig {
@@ -507,25 +642,48 @@ impl Config {
 }
 
 impl ServiceConfigContract for Config {
-    fn properties(&self) -> servicelib::runtime::config::Properties { self.properties.clone() }
+    fn properties(&self) -> servicelib::runtime::config::Properties {
+        self.properties.clone()
+    }
     fn apply_environment(&mut self) -> Result<(), String> {
-        apply_usize("DEFAULT_POOL_EXECUTORS_COUNT", &mut self.default_pool_executors_count)?;
+        apply_usize(
+            "DEFAULT_POOL_EXECUTORS_COUNT",
+            &mut self.default_pool_executors_count,
+        )?;
         apply_string("INVENTORY_SERVICE_API_ADDRESS", &mut self.inventory_address);
-        apply_usize("INVENTORY_SERVICE_API_CONNECTIONS_COUNT", &mut self.inventory_service_api_connections_count)?;
+        apply_usize(
+            "INVENTORY_SERVICE_API_CONNECTIONS_COUNT",
+            &mut self.inventory_service_api_connections_count,
+        )?;
         apply_string("ORDER_EVENTS_BROKERS", &mut self.order_events_brokers);
         apply_string("ORDER_EVENTS_PASSWORD", &mut self.order_events_password);
-        apply_string("ORDER_EVENTS_SASL_MECHANISM", &mut self.order_events_sasl_mechanism);
-        apply_string("ORDER_EVENTS_SECURITY_PROTOCOL", &mut self.order_events_security_protocol);
+        apply_string(
+            "ORDER_EVENTS_SASL_MECHANISM",
+            &mut self.order_events_sasl_mechanism,
+        );
+        apply_string(
+            "ORDER_EVENTS_SECURITY_PROTOCOL",
+            &mut self.order_events_security_protocol,
+        );
         apply_string("ORDER_EVENTS_USERNAME", &mut self.order_events_username);
-        apply_bool("ORDER_PROCESSED_CREATE_TOPIC", &mut self.order_processed_create_topic)?;
+        apply_bool(
+            "ORDER_PROCESSED_CREATE_TOPIC",
+            &mut self.order_processed_create_topic,
+        )?;
         self.endpoints.order_processed.create_topic = self.order_processed_create_topic;
         apply_bool("ORDER_PROCESSED_ENABLED", &mut self.order_processed_enabled)?;
         self.endpoints.order_processed.enabled = self.order_processed_enabled;
-        apply_i32("ORDER_PROCESSED_PARTITIONS", &mut self.order_processed_partitions)?;
+        apply_i32(
+            "ORDER_PROCESSED_PARTITIONS",
+            &mut self.order_processed_partitions,
+        )?;
         self.endpoints.order_processed.partitions = self.order_processed_partitions;
         apply_string("ORDER_PROCESSED_TOPIC", &mut self.order_processed_topic);
         self.endpoints.order_processed.topic = self.order_processed_topic.clone();
-        apply_u64("ORDER_SERVICE_DEFAULT_GRPC_TIMEOUT", &mut self.request_timeout_ms)?;
+        apply_u64(
+            "ORDER_SERVICE_DEFAULT_GRPC_TIMEOUT",
+            &mut self.request_timeout_ms,
+        )?;
         apply_string("ORDER_SERVICE_ENVIRONMENT", &mut self.environment);
         apply_string("ORDER_SERVICE_GRPC_HOST", &mut self.grpc_host);
         apply_port("ORDER_SERVICE_GRPC_PORT", &mut self.grpc_port)?;
@@ -536,9 +694,18 @@ impl ServiceConfigContract for Config {
         self.custom.apply_environment()
     }
     fn validate(&self) -> Result<(), String> {
-        for section in ["services", "dataConnectors", "pools", "links", "modules", "types"] {
-            if let Some(records) = self.properties.object(section).map_err(|e|e.to_string())? {
-                for name in records.keys() { records.object(name).map_err(|e|e.to_string())?; }
+        for section in [
+            "services",
+            "dataConnectors",
+            "pools",
+            "links",
+            "modules",
+            "types",
+        ] {
+            if let Some(records) = self.properties.object(section).map_err(|e| e.to_string())? {
+                for name in records.keys() {
+                    records.object(name).map_err(|e| e.to_string())?;
+                }
             }
         }
 
@@ -564,29 +731,48 @@ impl ServiceConfigContract for Config {
     fn services(&self) -> Vec<ServiceConfig> {
         vec![self.service()]
     }
-    fn streams(&self) -> Vec<RuntimeStreamConfig> { self.streams.runtime_configs() }
+    fn streams(&self) -> Vec<RuntimeStreamConfig> {
+        self.streams.runtime_configs()
+    }
     fn data_connectors(&self) -> Vec<RuntimeDataConnectorConfig> {
         let mut records: Vec<RuntimeDataConnectorConfig> = vec![
-            GrpcDataConnectorConfig { properties: Default::default(),
-                id: INVENTORY_SERVICE_API_CONNECTOR_ID, name: "Inventory Service API".to_owned(),
+            GrpcDataConnectorConfig {
+                properties: Default::default(),
+                id: INVENTORY_SERVICE_API_CONNECTOR_ID,
+                name: "Inventory Service API".to_owned(),
                 address: self.inventory_address.clone(),
                 connections_count: self.inventory_service_api_connections_count,
-            }.into(),
-            KafkaDataConnectorConfig { properties: Default::default(),
-                id: ORDER_EVENTS_CONNECTOR_ID, name: "Order Events".to_owned(),
-                brokers: self.order_events_brokers.clone(), version: "2.8.0".to_owned(),
-                dial_timeout: 5000.0, use_partitioner: false, r#async: false,
-                security_protocol: parse_kafka_security_protocol(&self.order_events_security_protocol).expect("Kafka security protocol was validated"),
-                sasl_mechanism: parse_kafka_sasl_mechanism(&self.order_events_sasl_mechanism).expect("Kafka SASL mechanism was validated"),
+            }
+            .into(),
+            KafkaDataConnectorConfig {
+                properties: Default::default(),
+                id: ORDER_EVENTS_CONNECTOR_ID,
+                name: "Order Events".to_owned(),
+                brokers: self.order_events_brokers.clone(),
+                version: "2.8.0".to_owned(),
+                dial_timeout: 5000.0,
+                use_partitioner: false,
+                r#async: false,
+                security_protocol: parse_kafka_security_protocol(
+                    &self.order_events_security_protocol,
+                )
+                .expect("Kafka security protocol was validated"),
+                sasl_mechanism: parse_kafka_sasl_mechanism(&self.order_events_sasl_mechanism)
+                    .expect("Kafka SASL mechanism was validated"),
                 username: self.order_events_username.clone(),
                 password: self.order_events_password.clone(),
-            }.into(),
-            HttpDataConnectorConfig { properties: Default::default(),
-                id: ORDER_SERVICE_API_CONNECTOR_ID, name: "Order Service API".to_owned(),
-                host: self.http_host.clone(), port: self.http_port,
+            }
+            .into(),
+            HttpDataConnectorConfig {
+                properties: Default::default(),
+                id: ORDER_SERVICE_API_CONNECTOR_ID,
+                name: "Order Service API".to_owned(),
+                host: self.http_host.clone(),
+                port: self.http_port,
                 address: "".to_owned(),
                 use_dedicated_listener: false,
-            }.into(),
+            }
+            .into(),
         ];
         for record in &mut records {
             let properties = self.record_properties("dataConnectors", record.name());
@@ -598,9 +784,12 @@ impl ServiceConfigContract for Config {
         self.endpoints.runtime_configs()
     }
     fn pools(&self) -> Vec<PoolConfig> {
-        let mut records: Vec<PoolConfig> = vec![
-            PoolConfig { properties: Default::default(), name: "Default Pool".to_owned(), executors_count: self.default_pool_executors_count, queue_capacity: 0 },
-        ];
+        let mut records: Vec<PoolConfig> = vec![PoolConfig {
+            properties: Default::default(),
+            name: "Default Pool".to_owned(),
+            executors_count: self.default_pool_executors_count,
+            queue_capacity: 0,
+        }];
         for record in &mut records {
             record.set_properties_from(&self.record_properties("pools", &record.name));
         }
@@ -608,38 +797,80 @@ impl ServiceConfigContract for Config {
     }
     fn links(&self) -> Vec<LinkConfig> {
         vec![
-            { let mut record = LinkConfig { properties: Default::default(),
-                from: CONVERT_ORDER_STREAM_ID, to: SPLIT_PIPELINE_STREAM_ID,
-                call_semantics: CallSemantics::FunctionCall,
-                order: 0,
-            }; record.set_properties_from(&self.record_properties("links", "78To90")); record },
-            { let mut record = LinkConfig { properties: Default::default(),
-                from: MERGE_RESULTS_STREAM_ID, to: SPLIT_ORDER_RESULT_STREAM_ID,
-                call_semantics: CallSemantics::FunctionCall,
-                order: 0,
-            }; record.set_properties_from(&self.record_properties("links", "82To89")); record },
-            { let mut record = LinkConfig { properties: Default::default(),
-                from: PROCESS_ORDER_STREAM_ID, to: CONVERT_ORDER_STREAM_ID,
-                call_semantics: CallSemantics::FunctionCall,
-                order: 0,
-            }; record.set_properties_from(&self.record_properties("links", "83To78")); record },
-            { let mut record = LinkConfig { properties: Default::default(),
-                from: SPLIT_PIPELINE_STREAM_ID, to: PROCESS_ORDER_ITEMS_STREAM_ID,
-                call_semantics: CallSemantics::FunctionCall,
-                order: 2,
-            }; record.set_properties_from(&self.record_properties("links", "90To86")); record },
-            { let mut record = LinkConfig { properties: Default::default(),
-                from: SPLIT_PIPELINE_STREAM_ID, to: SOFT_DEADLINE_STREAM_ID,
-                call_semantics: CallSemantics::FunctionCall,
-                order: 1,
-            }; record.set_properties_from(&self.record_properties("links", "90To88")); record },
+            {
+                let mut record = LinkConfig {
+                    properties: Default::default(),
+                    from: CONVERT_ORDER_STREAM_ID,
+                    to: SPLIT_PIPELINE_STREAM_ID,
+                    call_semantics: CallSemantics::FunctionCall,
+                    order: 0,
+                };
+                record.set_properties_from(&self.record_properties("links", "78To90"));
+                record
+            },
+            {
+                let mut record = LinkConfig {
+                    properties: Default::default(),
+                    from: MERGE_RESULTS_STREAM_ID,
+                    to: SPLIT_ORDER_RESULT_STREAM_ID,
+                    call_semantics: CallSemantics::FunctionCall,
+                    order: 0,
+                };
+                record.set_properties_from(&self.record_properties("links", "82To89"));
+                record
+            },
+            {
+                let mut record = LinkConfig {
+                    properties: Default::default(),
+                    from: PROCESS_ORDER_STREAM_ID,
+                    to: CONVERT_ORDER_STREAM_ID,
+                    call_semantics: CallSemantics::FunctionCall,
+                    order: 0,
+                };
+                record.set_properties_from(&self.record_properties("links", "83To78"));
+                record
+            },
+            {
+                let mut record = LinkConfig {
+                    properties: Default::default(),
+                    from: SPLIT_PIPELINE_STREAM_ID,
+                    to: PROCESS_ORDER_ITEMS_STREAM_ID,
+                    call_semantics: CallSemantics::FunctionCall,
+                    order: 2,
+                };
+                record.set_properties_from(&self.record_properties("links", "90To86"));
+                record
+            },
+            {
+                let mut record = LinkConfig {
+                    properties: Default::default(),
+                    from: SPLIT_PIPELINE_STREAM_ID,
+                    to: SOFT_DEADLINE_STREAM_ID,
+                    call_semantics: CallSemantics::FunctionCall,
+                    order: 1,
+                };
+                record.set_properties_from(&self.record_properties("links", "90To88"));
+                record
+            },
         ]
     }
     fn modules(&self) -> Vec<ModuleConfig> {
         let mut records: Vec<ModuleConfig> = vec![
-            ModuleConfig { name: "inventory_service_api".to_owned(), path: "github.com/gorundebug/rustexample-inventory-service-api".to_owned(), properties: Default::default() },
-            ModuleConfig { name: "model".to_owned(), path: "github.com/gorundebug/rustexample-model".to_owned(), properties: Default::default() },
-            ModuleConfig { name: "order_service_api".to_owned(), path: "github.com/gorundebug/rustexample-order-service-api".to_owned(), properties: Default::default() },
+            ModuleConfig {
+                name: "inventory_service_api".to_owned(),
+                path: "github.com/gorundebug/rustexample-inventory-service-api".to_owned(),
+                properties: Default::default(),
+            },
+            ModuleConfig {
+                name: "model".to_owned(),
+                path: "github.com/gorundebug/rustexample-model".to_owned(),
+                properties: Default::default(),
+            },
+            ModuleConfig {
+                name: "order_service_api".to_owned(),
+                path: "github.com/gorundebug/rustexample-order-service-api".to_owned(),
+                properties: Default::default(),
+            },
         ];
         for record in &mut records {
             record.set_properties_from(&self.record_properties("modules", &record.name));
@@ -649,44 +880,79 @@ impl ServiceConfigContract for Config {
     fn types(&self) -> Vec<TypeConfig> {
         let mut records: Vec<TypeConfig> = vec![
             TypeConfig {
-                name: "Order".to_owned(), data_type: DataType::Struct,
-                type_definition: "Order".to_owned(), type_import: "crate::internal::types::order".to_owned(),
-                value_type: "".to_owned(), key_type: "".to_owned(),
-                package: "".to_owned(), module: "".to_owned(),
-                definition_format: TypeDefinitionFormat::Native, public_type: false,
-                transfer_by_value: false, use_alias: false, properties: Default::default(),
+                name: "Order".to_owned(),
+                data_type: DataType::Struct,
+                type_definition: "Order".to_owned(),
+                type_import: "crate::internal::types::order".to_owned(),
+                value_type: "".to_owned(),
+                key_type: "".to_owned(),
+                package: "".to_owned(),
+                module: "".to_owned(),
+                definition_format: TypeDefinitionFormat::Native,
+                public_type: false,
+                transfer_by_value: false,
+                use_alias: false,
+                properties: Default::default(),
             },
             TypeConfig {
-                name: "OrderItem".to_owned(), data_type: DataType::Struct,
-                type_definition: "OrderItem".to_owned(), type_import: "example_model::model_types::order_item".to_owned(),
-                value_type: "".to_owned(), key_type: "".to_owned(),
-                package: "".to_owned(), module: "model".to_owned(),
-                definition_format: TypeDefinitionFormat::Native, public_type: false,
-                transfer_by_value: false, use_alias: false, properties: Default::default(),
+                name: "OrderItem".to_owned(),
+                data_type: DataType::Struct,
+                type_definition: "OrderItem".to_owned(),
+                type_import: "example_model::model_types::order_item".to_owned(),
+                value_type: "".to_owned(),
+                key_type: "".to_owned(),
+                package: "".to_owned(),
+                module: "model".to_owned(),
+                definition_format: TypeDefinitionFormat::Native,
+                public_type: false,
+                transfer_by_value: false,
+                use_alias: false,
+                properties: Default::default(),
             },
             TypeConfig {
-                name: "OrderItemResult".to_owned(), data_type: DataType::Struct,
-                type_definition: "OrderItemResult".to_owned(), type_import: "example_model::model_types::order_item_result".to_owned(),
-                value_type: "".to_owned(), key_type: "".to_owned(),
-                package: "".to_owned(), module: "model".to_owned(),
-                definition_format: TypeDefinitionFormat::Native, public_type: false,
-                transfer_by_value: false, use_alias: false, properties: Default::default(),
+                name: "OrderItemResult".to_owned(),
+                data_type: DataType::Struct,
+                type_definition: "OrderItemResult".to_owned(),
+                type_import: "example_model::model_types::order_item_result".to_owned(),
+                value_type: "".to_owned(),
+                key_type: "".to_owned(),
+                package: "".to_owned(),
+                module: "model".to_owned(),
+                definition_format: TypeDefinitionFormat::Native,
+                public_type: false,
+                transfer_by_value: false,
+                use_alias: false,
+                properties: Default::default(),
             },
             TypeConfig {
-                name: "OrderProcessed".to_owned(), data_type: DataType::Struct,
-                type_definition: "OrderProcessed".to_owned(), type_import: "example_model::model_types::order_processed".to_owned(),
-                value_type: "".to_owned(), key_type: "".to_owned(),
-                package: "".to_owned(), module: "model".to_owned(),
-                definition_format: TypeDefinitionFormat::Native, public_type: false,
-                transfer_by_value: false, use_alias: false, properties: Default::default(),
+                name: "OrderProcessed".to_owned(),
+                data_type: DataType::Struct,
+                type_definition: "OrderProcessed".to_owned(),
+                type_import: "example_model::model_types::order_processed".to_owned(),
+                value_type: "".to_owned(),
+                key_type: "".to_owned(),
+                package: "".to_owned(),
+                module: "model".to_owned(),
+                definition_format: TypeDefinitionFormat::Native,
+                public_type: false,
+                transfer_by_value: false,
+                use_alias: false,
+                properties: Default::default(),
             },
             TypeConfig {
-                name: "OrderState".to_owned(), data_type: DataType::Struct,
-                type_definition: "OrderState".to_owned(), type_import: "crate::internal::types::order_state".to_owned(),
-                value_type: "".to_owned(), key_type: "".to_owned(),
-                package: "".to_owned(), module: "".to_owned(),
-                definition_format: TypeDefinitionFormat::Native, public_type: false,
-                transfer_by_value: false, use_alias: false, properties: Default::default(),
+                name: "OrderState".to_owned(),
+                data_type: DataType::Struct,
+                type_definition: "OrderState".to_owned(),
+                type_import: "crate::internal::types::order_state".to_owned(),
+                value_type: "".to_owned(),
+                key_type: "".to_owned(),
+                package: "".to_owned(),
+                module: "".to_owned(),
+                definition_format: TypeDefinitionFormat::Native,
+                public_type: false,
+                transfer_by_value: false,
+                use_alias: false,
+                properties: Default::default(),
             },
         ];
         for record in &mut records {
@@ -785,7 +1051,8 @@ fn parse_environment(value: &str) -> Result<Environment, String> {
 
 fn apply_servers(name: &str, value: &mut Vec<String>) -> Result<(), String> {
     if let Ok(raw) = std::env::var(name) {
-        *value = serde_json::from_str(&raw).map_err(|_| format!("{name} must be a JSON string array"))?;
+        *value = serde_json::from_str(&raw)
+            .map_err(|_| format!("{name} must be a JSON string array"))?;
     }
     Ok(())
 }

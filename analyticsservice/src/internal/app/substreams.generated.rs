@@ -10,18 +10,31 @@ struct SubStreamHandle<T: Send + Sync + 'static, R: Send + Sync + 'static> {
     config: OnceLock<servicelib::SubStreamConfig>,
 }
 
-impl<T: Send + Sync + 'static, R: Send + Sync + 'static> servicelib::SubStreamEntry for SubStreamHandle<T, R> {
+impl<T: Send + Sync + 'static, R: Send + Sync + 'static> servicelib::SubStreamEntry
+    for SubStreamHandle<T, R>
+{
     fn config(&self) -> &servicelib::SubStreamConfig {
-        self.config.get().expect("SubStream configuration is bound before makers run")
+        self.config
+            .get()
+            .expect("SubStream configuration is bound before makers run")
     }
 }
 
 #[async_trait::async_trait]
-impl<T: Send + Sync + 'static, R: Send + Sync + 'static> CallableSubStream<T, R> for SubStreamHandle<T, R> {
-    async fn consume(&self, context: MessageContext, value: T, collector: Arc<dyn SubStreamCollector<R>>) -> RuntimeResult<()> {
-        let target = self.target.get().and_then(Weak::upgrade).ok_or_else(||
-            RuntimeError::InvalidConfiguration("SubStream graph is not initialized or has stopped".to_owned())
-        )?;
+impl<T: Send + Sync + 'static, R: Send + Sync + 'static> CallableSubStream<T, R>
+    for SubStreamHandle<T, R>
+{
+    async fn consume(
+        &self,
+        context: MessageContext,
+        value: T,
+        collector: Arc<dyn SubStreamCollector<R>>,
+    ) -> RuntimeResult<()> {
+        let target = self.target.get().and_then(Weak::upgrade).ok_or_else(|| {
+            RuntimeError::InvalidConfiguration(
+                "SubStream graph is not initialized or has stopped".to_owned(),
+            )
+        })?;
         target.consume(context, value, collector).await
     }
 }
@@ -34,27 +47,42 @@ pub struct ServiceSubStreams {
 impl Default for ServiceSubStreams {
     fn default() -> Self {
         Self {
-            analyze_analytics_substream: Arc::new(SubStreamHandle { target: OnceLock::new(), config: OnceLock::new() }),
+            analyze_analytics_substream: Arc::new(SubStreamHandle {
+                target: OnceLock::new(),
+                config: OnceLock::new(),
+            }),
         }
     }
 }
 
 impl ServiceSubStreams {
-    pub fn get_analyze_analytics_substream_substream(&self) -> Arc<dyn servicelib::SubStreamHandle<AnalyticsEvent, AnalyticsResult>> {
+    pub fn get_analyze_analytics_substream_substream(
+        &self,
+    ) -> Arc<dyn servicelib::SubStreamHandle<AnalyticsEvent, AnalyticsResult>> {
         self.analyze_analytics_substream.clone()
     }
 
     pub fn bind_config(&self, config: &Config) -> RuntimeResult<()> {
-        self.analyze_analytics_substream.config.set(config.streams.analyze_analytics_substream.clone()).map_err(|_|
-            RuntimeError::DuplicateResource("SubStream analyze_analytics_substream configuration".to_owned())
-        )?;
+        self.analyze_analytics_substream
+            .config
+            .set(config.streams.analyze_analytics_substream.clone())
+            .map_err(|_| {
+                RuntimeError::DuplicateResource(
+                    "SubStream analyze_analytics_substream configuration".to_owned(),
+                )
+            })?;
         Ok(())
     }
 
     pub fn bind(&self, streams: &ServiceStreams) -> RuntimeResult<()> {
-        self.analyze_analytics_substream.target.set(Arc::downgrade(&streams.analyze_analytics_substream)).map_err(|_|
-            RuntimeError::DuplicateResource("SubStream analyze_analytics_substream binding".to_owned())
-        )?;
+        self.analyze_analytics_substream
+            .target
+            .set(Arc::downgrade(&streams.analyze_analytics_substream))
+            .map_err(|_| {
+                RuntimeError::DuplicateResource(
+                    "SubStream analyze_analytics_substream binding".to_owned(),
+                )
+            })?;
         Ok(())
     }
 }

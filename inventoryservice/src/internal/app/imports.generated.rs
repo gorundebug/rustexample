@@ -2,35 +2,37 @@
 
 #![allow(dead_code, unused_imports)]
 
-pub(super) use std::{future::Future, pin::Pin, sync::{Arc, OnceLock, Weak, mpsc}};
+pub(super) use std::{
+    future::Future,
+    pin::Pin,
+    sync::{Arc, OnceLock, Weak, mpsc},
+};
 
 pub(super) use tonic::{Request, Response, Status};
 
+pub(super) use servicelib::datasource::grpc::{
+    BidiStreamingEndpointConsumer, ClientStreamingEndpointConsumer, NoStreamingEndpointConsumer,
+    ServerStreamingEndpointConsumer, TonicDataSource,
+    make_grpc_bidi_streaming_endpoint_consumer as make_grpc_bidi_source_endpoint_consumer,
+    make_grpc_client_streaming_endpoint_consumer as make_grpc_client_source_endpoint_consumer,
+    make_grpc_no_streaming_endpoint_consumer as make_grpc_source_endpoint_consumer,
+    make_grpc_server_streaming_endpoint_consumer as make_grpc_server_source_endpoint_consumer,
+};
 pub(super) use servicelib::{
     MessageContext, Stream,
-    operators::{InputStream, SinkStream, SinkStreamWithResult, MultiJoinStream, TypedCaseStream},
+    operators::{InputStream, MultiJoinStream, SinkStream, SinkStreamWithResult, TypedCaseStream},
     runtime::{
         config::{
-            ConfigLoader, RuntimeDataConnectorConfig,
-            GrpcEndpointConfig,
-            GrpcDataConnectorConfig,
+            ConfigLoader, GrpcDataConnectorConfig, GrpcEndpointConfig, RuntimeDataConnectorConfig,
         },
-        environment::{RuntimeEnvironment, RuntimeError, RuntimeResult},
         datastruct::KeyValue,
+        environment::{RuntimeEnvironment, RuntimeError, RuntimeResult},
         serviceapp::ServiceApp,
     },
 };
-pub(super) use servicelib::datasource::grpc::{
-    NoStreamingEndpointConsumer, ServerStreamingEndpointConsumer,
-    ClientStreamingEndpointConsumer, BidiStreamingEndpointConsumer, TonicDataSource,
-    make_grpc_no_streaming_endpoint_consumer as make_grpc_source_endpoint_consumer,
-    make_grpc_server_streaming_endpoint_consumer as make_grpc_server_source_endpoint_consumer,
-    make_grpc_client_streaming_endpoint_consumer as make_grpc_client_source_endpoint_consumer,
-    make_grpc_bidi_streaming_endpoint_consumer as make_grpc_bidi_source_endpoint_consumer,
-};
 
+pub(super) use crate::internal::{config::Config, functions::*, types::*};
 pub(super) use example_model::model_types::*;
 pub(super) use inventory_service_api::inventoryserviceapi::inventory_service_api_server::{
     InventoryServiceApi, InventoryServiceApiServer,
 };
-pub(super) use crate::internal::{config::Config, functions::*, types::*};

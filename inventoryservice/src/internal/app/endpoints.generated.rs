@@ -2,15 +2,21 @@
 
 #![allow(dead_code, unused_imports)]
 
-use super::imports::*;
 use super::bindings_generated::ServiceRuntime;
+use super::imports::*;
 
 pub struct ServiceEndpoints {
-    pub process_order_item_endpoint: Arc<NoStreamingEndpointConsumer<
-        (), inventory_service_api::inventoryserviceapi::processorderitem::ProcessOrderItemRequest, inventory_service_api::inventoryserviceapi::processorderitem::ProcessOrderItemResponse,
-        OrderItem, OrderItemResult, OrderItemResult, ProcessOrderItemSource
-    >>,
-
+    pub process_order_item_endpoint: Arc<
+        NoStreamingEndpointConsumer<
+            (),
+            inventory_service_api::inventoryserviceapi::processorderitem::ProcessOrderItemRequest,
+            inventory_service_api::inventoryserviceapi::processorderitem::ProcessOrderItemResponse,
+            OrderItem,
+            OrderItemResult,
+            OrderItemResult,
+            ProcessOrderItemSource,
+        >,
+    >,
 }
 
 impl ServiceEndpoints {
@@ -20,7 +26,6 @@ impl ServiceEndpoints {
             runtime.streams.process_inventory_item.as_ref().clone(),
             runtime.handlers.process_inventory_item.clone(),
         )?;
-
 
         Ok(Self {
             process_order_item_endpoint,

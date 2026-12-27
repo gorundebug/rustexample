@@ -6,11 +6,56 @@ use super::imports::*;
 use super::makers_generated::ServiceMakers;
 
 pub struct ServiceDataConnectors {
-    pub analytics_orders_data_source: Arc<CustomDataSource<(), AnalyticsEvent, (), String, AnalyticsOrdersSource, AnalyticsOrdersSource>>,
-    pub analytics_payments_data_source: Arc<CustomDataSource<(), AnalyticsEvent, (), String, AnalyticsPaymentsSource, AnalyticsPaymentsSource>>,
-    pub analytics_shipments_data_source: Arc<CustomDataSource<(), AnalyticsEvent, (), String, AnalyticsShipmentsSource, AnalyticsShipmentsSource>>,
-    pub cycle_analytics_input_data_source: Arc<CustomDataSource<(), AnalyticsEvent, (), String, CycleAnalyticsInputSource, CycleAnalyticsInputSource>>,
-    pub substream_analytics_input_data_source: Arc<CustomDataSource<(), AnalyticsEvent, (), String, SubstreamAnalyticsInputSource, SubstreamAnalyticsInputSource>>,
+    pub analytics_orders_data_source: Arc<
+        CustomDataSource<
+            (),
+            AnalyticsEvent,
+            (),
+            String,
+            AnalyticsOrdersSource,
+            AnalyticsOrdersSource,
+        >,
+    >,
+    pub analytics_payments_data_source: Arc<
+        CustomDataSource<
+            (),
+            AnalyticsEvent,
+            (),
+            String,
+            AnalyticsPaymentsSource,
+            AnalyticsPaymentsSource,
+        >,
+    >,
+    pub analytics_shipments_data_source: Arc<
+        CustomDataSource<
+            (),
+            AnalyticsEvent,
+            (),
+            String,
+            AnalyticsShipmentsSource,
+            AnalyticsShipmentsSource,
+        >,
+    >,
+    pub cycle_analytics_input_data_source: Arc<
+        CustomDataSource<
+            (),
+            AnalyticsEvent,
+            (),
+            String,
+            CycleAnalyticsInputSource,
+            CycleAnalyticsInputSource,
+        >,
+    >,
+    pub substream_analytics_input_data_source: Arc<
+        CustomDataSource<
+            (),
+            AnalyticsEvent,
+            (),
+            String,
+            SubstreamAnalyticsInputSource,
+            SubstreamAnalyticsInputSource,
+        >,
+    >,
     pub order_events_data_source: Arc<RdkafkaKafkaDataSource>,
     pub local_cron_data_source: Arc<CronDataSource>,
 }
@@ -24,13 +69,19 @@ fn connector_config(
     environment: &RuntimeEnvironment,
     connector_id: i32,
 ) -> RuntimeResult<Arc<RuntimeDataConnectorConfig>> {
-    environment.runtime_config().data_connector_by_id(connector_id).ok_or_else(||
-        RuntimeError::InvalidConfiguration(format!(
-            "data connector {connector_id} is not configured"
-        ))
-    )
+    environment
+        .runtime_config()
+        .data_connector_by_id(connector_id)
+        .ok_or_else(|| {
+            RuntimeError::InvalidConfiguration(format!(
+                "data connector {connector_id} is not configured"
+            ))
+        })
 }
-fn kafka_connector_config(environment: &RuntimeEnvironment, connector_id: i32) -> RuntimeResult<KafkaDataConnectorConfig> {
+fn kafka_connector_config(
+    environment: &RuntimeEnvironment,
+    connector_id: i32,
+) -> RuntimeResult<KafkaDataConnectorConfig> {
     match connector_config(environment, connector_id)?.as_ref() {
         RuntimeDataConnectorConfig::Kafka(config) => Ok(config.clone()),
         _ => Err(RuntimeError::InvalidConfiguration(format!(
@@ -38,7 +89,10 @@ fn kafka_connector_config(environment: &RuntimeEnvironment, connector_id: i32) -
         ))),
     }
 }
-fn cron_connector_config(environment: &RuntimeEnvironment, connector_id: i32) -> RuntimeResult<CronDataConnectorConfig> {
+fn cron_connector_config(
+    environment: &RuntimeEnvironment,
+    connector_id: i32,
+) -> RuntimeResult<CronDataConnectorConfig> {
     match connector_config(environment, connector_id)?.as_ref() {
         RuntimeDataConnectorConfig::Cron(config) => Ok(config.clone()),
         _ => Err(RuntimeError::InvalidConfiguration(format!(
@@ -47,7 +101,7 @@ fn cron_connector_config(environment: &RuntimeEnvironment, connector_id: i32) ->
     }
 }
 macro_rules! infrastructure_maker_future {
-    ($maker:expr, $context:expr, $environment:expr, $config:expr, $group:expr, $errors:expr) => ({
+    ($maker:expr, $context:expr, $environment:expr, $config:expr, $group:expr, $errors:expr) => {{
         let maker = $maker.clone();
         let context = $context.clone();
         let environment = $environment.clone();
@@ -59,49 +113,77 @@ macro_rules! infrastructure_maker_future {
                 Ok(value) => Some(value),
                 Err(error) => {
                     group.cancel();
-                    errors.send(error).expect("infrastructure maker error receiver was dropped");
+                    errors
+                        .send(error)
+                        .expect("infrastructure maker error receiver was dropped");
                     None
                 }
             }
         }
-    });
+    }};
 }
 
 impl ServiceInfrastructure {
-pub async fn init_infrastructure(
-    context: MessageContext,
-    environment: RuntimeEnvironment,
-    makers: &ServiceMakers,
-) -> RuntimeResult<ServiceInfrastructure> {
-    let maker_group_context = context.child();
-    let (maker_error_sender, maker_error_receiver) = mpsc::channel::<RuntimeError>();
-    let order_events_data_source_future = infrastructure_maker_future!(
-        makers.order_events_data_source, maker_group_context, environment,
-        kafka_connector_config(&environment, crate::internal::config::ORDER_EVENTS_CONNECTOR_ID)?, maker_group_context, maker_error_sender
-    );
-    let local_cron_data_source_future = infrastructure_maker_future!(
-        makers.local_cron_data_source, maker_group_context, environment,
-        cron_connector_config(&environment, crate::internal::config::LOCAL_CRON_CONNECTOR_ID)?, maker_group_context, maker_error_sender
-    );
-    let mut order_events_data_source = None;
-    let mut local_cron_data_source = None;
-    let maker_futures: Vec<Pin<Box<dyn Future<Output = ()> + Send + '_>>> = vec![
-        Box::pin(async { order_events_data_source = order_events_data_source_future.await; }),
-        Box::pin(async { local_cron_data_source = local_cron_data_source_future.await; }),
-    ];
-    futures_util::future::join_all(maker_futures).await;
-    // Successful makers retain this scope until their owner is cancelled.
-    drop(maker_error_sender);
-    if let Ok(error) = maker_error_receiver.try_recv() {
-        return Err(error);
+    pub async fn init_infrastructure(
+        context: MessageContext,
+        environment: RuntimeEnvironment,
+        makers: &ServiceMakers,
+    ) -> RuntimeResult<ServiceInfrastructure> {
+        let maker_group_context = context.child();
+        let (maker_error_sender, maker_error_receiver) = mpsc::channel::<RuntimeError>();
+        let order_events_data_source_future = infrastructure_maker_future!(
+            makers.order_events_data_source,
+            maker_group_context,
+            environment,
+            kafka_connector_config(
+                &environment,
+                crate::internal::config::ORDER_EVENTS_CONNECTOR_ID
+            )?,
+            maker_group_context,
+            maker_error_sender
+        );
+        let local_cron_data_source_future = infrastructure_maker_future!(
+            makers.local_cron_data_source,
+            maker_group_context,
+            environment,
+            cron_connector_config(
+                &environment,
+                crate::internal::config::LOCAL_CRON_CONNECTOR_ID
+            )?,
+            maker_group_context,
+            maker_error_sender
+        );
+        let mut order_events_data_source = None;
+        let mut local_cron_data_source = None;
+        let maker_futures: Vec<Pin<Box<dyn Future<Output = ()> + Send + '_>>> = vec![
+            Box::pin(async {
+                order_events_data_source = order_events_data_source_future.await;
+            }),
+            Box::pin(async {
+                local_cron_data_source = local_cron_data_source_future.await;
+            }),
+        ];
+        futures_util::future::join_all(maker_futures).await;
+        // Successful makers retain this scope until their owner is cancelled.
+        drop(maker_error_sender);
+        if let Ok(error) = maker_error_receiver.try_recv() {
+            return Err(error);
+        }
+        Ok(ServiceInfrastructure {
+            order_events_data_source: order_events_data_source.ok_or_else(|| {
+                RuntimeError::InvalidConfiguration(
+                    "infrastructure maker order_events_data_source failed without an error"
+                        .to_owned(),
+                )
+            })?,
+            local_cron_data_source: local_cron_data_source.ok_or_else(|| {
+                RuntimeError::InvalidConfiguration(
+                    "infrastructure maker local_cron_data_source failed without an error"
+                        .to_owned(),
+                )
+            })?,
+        })
     }
-    Ok(ServiceInfrastructure {
-        order_events_data_source: order_events_data_source.ok_or_else(|| RuntimeError::InvalidConfiguration("infrastructure maker order_events_data_source failed without an error".to_owned()))?,
-        local_cron_data_source: local_cron_data_source.ok_or_else(|| RuntimeError::InvalidConfiguration("infrastructure maker local_cron_data_source failed without an error".to_owned()))?,
-    })
-}
-
-
 }
 
 impl ServiceDataConnectors {
@@ -117,7 +199,11 @@ impl ServiceDataConnectors {
         Ok(())
     }
 
-    pub fn validate_reload(&self, config: &Config, snapshot: &servicelib::runtime::config::RuntimeConfig) -> Result<(), String> {
+    pub fn validate_reload(
+        &self,
+        config: &Config,
+        snapshot: &servicelib::runtime::config::RuntimeConfig,
+    ) -> Result<(), String> {
         let _ = (config, snapshot);
         Ok(())
     }

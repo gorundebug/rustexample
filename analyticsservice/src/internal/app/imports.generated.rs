@@ -2,30 +2,33 @@
 
 #![allow(dead_code, unused_imports)]
 
-pub(super) use std::{future::Future, pin::Pin, sync::{Arc, OnceLock, Weak, mpsc}};
+pub(super) use std::{
+    future::Future,
+    pin::Pin,
+    sync::{Arc, OnceLock, Weak, mpsc},
+};
 
+pub(super) use servicelib::datasink::localsink::make_custom_endpoint_consumer as make_custom_sink_endpoint_consumer;
+pub(super) use servicelib::datasource::cron::{CronDataSource, make_croner_endpoint_consumer};
+pub(super) use servicelib::datasource::kafka::RdkafkaKafkaDataSource;
+pub(super) use servicelib::datasource::localsource::{
+    CustomDataSource, make_custom_endpoint_consumer as make_custom_source_endpoint_consumer,
+};
 pub(super) use servicelib::{
-    MessageContext, Stream,
-    SubStream, CallableSubStream, SubStreamCollector,
-    operators::{InputStream, SinkStream, SinkStreamWithResult, MultiJoinStream, TypedCaseStream, LinkStream},
+    CallableSubStream, MessageContext, Stream, SubStream, SubStreamCollector,
+    operators::{
+        InputStream, LinkStream, MultiJoinStream, SinkStream, SinkStreamWithResult, TypedCaseStream,
+    },
     runtime::{
         config::{
-            ConfigLoader, RuntimeDataConnectorConfig,
-            CronEndpointConfig,
-            CustomEndpointConfig,
-            KafkaEndpointConfig,
-            KafkaDataConnectorConfig,
-            CronDataConnectorConfig,
+            ConfigLoader, CronDataConnectorConfig, CronEndpointConfig, CustomEndpointConfig,
+            KafkaDataConnectorConfig, KafkaEndpointConfig, RuntimeDataConnectorConfig,
         },
-        environment::{RuntimeEnvironment, RuntimeError, RuntimeResult},
         datastruct::KeyValue,
+        environment::{RuntimeEnvironment, RuntimeError, RuntimeResult},
         serviceapp::ServiceApp,
     },
 };
-pub(super) use servicelib::datasource::kafka::RdkafkaKafkaDataSource;
-pub(super) use servicelib::datasource::cron::{CronDataSource, make_croner_endpoint_consumer};
-pub(super) use servicelib::datasource::localsource::{CustomDataSource, make_custom_endpoint_consumer as make_custom_source_endpoint_consumer};
-pub(super) use servicelib::datasink::localsink::make_custom_endpoint_consumer as make_custom_sink_endpoint_consumer;
 
-pub(super) use example_model::model_types::*;
 pub(super) use crate::internal::{config::Config, functions::*, types::*};
+pub(super) use example_model::model_types::*;

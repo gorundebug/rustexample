@@ -10,7 +10,10 @@ use servicelib::runtime::{
 
 use super::imports::*;
 
-pub fn get_serde(value_type: TypeId, environment: &RuntimeEnvironment) -> RuntimeResult<Option<Serializer>> {
+pub fn get_serde(
+    value_type: TypeId,
+    environment: &RuntimeEnvironment,
+) -> RuntimeResult<Option<Serializer>> {
     if let Some(serde) = super::custom_serde::get_custom_serde(value_type, environment)? {
         return Ok(Some(serde));
     }
@@ -20,9 +23,11 @@ pub fn get_serde(value_type: TypeId, environment: &RuntimeEnvironment) -> Runtim
     Ok(None)
 }
 
-
 #[inline(never)]
-fn get_serde_part_0(value_type: TypeId, environment: &RuntimeEnvironment) -> RuntimeResult<Option<Serializer>> {
+fn get_serde_part_0(
+    value_type: TypeId,
+    environment: &RuntimeEnvironment,
+) -> RuntimeResult<Option<Serializer>> {
     if value_type == TypeId::of::<Order>() {
         let serde = crate::internal::serdes::OrderSerde::new();
         return Ok(Some(Serializer::new::<Order>(Arc::new(serde))));

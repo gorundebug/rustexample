@@ -5,9 +5,6 @@
 use super::imports::*;
 use super::service_generated::GeneratedService;
 
-
-
-
 pub struct ServiceServers;
 
 impl ServiceServers {

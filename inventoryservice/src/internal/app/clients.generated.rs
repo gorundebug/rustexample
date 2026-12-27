@@ -4,28 +4,26 @@
 
 use futures_util::{Stream as FuturesStream, StreamExt};
 
-use super::imports::*;
 use super::connectors_generated::ServiceInfrastructure;
+use super::imports::*;
 
-fn grpc_request_stream<T>(receiver: tokio::sync::mpsc::Receiver<T>)
-    -> impl FuturesStream<Item = T> + Send
-where T: Send + 'static {
+fn grpc_request_stream<T>(
+    receiver: tokio::sync::mpsc::Receiver<T>,
+) -> impl FuturesStream<Item = T> + Send
+where
+    T: Send + 'static,
+{
     futures_util::stream::unfold(receiver, |mut receiver| async move {
         receiver.recv().await.map(|value| (value, receiver))
     })
 }
 
-
-
-
-pub struct ServiceClients {
-}
+pub struct ServiceClients {}
 
 impl ServiceClients {
     pub fn init_clients(infrastructure: &ServiceInfrastructure) -> Self {
         let _ = infrastructure;
 
-        Self {
-        }
+        Self {}
     }
 }

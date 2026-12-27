@@ -6,19 +6,24 @@ use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 
-use servicelib::api::{DataConnectorType, DataType, Environment, GrpcMethodType, HTTPMethodType, JoinType, KafkaSaslMechanism, KafkaSecurityProtocol, LogLevel, VisualStyle, ScheduleMissedRunPolicy, ScheduleOverlapPolicy, TypeDefinitionFormat};
+use servicelib::api::{
+    DataConnectorType, DataType, Environment, GrpcMethodType, HTTPMethodType, JoinType,
+    KafkaSaslMechanism, KafkaSecurityProtocol, LogLevel, ScheduleMissedRunPolicy,
+    ScheduleOverlapPolicy, TypeDefinitionFormat, VisualStyle,
+};
 use servicelib::runtime::config::{
-    CallSemantics, Config as ServiceConfigContract, CycleLinkStreamConfig,
-    DelayStreamConfig, FilterStreamConfig, FlatMapIterableStreamConfig,
-    FlatMapStreamConfig, InputStreamConfig, JoinStreamConfig, KeyByStreamConfig,
-    LinkConfig, MapStreamConfig, MergeStreamConfig, MultiJoinStreamConfig,
-    ModuleConfig, PoolConfig, ProcessStreamConfig, RuntimeDataConnectorConfig,
-    RuntimeEndpointConfig, RuntimeStreamConfig, ServiceConfig, SinkStreamConfig, QueryStreamConfig,
-    SplitStreamConfig, StreamConfig, WhenStreamConfig, CaseStreamConfig, SubStreamConfig,
-    TypeConfig, HttpDataConnectorConfig, GrpcDataConnectorConfig, KafkaDataConnectorConfig,
-    CronDataConnectorConfig, NatsDataConnectorConfig, NatsEndpointConfig,
-    CustomDataConnectorConfig, HttpEndpointConfig, GrpcEndpointConfig, KafkaEndpointConfig,
-    S3AWSDataConnectorConfig, S3QueryEndpointConfig, S3QueryOperation, CustomEndpointConfig, CronEndpointConfig, QueryEndpointConfig, PostgreSQLQueryOperation, PostgreSQLSQLxDataConnectorConfig,
+    CallSemantics, CaseStreamConfig, Config as ServiceConfigContract, CronDataConnectorConfig,
+    CronEndpointConfig, CustomDataConnectorConfig, CustomEndpointConfig, CycleLinkStreamConfig,
+    DelayStreamConfig, FilterStreamConfig, FlatMapIterableStreamConfig, FlatMapStreamConfig,
+    GrpcDataConnectorConfig, GrpcEndpointConfig, HttpDataConnectorConfig, HttpEndpointConfig,
+    InputStreamConfig, JoinStreamConfig, KafkaDataConnectorConfig, KafkaEndpointConfig,
+    KeyByStreamConfig, LinkConfig, MapStreamConfig, MergeStreamConfig, ModuleConfig,
+    MultiJoinStreamConfig, NatsDataConnectorConfig, NatsEndpointConfig, PoolConfig,
+    PostgreSQLQueryOperation, PostgreSQLSQLxDataConnectorConfig, ProcessStreamConfig,
+    QueryEndpointConfig, QueryStreamConfig, RuntimeDataConnectorConfig, RuntimeEndpointConfig,
+    RuntimeStreamConfig, S3AWSDataConnectorConfig, S3QueryEndpointConfig, S3QueryOperation,
+    ServiceConfig, SinkStreamConfig, SplitStreamConfig, StreamConfig, SubStreamConfig, TypeConfig,
+    WhenStreamConfig,
 };
 
 use super::custom::CustomConfig;
@@ -84,7 +89,9 @@ impl<'de> Deserialize<'de> for StreamConfigField {
 
             fn visit_u64<E: serde::de::Error>(self, value: u64) -> Result<Self::Value, E> {
                 match usize::try_from(value) {
-                    Ok(index) if index < STREAM_CONFIG_FIELDS.len() => Ok(StreamConfigField(Some(index))),
+                    Ok(index) if index < STREAM_CONFIG_FIELDS.len() => {
+                        Ok(StreamConfigField(Some(index)))
+                    }
                     _ => Err(E::invalid_value(
                         serde::de::Unexpected::Unsigned(value),
                         &"field index 0 <= i < 4",
@@ -113,7 +120,9 @@ impl<'de> serde::de::Visitor<'de> for StreamsVisitor<'_> {
         while let Some(StreamConfigField(index)) = map.next_key::<StreamConfigField>()? {
             if let Some(index) = index {
                 if seen[index] {
-                    return Err(serde::de::Error::duplicate_field(STREAM_CONFIG_FIELDS[index]));
+                    return Err(serde::de::Error::duplicate_field(
+                        STREAM_CONFIG_FIELDS[index],
+                    ));
                 }
                 seen[index] = true;
                 self.target.read_stream_map_field(index, &mut map)?;
@@ -136,7 +145,11 @@ impl<'de> Deserialize<'de> for Streams {
     fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         let mut result = Self::default();
         deserializer.deserialize_struct(
-            "Streams", STREAM_CONFIG_FIELDS, StreamsVisitor { target: &mut result },
+            "Streams",
+            STREAM_CONFIG_FIELDS,
+            StreamsVisitor {
+                target: &mut result,
+            },
         )?;
         Ok(result)
     }
@@ -145,7 +158,9 @@ impl<'de> Deserialize<'de> for Streams {
 impl Streams {
     #[inline(never)]
     fn read_stream_map_field<'de, M: serde::de::MapAccess<'de>>(
-        &mut self, index: usize, map: &mut M,
+        &mut self,
+        index: usize,
+        map: &mut M,
     ) -> Result<(), M::Error> {
         match index / 32 {
             0 => self.read_stream_map_part_0(index, map),
@@ -154,7 +169,9 @@ impl Streams {
     }
     #[inline(never)]
     fn read_stream_map_part_0<'de, M: serde::de::MapAccess<'de>>(
-        &mut self, index: usize, map: &mut M,
+        &mut self,
+        index: usize,
+        map: &mut M,
     ) -> Result<(), M::Error> {
         match index {
             0 => self.get_inventory_item_data = map.next_value::<ProcessStreamConfig>()?,
@@ -168,7 +185,8 @@ impl Streams {
 
     #[inline(never)]
     fn read_stream_seq_part_0<'de, S: serde::de::SeqAccess<'de>>(
-        &mut self, seq: &mut S,
+        &mut self,
+        seq: &mut S,
     ) -> Result<(), S::Error> {
         if let Some(value) = seq.next_element::<ProcessStreamConfig>()? {
             self.get_inventory_item_data = value;
@@ -189,30 +207,72 @@ impl Streams {
 impl Default for Streams {
     fn default() -> Self {
         Self {
-            get_inventory_item_data: ProcessStreamConfig { stream: StreamConfig::new(GET_INVENTORY_ITEM_DATA_STREAM_ID, "Get Inventory Item Data").with_graph(
-    INVENTORY_SERVICE_ID, PROCESS_INVENTORY_ITEM_STREAM_ID, [],
-    Some("OrderItemResult"),
-    None::<String>,
-    527_f64, -562_f64,
-).with_pipeline("inventoryItem"), visual_style: Some(VisualStyle::Admit) },
-            map_inventory_item_error: MapStreamConfig::from(StreamConfig::new(MAP_INVENTORY_ITEM_ERROR_STREAM_ID, "Map Inventory Item Error").with_graph(
-    INVENTORY_SERVICE_ID, -GET_INVENTORY_ITEM_DATA_STREAM_ID, [],
-    Some("OrderItemResult"),
-    None::<String>,
-    733_f64, -263_f64,
-).with_pipeline("inventoryItem")),
-            merge_inventory_result: MergeStreamConfig::from(StreamConfig::new(MERGE_INVENTORY_RESULT_STREAM_ID, "Merge Inventory Result").with_graph(
-    INVENTORY_SERVICE_ID, 0, [GET_INVENTORY_ITEM_DATA_STREAM_ID, MAP_INVENTORY_ITEM_ERROR_STREAM_ID],
-    None::<String>,
-    None::<String>,
-    542_f64, 33_f64,
-).with_pipeline("inventoryItem")),
-            process_inventory_item: InputStreamConfig { stream: StreamConfig::new(PROCESS_INVENTORY_ITEM_STREAM_ID, "Process Inventory Item").with_graph(
-    INVENTORY_SERVICE_ID, MERGE_INVENTORY_RESULT_STREAM_ID, [],
-    Some("OrderItem"),
-    None::<String>,
-    250_f64, -400_f64,
-).with_pipeline("inventoryItem"), endpoint_id: PROCESS_ORDER_ITEM_ENDPOINT_ID },
+            get_inventory_item_data: ProcessStreamConfig {
+                stream: StreamConfig::new(
+                    GET_INVENTORY_ITEM_DATA_STREAM_ID,
+                    "Get Inventory Item Data",
+                )
+                .with_graph(
+                    INVENTORY_SERVICE_ID,
+                    PROCESS_INVENTORY_ITEM_STREAM_ID,
+                    [],
+                    Some("OrderItemResult"),
+                    None::<String>,
+                    527_f64,
+                    -562_f64,
+                )
+                .with_pipeline("inventoryItem"),
+                visual_style: Some(VisualStyle::Admit),
+            },
+            map_inventory_item_error: MapStreamConfig::from(
+                StreamConfig::new(
+                    MAP_INVENTORY_ITEM_ERROR_STREAM_ID,
+                    "Map Inventory Item Error",
+                )
+                .with_graph(
+                    INVENTORY_SERVICE_ID,
+                    -GET_INVENTORY_ITEM_DATA_STREAM_ID,
+                    [],
+                    Some("OrderItemResult"),
+                    None::<String>,
+                    733_f64,
+                    -263_f64,
+                )
+                .with_pipeline("inventoryItem"),
+            ),
+            merge_inventory_result: MergeStreamConfig::from(
+                StreamConfig::new(MERGE_INVENTORY_RESULT_STREAM_ID, "Merge Inventory Result")
+                    .with_graph(
+                        INVENTORY_SERVICE_ID,
+                        0,
+                        [
+                            GET_INVENTORY_ITEM_DATA_STREAM_ID,
+                            MAP_INVENTORY_ITEM_ERROR_STREAM_ID,
+                        ],
+                        None::<String>,
+                        None::<String>,
+                        542_f64,
+                        33_f64,
+                    )
+                    .with_pipeline("inventoryItem"),
+            ),
+            process_inventory_item: InputStreamConfig {
+                stream: StreamConfig::new(
+                    PROCESS_INVENTORY_ITEM_STREAM_ID,
+                    "Process Inventory Item",
+                )
+                .with_graph(
+                    INVENTORY_SERVICE_ID,
+                    MERGE_INVENTORY_RESULT_STREAM_ID,
+                    [],
+                    Some("OrderItem"),
+                    None::<String>,
+                    250_f64,
+                    -400_f64,
+                )
+                .with_pipeline("inventoryItem"),
+                endpoint_id: PROCESS_ORDER_ITEM_ENDPOINT_ID,
+            },
         }
     }
 }
@@ -237,8 +297,11 @@ pub struct Endpoints {
 impl Default for Endpoints {
     fn default() -> Self {
         Self {
-            process_order_item: GrpcEndpointConfig { properties: Default::default(),
-                id: PROCESS_ORDER_ITEM_ENDPOINT_ID, name: "Process Order Item".to_owned(), id_data_connector: INVENTORY_SERVICE_API_CONNECTOR_ID,
+            process_order_item: GrpcEndpointConfig {
+                properties: Default::default(),
+                id: PROCESS_ORDER_ITEM_ENDPOINT_ID,
+                name: "Process Order Item".to_owned(),
+                id_data_connector: INVENTORY_SERVICE_API_CONNECTOR_ID,
                 tracing_enabled: false,
                 grpc_method_type: GrpcMethodType::NoStreaming,
             },
@@ -248,9 +311,7 @@ impl Default for Endpoints {
 
 impl Endpoints {
     fn runtime_configs(&self) -> Vec<RuntimeEndpointConfig> {
-        vec![
-            self.process_order_item.clone().into(),
-        ]
+        vec![self.process_order_item.clone().into()]
     }
 }
 
@@ -295,7 +356,11 @@ impl Default for Config {
 }
 
 impl Config {
-    fn record_properties(&self, section: &str, name: &str) -> servicelib::runtime::config::Properties {
+    fn record_properties(
+        &self,
+        section: &str,
+        name: &str,
+    ) -> servicelib::runtime::config::Properties {
         // YAML record keys are model identifiers, not display names.
         let key = match (section, name) {
             ("services", "Inventory Service") => "inventoryService",
@@ -309,8 +374,10 @@ impl Config {
             ("types", "OrderItemResult") => "orderItemResult",
             _ => name,
         };
-        self.properties.object(section).expect("configuration section validated")
-            .and_then(|records|records.object(key).expect("configuration record validated"))
+        self.properties
+            .object(section)
+            .expect("configuration section validated")
+            .and_then(|records| records.object(key).expect("configuration record validated"))
             .unwrap_or_default()
     }
     pub fn service(&self) -> ServiceConfig {
@@ -343,12 +410,26 @@ impl Config {
 }
 
 impl ServiceConfigContract for Config {
-    fn properties(&self) -> servicelib::runtime::config::Properties { self.properties.clone() }
+    fn properties(&self) -> servicelib::runtime::config::Properties {
+        self.properties.clone()
+    }
     fn apply_environment(&mut self) -> Result<(), String> {
-        apply_usize("INVENTORY_PRIORITY_WORKERS_EXECUTORS_COUNT", &mut self.inventory_priority_workers_executors_count)?;
-        apply_string("INVENTORY_SERVICE_API_ADDRESS", &mut self.inventory_service_api_address);
-        apply_usize("INVENTORY_SERVICE_API_CONNECTIONS_COUNT", &mut self.inventory_service_api_connections_count)?;
-        apply_u64("INVENTORY_SERVICE_DEFAULT_GRPC_TIMEOUT", &mut self.request_timeout_ms)?;
+        apply_usize(
+            "INVENTORY_PRIORITY_WORKERS_EXECUTORS_COUNT",
+            &mut self.inventory_priority_workers_executors_count,
+        )?;
+        apply_string(
+            "INVENTORY_SERVICE_API_ADDRESS",
+            &mut self.inventory_service_api_address,
+        );
+        apply_usize(
+            "INVENTORY_SERVICE_API_CONNECTIONS_COUNT",
+            &mut self.inventory_service_api_connections_count,
+        )?;
+        apply_u64(
+            "INVENTORY_SERVICE_DEFAULT_GRPC_TIMEOUT",
+            &mut self.request_timeout_ms,
+        )?;
         apply_string("INVENTORY_SERVICE_ENVIRONMENT", &mut self.environment);
         apply_string("INVENTORY_SERVICE_GRPC_HOST", &mut self.grpc_host);
         apply_port("INVENTORY_SERVICE_GRPC_PORT", &mut self.grpc_port)?;
@@ -357,9 +438,18 @@ impl ServiceConfigContract for Config {
         self.custom.apply_environment()
     }
     fn validate(&self) -> Result<(), String> {
-        for section in ["services", "dataConnectors", "pools", "links", "modules", "types"] {
-            if let Some(records) = self.properties.object(section).map_err(|e|e.to_string())? {
-                for name in records.keys() { records.object(name).map_err(|e|e.to_string())?; }
+        for section in [
+            "services",
+            "dataConnectors",
+            "pools",
+            "links",
+            "modules",
+            "types",
+        ] {
+            if let Some(records) = self.properties.object(section).map_err(|e| e.to_string())? {
+                for name in records.keys() {
+                    records.object(name).map_err(|e| e.to_string())?;
+                }
             }
         }
 
@@ -380,14 +470,19 @@ impl ServiceConfigContract for Config {
     fn services(&self) -> Vec<ServiceConfig> {
         vec![self.service()]
     }
-    fn streams(&self) -> Vec<RuntimeStreamConfig> { self.streams.runtime_configs() }
+    fn streams(&self) -> Vec<RuntimeStreamConfig> {
+        self.streams.runtime_configs()
+    }
     fn data_connectors(&self) -> Vec<RuntimeDataConnectorConfig> {
         let mut records: Vec<RuntimeDataConnectorConfig> = vec![
-            GrpcDataConnectorConfig { properties: Default::default(),
-                id: INVENTORY_SERVICE_API_CONNECTOR_ID, name: "Inventory Service API".to_owned(),
+            GrpcDataConnectorConfig {
+                properties: Default::default(),
+                id: INVENTORY_SERVICE_API_CONNECTOR_ID,
+                name: "Inventory Service API".to_owned(),
                 address: self.inventory_service_api_address.clone(),
                 connections_count: self.inventory_service_api_connections_count,
-            }.into(),
+            }
+            .into(),
         ];
         for record in &mut records {
             let properties = self.record_properties("dataConnectors", record.name());
@@ -399,9 +494,12 @@ impl ServiceConfigContract for Config {
         self.endpoints.runtime_configs()
     }
     fn pools(&self) -> Vec<PoolConfig> {
-        let mut records: Vec<PoolConfig> = vec![
-            PoolConfig { properties: Default::default(), name: "Inventory Priority Workers".to_owned(), executors_count: self.inventory_priority_workers_executors_count, queue_capacity: 0 },
-        ];
+        let mut records: Vec<PoolConfig> = vec![PoolConfig {
+            properties: Default::default(),
+            name: "Inventory Priority Workers".to_owned(),
+            executors_count: self.inventory_priority_workers_executors_count,
+            queue_capacity: 0,
+        }];
         for record in &mut records {
             record.set_properties_from(&self.record_properties("pools", &record.name));
         }
@@ -409,23 +507,47 @@ impl ServiceConfigContract for Config {
     }
     fn links(&self) -> Vec<LinkConfig> {
         vec![
-            { let mut record = LinkConfig { properties: Default::default(),
-                from: GET_INVENTORY_ITEM_DATA_STREAM_ID, to: MERGE_INVENTORY_RESULT_STREAM_ID,
-                call_semantics: CallSemantics::FunctionCall,
-                order: 0,
-            }; record.set_properties_from(&self.record_properties("links", "73To76")); record },
-            { let mut record = LinkConfig { properties: Default::default(),
-                from: PROCESS_INVENTORY_ITEM_STREAM_ID, to: GET_INVENTORY_ITEM_DATA_STREAM_ID,
-                call_semantics: CallSemantics::FunctionCall,
-                order: 0,
-            }; record.set_properties_from(&self.record_properties("links", "77To73")); record },
+            {
+                let mut record = LinkConfig {
+                    properties: Default::default(),
+                    from: GET_INVENTORY_ITEM_DATA_STREAM_ID,
+                    to: MERGE_INVENTORY_RESULT_STREAM_ID,
+                    call_semantics: CallSemantics::FunctionCall,
+                    order: 0,
+                };
+                record.set_properties_from(&self.record_properties("links", "73To76"));
+                record
+            },
+            {
+                let mut record = LinkConfig {
+                    properties: Default::default(),
+                    from: PROCESS_INVENTORY_ITEM_STREAM_ID,
+                    to: GET_INVENTORY_ITEM_DATA_STREAM_ID,
+                    call_semantics: CallSemantics::FunctionCall,
+                    order: 0,
+                };
+                record.set_properties_from(&self.record_properties("links", "77To73"));
+                record
+            },
         ]
     }
     fn modules(&self) -> Vec<ModuleConfig> {
         let mut records: Vec<ModuleConfig> = vec![
-            ModuleConfig { name: "inventory_service_api".to_owned(), path: "github.com/gorundebug/rustexample-inventory-service-api".to_owned(), properties: Default::default() },
-            ModuleConfig { name: "model".to_owned(), path: "github.com/gorundebug/rustexample-model".to_owned(), properties: Default::default() },
-            ModuleConfig { name: "order_service_api".to_owned(), path: "github.com/gorundebug/rustexample-order-service-api".to_owned(), properties: Default::default() },
+            ModuleConfig {
+                name: "inventory_service_api".to_owned(),
+                path: "github.com/gorundebug/rustexample-inventory-service-api".to_owned(),
+                properties: Default::default(),
+            },
+            ModuleConfig {
+                name: "model".to_owned(),
+                path: "github.com/gorundebug/rustexample-model".to_owned(),
+                properties: Default::default(),
+            },
+            ModuleConfig {
+                name: "order_service_api".to_owned(),
+                path: "github.com/gorundebug/rustexample-order-service-api".to_owned(),
+                properties: Default::default(),
+            },
         ];
         for record in &mut records {
             record.set_properties_from(&self.record_properties("modules", &record.name));
@@ -435,28 +557,49 @@ impl ServiceConfigContract for Config {
     fn types(&self) -> Vec<TypeConfig> {
         let mut records: Vec<TypeConfig> = vec![
             TypeConfig {
-                name: "InventoryFailure".to_owned(), data_type: DataType::Struct,
-                type_definition: "InventoryFailure".to_owned(), type_import: "crate::internal::types::inventory_failure".to_owned(),
-                value_type: "".to_owned(), key_type: "".to_owned(),
-                package: "".to_owned(), module: "".to_owned(),
-                definition_format: TypeDefinitionFormat::Native, public_type: false,
-                transfer_by_value: false, use_alias: false, properties: Default::default(),
+                name: "InventoryFailure".to_owned(),
+                data_type: DataType::Struct,
+                type_definition: "InventoryFailure".to_owned(),
+                type_import: "crate::internal::types::inventory_failure".to_owned(),
+                value_type: "".to_owned(),
+                key_type: "".to_owned(),
+                package: "".to_owned(),
+                module: "".to_owned(),
+                definition_format: TypeDefinitionFormat::Native,
+                public_type: false,
+                transfer_by_value: false,
+                use_alias: false,
+                properties: Default::default(),
             },
             TypeConfig {
-                name: "OrderItem".to_owned(), data_type: DataType::Struct,
-                type_definition: "OrderItem".to_owned(), type_import: "example_model::model_types::order_item".to_owned(),
-                value_type: "".to_owned(), key_type: "".to_owned(),
-                package: "".to_owned(), module: "model".to_owned(),
-                definition_format: TypeDefinitionFormat::Native, public_type: false,
-                transfer_by_value: false, use_alias: false, properties: Default::default(),
+                name: "OrderItem".to_owned(),
+                data_type: DataType::Struct,
+                type_definition: "OrderItem".to_owned(),
+                type_import: "example_model::model_types::order_item".to_owned(),
+                value_type: "".to_owned(),
+                key_type: "".to_owned(),
+                package: "".to_owned(),
+                module: "model".to_owned(),
+                definition_format: TypeDefinitionFormat::Native,
+                public_type: false,
+                transfer_by_value: false,
+                use_alias: false,
+                properties: Default::default(),
             },
             TypeConfig {
-                name: "OrderItemResult".to_owned(), data_type: DataType::Struct,
-                type_definition: "OrderItemResult".to_owned(), type_import: "example_model::model_types::order_item_result".to_owned(),
-                value_type: "".to_owned(), key_type: "".to_owned(),
-                package: "".to_owned(), module: "model".to_owned(),
-                definition_format: TypeDefinitionFormat::Native, public_type: false,
-                transfer_by_value: false, use_alias: false, properties: Default::default(),
+                name: "OrderItemResult".to_owned(),
+                data_type: DataType::Struct,
+                type_definition: "OrderItemResult".to_owned(),
+                type_import: "example_model::model_types::order_item_result".to_owned(),
+                value_type: "".to_owned(),
+                key_type: "".to_owned(),
+                package: "".to_owned(),
+                module: "model".to_owned(),
+                definition_format: TypeDefinitionFormat::Native,
+                public_type: false,
+                transfer_by_value: false,
+                use_alias: false,
+                properties: Default::default(),
             },
         ];
         for record in &mut records {
@@ -555,7 +698,8 @@ fn parse_environment(value: &str) -> Result<Environment, String> {
 
 fn apply_servers(name: &str, value: &mut Vec<String>) -> Result<(), String> {
     if let Ok(raw) = std::env::var(name) {
-        *value = serde_json::from_str(&raw).map_err(|_| format!("{name} must be a JSON string array"))?;
+        *value = serde_json::from_str(&raw)
+            .map_err(|_| format!("{name} must be a JSON string array"))?;
     }
     Ok(())
 }
