@@ -12,6 +12,8 @@ use servicelib::{
 
 use crate::internal::types::AnalyticsResult;
 
+/// Accept only the two-way join results with key high-value and total 30 or key standard and
+/// total 3; return an error for any other result.
 #[derive(Clone, Default)]
 pub struct JoinedAnalyticsSink;
 #[async_trait]
@@ -71,39 +73,37 @@ mod tests {
     #[tokio::test]
     async fn validates_expected_result() {
         let stream = stream();
-        let good = AnalyticsResult {
-            key: "high-value".into(),
-            total: 30,
-            kind: "join".into(),
-        };
-        let bad = AnalyticsResult {
-            key: "high-value".into(),
-            total: 31,
-            kind: "join".into(),
+        let joined = |key: &str, total, kind: &str| AnalyticsResult {
+            key: key.into(),
+            total,
+            kind: kind.into(),
         };
         let (ctx, mut state) = JoinedAnalyticsSink
             .begin_request(context(), &stream)
             .await
             .unwrap();
         assert_eq!(ctx.stream_id(), Some("request-1"));
-        let result = JoinedAnalyticsSink
-            .consume_message(
-                ctx.clone(),
-                &stream,
-                &mut state,
-                Payload::new(good),
-                &stream,
-            )
-            .await;
-        assert!(result.is_ok());
-        assert!(
-            JoinedAnalyticsSink
-                .consume_message(ctx.clone(), &stream, &mut state, Payload::new(bad), &stream)
-                .await
-                .is_err()
-        );
+        for (value, accepted) in [
+            (joined("high-value", 30, "join"), true),
+            (joined("standard", 3, "join"), true),
+            (joined("high-value", 31, "join"), false),
+            (joined("standard", 30, "join"), false),
+            (joined("other", 3, "join"), false),
+            (joined("standard", 3, "multi"), false),
+        ] {
+            let result = JoinedAnalyticsSink
+                .consume_message(
+                    ctx.clone(),
+                    &stream,
+                    &mut state,
+                    Payload::new(value),
+                    &stream,
+                )
+                .await;
+            assert_eq!(result.is_ok(), accepted);
+        }
         JoinedAnalyticsSink
-            .end_request(ctx, &stream, &result, state)
+            .end_request(ctx, &stream, &Ok(()), state)
             .await;
     }
 }

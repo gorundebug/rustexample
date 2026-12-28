@@ -10,6 +10,7 @@ use servicelib::{
 
 use crate::internal::types::{AnalyticsEvent, AnalyticsResult};
 
+/// Combine matching order, payment, and shipment analytics events.
 #[derive(Clone, Default)]
 pub struct MultiJoinAnalyticsEvents;
 impl MultiJoinFunction<String, AnalyticsResult> for MultiJoinAnalyticsEvents {
@@ -22,7 +23,11 @@ impl MultiJoinFunction<String, AnalyticsResult> for MultiJoinAnalyticsEvents {
         out: &impl servicelib::runtime::collector::Collect<AnalyticsResult>,
         error: Option<servicelib::runtime::environment::RuntimeError>,
     ) -> bool {
-        if error.is_some() {
+        if let Some(error) = error {
+            tracing::error!(
+                error = &error as &(dyn std::error::Error + 'static),
+                "join of analytics events failed"
+            );
             return false;
         }
         if values.len() != 3 {
@@ -113,5 +118,30 @@ mod tests {
             (&results[0].key[..], results[0].total, &results[0].kind[..]),
             ("order-1", 60, "multi")
         );
+    }
+
+    #[tokio::test]
+    async fn logs_a_storage_failure_and_emits_nothing() {
+        let out = Recording::default();
+        let errors = RecordedErrors::default();
+        let _subscriber = tracing::subscriber::set_default(errors.clone());
+        let failure = servicelib::runtime::environment::RuntimeError::InvalidConfiguration(
+            "join storage is unavailable".into(),
+        );
+        let expected = failure.to_string();
+        assert!(
+            !MultiJoinAnalyticsEvents
+                .multi_join(
+                    context(),
+                    &stream(),
+                    "order-1".into(),
+                    vec![],
+                    &out,
+                    Some(failure)
+                )
+                .await
+        );
+        assert!(out.take().is_empty());
+        assert_eq!(errors.take(), [expected]);
     }
 }

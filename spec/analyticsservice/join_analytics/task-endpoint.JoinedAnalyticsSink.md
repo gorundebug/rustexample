@@ -14,7 +14,7 @@ Paths and commands below are relative to the generated project root.
 
 ## Behaviour
 
-Validate the result of the two-way analytics join.
+Accept only the two-way join results with key high-value and total 30 or key standard and total 3; return an error for any other result.
 
 
 
@@ -33,7 +33,10 @@ Validate the result of the two-way analytics join.
 - [x] Implement the Rust function without changing its generated trait contract
 - [x] Preserve `MessageContext` and await collector, sender and result operations
 - [x] Add meaningful `#[cfg(test)]` coverage in the user-owned function module
-- [ ] Run `make test`
+- [x] Run `make test`
+- [x] Find the existing tests of this function and of the code you change; update those whose behaviour changed and delete those of removed behaviour
+- [x] Implement meaningful assertions for this function in an existing test file that fits, or in a new one
+- [x] If the function works with a database, broker, storage or another service, cover that with an integration test and run `make integration-test`
 - [x] Re-read this checklist
 - [x] Answer the current review units via `make architecture-check ARCHITECTURE_CHECK_ARGS="--review-queue --task analyticsservice/rust/endpoint/JoinedAnalyticsSink/sink"` and record answers through the checker (task ledger `review-endpoint.JoinedAnalyticsSink.md`, model ledgers per subject)
 - [x] Append to `spec/progress.md`: `- [x] analyticsservice/join_analytics/task-endpoint.JoinedAnalyticsSink.md — JoinedAnalyticsSink — Rust — done`

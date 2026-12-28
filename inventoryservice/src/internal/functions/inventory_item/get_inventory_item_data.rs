@@ -15,6 +15,11 @@ use servicelib::{
 use crate::internal::types::InventoryFailure;
 use example_model::types::{OrderItem, OrderItemResult};
 
+/// Reserve the requested quantity without allowing concurrent orders to overdraw stock.
+/// On success, return CONFIRMED with the requested quantity available. Otherwise return
+/// OUT_OF_STOCK with the current available quantity.
+/// Preserve the order and item identity, requested quantity, and unit price.
+/// The example starts with SKU-001: 100, SKU-002: 50, and SKU-003: 25.
 pub struct GetInventoryItemData {
     stock: HashMap<String, AtomicI32>,
 }
@@ -123,6 +128,8 @@ mod tests {
         assert_eq!(results.len(), 1);
         assert_eq!(results[0].order_id, item.order_id);
         assert_eq!(results[0].item_id, item.item_id);
+        assert_eq!(results[0].sku, item.sku);
+        assert_eq!(results[0].requested_qty, 20);
         assert_eq!(results[0].unit_price, item.unit_price);
         assert_eq!(results[0].available_qty, 20);
         assert!(results[0].reserved);
@@ -160,5 +167,29 @@ mod tests {
             }
         });
         assert_eq!(stock.load(Ordering::Relaxed), 0);
+    }
+
+    #[tokio::test]
+    async fn starts_with_the_documented_stock() {
+        let function = GetInventoryItemData::default();
+        for (sku, stock) in [
+            ("SKU-001", 100),
+            ("SKU-002", 50),
+            ("SKU-003", 25),
+            ("UNKNOWN", 0),
+        ] {
+            let output = Recording::<OrderItemResult>::default();
+            let error = Recording::<InventoryFailure>::default();
+            let item = OrderItem {
+                sku: sku.into(),
+                quantity: stock + 1,
+                ..Default::default()
+            };
+            function
+                .process(context(), &stream(), &item, &output, &error)
+                .await;
+            assert!(output.take().is_empty());
+            assert_eq!(error.take()[0].available_qty, stock, "{sku}");
+        }
     }
 }

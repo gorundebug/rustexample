@@ -10,6 +10,8 @@ use servicelib::{
 use crate::internal::types::Order;
 use example_model::types::OrderItem;
 
+/// Emit every order item independently for inventory processing.
+/// Preserve each item's data and assign the parent order ID.
 #[derive(Default)]
 pub struct ProcessOrderItems;
 
@@ -85,6 +87,12 @@ mod tests {
             (&results[0].item_id[..], &results[1].item_id[..]),
             ("item-1", "item-2")
         );
+        for (item, source) in results.iter().zip(&input.items) {
+            assert_eq!(
+                (&item.sku[..], item.quantity, item.unit_price),
+                (&source.sku[..], source.quantity, source.unit_price)
+            );
+        }
         assert_eq!(input.items[0].order_id, "old");
     }
 }

@@ -10,6 +10,7 @@ use servicelib::{
 
 use crate::internal::types::AnalyticsEvent;
 
+/// Key the order analytics event by correlation key.
 #[derive(Clone, Default)]
 pub struct KeyOrdersForJoin;
 

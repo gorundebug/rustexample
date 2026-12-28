@@ -8,6 +8,12 @@ use servicelib::{
 
 use example_model::types::OrderProcessed;
 
+/// Exchange at-least-once OrderProcessed events keyed by order ID for partitioning. Include a
+/// stable event ID so consumers can recognize redelivery of the same result.
+/// Producers include the final status, processing time, total and confirmed item counts, and a
+/// failure reason for unsuccessful orders.
+/// Consumers decode the event and mark its Kafka message processed only after the pipeline
+/// handles it successfully.
 #[derive(Default)]
 pub struct OrderProcessedEndpointSink;
 
@@ -32,9 +38,7 @@ impl EndpointHandler<(), OrderProcessed, String, String> for OrderProcessedEndpo
         let (key, body) = encode_event(&value)?;
         message.key = Some(key);
         message.value = body;
-        message.send(|_partition, _offset, error| {
-            error.map_or_else(String::new, |error| error.to_string())
-        });
+        message.send(|_partition, _offset, error| delivery_result(error));
         Ok(())
     }
 
@@ -56,6 +60,19 @@ fn encode_event(event: &OrderProcessed) -> serde_json::Result<(Vec<u8>, Vec<u8>)
     ))
 }
 
+/// An empty text means that Kafka accepted the event.
+fn delivery_result(error: Option<Box<dyn std::error::Error + Send + Sync>>) -> String {
+    let Some(error) = error else {
+        return String::new();
+    };
+    // The result carries only text, so the log keeps the complete cause.
+    tracing::error!(
+        error = error.as_ref() as &(dyn std::error::Error + 'static),
+        "order processed event delivery failed"
+    );
+    error.to_string()
+}
+
 #[derive(Default)]
 pub struct OrderProcessedEndpointSinkDependencies {}
 
@@ -71,6 +88,7 @@ pub async fn make_order_processed_endpoint_sink(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::internal::functions::test_support::RecordedErrors;
 
     #[test]
     fn encodes_event_with_order_id_as_partition_key() {
@@ -99,5 +117,18 @@ mod tests {
                 "event_id": "event-1",
             })
         );
+    }
+
+    #[test]
+    fn reports_a_failed_delivery() {
+        let logged = RecordedErrors::default();
+        let _guard = tracing::subscriber::set_default(logged.clone());
+        assert_eq!(
+            delivery_result(Some("broker unavailable".into())),
+            "broker unavailable"
+        );
+        assert_eq!(logged.take(), ["broker unavailable"]);
+        assert_eq!(delivery_result(None), "");
+        assert!(logged.take().is_empty());
     }
 }

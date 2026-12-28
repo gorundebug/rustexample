@@ -10,6 +10,7 @@ use servicelib::{
 
 use crate::internal::types::AnalyticsEvent;
 
+/// Key the shipment analytics event for the multi-way join.
 #[derive(Clone, Default)]
 pub struct KeyShipmentsForMultiJoin;
 impl KeyByFunction<AnalyticsEvent, String, AnalyticsEvent> for KeyShipmentsForMultiJoin {

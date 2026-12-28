@@ -12,6 +12,8 @@ use servicelib::{
 
 use crate::internal::types::AnalyticsResult;
 
+/// Accept only the multi-way join result with key standard and total 6; return an error for any
+/// other result.
 #[derive(Clone, Default)]
 pub struct StandardAnalyticsSink;
 #[async_trait]

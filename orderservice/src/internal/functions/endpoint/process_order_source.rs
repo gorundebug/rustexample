@@ -1,10 +1,4 @@
-use std::{
-    sync::{
-        Arc,
-        atomic::{AtomicU64, Ordering},
-    },
-    time::Duration,
-};
+use std::{sync::Arc, time::Duration};
 
 use async_trait::async_trait;
 use axum::http::{HeaderValue, StatusCode, header::CONTENT_TYPE};
@@ -29,10 +23,20 @@ use order_service_api::models::{
     ProcessOrderRequest, ProcessOrderResponse, ProcessOrderResponseItem,
 };
 
+const ORDER_TIMEOUT: Duration = Duration::from_secs(5);
+
+/// Accept orders with at least one item, unique nonempty item IDs and positive quantities; reject
+/// malformed or invalid requests as client errors.
+/// Redact internal failure details in public item responses.
+/// Reuse X-Request-ID when supplied, otherwise generate an order ID. Preserve customer, item,
+/// price, and X-Trace data, and limit processing to five seconds.
+/// Return one response per order. When all items finish, use CONFIRMED only if every item was
+/// reserved; otherwise use PARTIALLY_CONFIRMED. If the deadline wins, return TIMED_OUT with the
+/// item results received so far.
+/// Calculate the total from processed item prices, falling back to the submitted total when no
+/// item result arrived, and include individual item failures in the response.
 #[derive(Clone)]
-pub struct ProcessOrderSource {
-    timeout_ms: Arc<AtomicU64>,
-}
+pub struct ProcessOrderSource;
 
 pub struct ProcessOrderSourceState {
     order: Arc<Order>,
@@ -41,11 +45,23 @@ pub struct ProcessOrderSourceState {
     response_sent: bool,
 }
 
-impl ProcessOrderSource {
-    pub fn set_timeout_ms(&self, timeout_ms: u64) {
-        self.timeout_ms.store(timeout_ms, Ordering::Release);
-    }
+/// A request body that is not an order.
+#[derive(Debug)]
+struct InvalidBody(serde_json::Error);
 
+impl std::fmt::Display for InvalidBody {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(formatter, "invalid JSON body: {}", self.0)
+    }
+}
+
+impl std::error::Error for InvalidBody {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        Some(&self.0)
+    }
+}
+
+impl ProcessOrderSource {
     fn bad_request(data: &HandlerData, message: &str) -> HandlerError {
         data.set_status(StatusCode::BAD_REQUEST);
         data.set_header(
@@ -74,8 +90,11 @@ impl
         _stream: StreamContext<Order, OrderState, String>,
         data: HandlerData,
     ) -> Result<(MessageContext, ProcessOrderSourceState), HandlerError> {
-        let body: ProcessOrderRequest = serde_json::from_slice(&data.body)
-            .map_err(|error| Self::bad_request(&data, &format!("invalid JSON body: {error}")))?;
+        let body: ProcessOrderRequest = serde_json::from_slice(&data.body).map_err(|error| {
+            let error = InvalidBody(error);
+            Self::bad_request(&data, &error.to_string());
+            HandlerError::from(error)
+        })?;
         if body.items.is_empty() {
             return Err(Self::bad_request(&data, "items must not be empty"));
         }
@@ -132,9 +151,8 @@ impl
             trace_id,
         };
         let expected_items = order.items.len();
-        let timeout = Duration::from_millis(self.timeout_ms.load(Ordering::Acquire));
         Ok((
-            context.with_timeout_limit(timeout),
+            context.with_timeout_limit(ORDER_TIMEOUT),
             ProcessOrderSourceState {
                 order: Arc::new(order),
                 expected_items,
@@ -236,7 +254,13 @@ impl
                                 done.done();
                                 true
                             }
-                            Err(_) => false,
+                            Err(error) => {
+                                tracing::error!(
+                                    error = &error as &(dyn std::error::Error + 'static),
+                                    "order response encoding failed"
+                                );
+                                false
+                            }
                         }
                     })
                 },
@@ -267,7 +291,11 @@ impl
         _state: Arc<Mutex<ProcessOrderSourceState>>,
         data: HandlerData,
     ) {
-        if result.is_err() {
+        if let Err(error) = result {
+            tracing::error!(
+                error = error.as_ref() as &(dyn std::error::Error + 'static),
+                "order request failed"
+            );
             data.set_status(StatusCode::INTERNAL_SERVER_ERROR);
             data.set_header(CONTENT_TYPE, HeaderValue::from_static("application/json"));
             data.set_response_body(br#"{"error":"internal server error"}"#.to_vec());
@@ -284,22 +312,11 @@ pub async fn make_process_order_source(
     _environment: std::sync::Arc<dyn ServiceEnvironment>,
     _dependencies: Option<ProcessOrderSourceDependencies>,
 ) -> RuntimeResult<ProcessOrderSource> {
-    Ok(ProcessOrderSource {
-        timeout_ms: Arc::new(AtomicU64::new(5_000)),
-    })
+    Ok(ProcessOrderSource)
 }
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn allows_the_configured_timeout_to_be_updated() {
-        let function = ProcessOrderSource {
-            timeout_ms: Arc::new(AtomicU64::new(250)),
-        };
-        function.set_timeout_ms(500);
-        assert_eq!(function.timeout_ms.load(Ordering::Relaxed), 500);
-    }
 
     #[tokio::test]
     async fn http_endpoint_completes_order_and_rejects_bad_requests() {
@@ -327,54 +344,69 @@ mod tests {
         }
         impl Consumer<Order> for Pipeline {
             async fn consume(&self, context: MessageContext, order: Payload<Order>) {
-                assert_eq!(order.id, "order-1");
-                assert_eq!(order.trace_id, "trace-1");
-                assert_eq!(order.total_amount, 25.0);
+                let remaining = context.deadline().unwrap() - tokio::time::Instant::now();
+                assert!(remaining > Duration::from_secs(4) && remaining <= Duration::from_secs(5));
+                if order.customer_id == "generated" {
+                    assert!(Uuid::parse_str(&order.id).is_ok());
+                } else {
+                    assert_eq!(order.id, "order-1");
+                    assert_eq!(order.trace_id, "trace-1");
+                    assert_eq!(order.total_amount, 25.0);
+                }
                 if order.customer_id == "cancel" {
                     context.cancel();
                     return;
                 }
-                let timed_out = order.customer_id == "timeout";
-                let results = if timed_out {
-                    vec![]
-                } else {
-                    order
-                        .items
-                        .iter()
-                        .map(|item| OrderItemResult {
-                            order_id: item.order_id.clone(),
-                            item_id: item.item_id.clone(),
-                            sku: item.sku.clone(),
-                            requested_qty: item.quantity,
-                            available_qty: item.quantity,
-                            reserved: order.customer_id != "failure",
-                            status: if order.customer_id == "failure" {
-                                "PROCESSING_ERROR"
-                            } else {
-                                "CONFIRMED"
-                            }
-                            .into(),
-                            unit_price: item.unit_price,
-                            error: if order.customer_id == "failure" {
-                                "private upstream host and credentials".into()
-                            } else {
-                                String::new()
-                            },
-                        })
-                        .collect()
+                assert_eq!(order.items[0].order_id, order.id);
+                let timed_out = order.customer_id.starts_with("timeout");
+                // An item without a result is still being processed at the timeout.
+                let processed = match order.customer_id.as_str() {
+                    "timeout" => 0,
+                    "timeout after one item" => 1,
+                    _ => order.items.len(),
                 };
-                self.results
-                    .emit(
-                        context,
-                        Payload::new(OrderState {
-                            order_id: order.id.clone(),
-                            status: if timed_out { "TIMED_OUT" } else { "CONFIRMED" }.into(),
-                            confirmed_items: results,
-                            total_amount: order.total_amount,
-                            processed_at: Utc::now(),
-                        }),
-                    )
-                    .await;
+                let results: Vec<OrderItemResult> = order
+                    .items
+                    .iter()
+                    .take(processed)
+                    .map(|item| OrderItemResult {
+                        order_id: item.order_id.clone(),
+                        item_id: item.item_id.clone(),
+                        sku: item.sku.clone(),
+                        requested_qty: item.quantity,
+                        available_qty: item.quantity,
+                        reserved: order.customer_id != "failure",
+                        status: if order.customer_id == "failure" {
+                            "PROCESSING_ERROR"
+                        } else {
+                            "CONFIRMED"
+                        }
+                        .into(),
+                        unit_price: item.unit_price,
+                        error: if order.customer_id == "failure" {
+                            "private upstream host and credentials".into()
+                        } else {
+                            String::new()
+                        },
+                    })
+                    .collect();
+                let state = |status: &str, confirmed_items| {
+                    Payload::new(OrderState {
+                        order_id: order.id.clone(),
+                        status: status.into(),
+                        confirmed_items,
+                        total_amount: order.total_amount,
+                        processed_at: Utc::now(),
+                    })
+                };
+                for result in results {
+                    self.results
+                        .emit(context.clone(), state("CONFIRMED", vec![result]))
+                        .await;
+                }
+                if timed_out {
+                    self.results.emit(context, state("TIMED_OUT", vec![])).await;
+                }
             }
         }
         let env = RuntimeEnvironment::default();
@@ -415,9 +447,14 @@ mod tests {
             input,
             endpoint_config.clone(),
             "orders",
-            ProcessOrderSource {
-                timeout_ms: Arc::new(AtomicU64::new(5000)),
-            },
+            make_process_order_source(
+                MessageContext::default(),
+                endpoint_config.clone(),
+                Arc::new(RuntimeEnvironment::default()),
+                None,
+            )
+            .await
+            .unwrap(),
         )
         .unwrap();
         let router = endpoint.router(&endpoint_config);
@@ -430,19 +467,25 @@ mod tests {
                 .body(Body::from(body))
                 .unwrap()
         };
-        for (customer, status) in [
-            ("customer", "CONFIRMED"),
-            ("timeout", "TIMED_OUT"),
-            ("failure", "PARTIALLY_CONFIRMED"),
+        for (customer, status, total, items) in [
+            ("customer", "CONFIRMED", 25.0, 2),
+            ("timeout", "TIMED_OUT", 25.0, 0),
+            ("timeout after one item", "TIMED_OUT", 20.0, 1),
+            ("failure", "PARTIALLY_CONFIRMED", 25.0, 2),
         ] {
-            let body=serde_json::json!({"customer_id":customer,"items":[{"item_id":"item-1","sku":"SKU-001","quantity":2,"unit_price":12.5}]}).to_string();
+            let body = serde_json::json!({"customer_id": customer, "items": [
+                {"item_id": "item-1", "sku": "SKU-001", "quantity": 2, "unit_price": 10.0},
+                {"item_id": "item-2", "sku": "SKU-002", "quantity": 1, "unit_price": 5.0},
+            ]})
+            .to_string();
             let response = router.clone().oneshot(request(body)).await.unwrap();
             assert_eq!(response.status(), StatusCode::OK);
             let body = to_bytes(response.into_body(), 65536).await.unwrap();
             let response: ProcessOrderResponse = serde_json::from_slice(&body).unwrap();
             assert_eq!(response.order_id.as_deref(), Some("order-1"));
             assert_eq!(response.status.as_deref(), Some(status));
-            assert_eq!(response.total_amount, Some(25.0));
+            assert_eq!(response.total_amount, Some(total));
+            assert_eq!(response.confirmed_items.as_ref().map_or(0, Vec::len), items);
             if customer == "failure" {
                 assert_eq!(
                     response.confirmed_items.as_ref().unwrap()[0]
@@ -452,10 +495,23 @@ mod tests {
                 );
             }
         }
+        let without_id = Request::builder()
+            .method("POST")
+            .uri("/orders")
+            .body(Body::from(
+                r#"{"customer_id":"generated","items":[{"item_id":"one","sku":"SKU-001","quantity":1}]}"#,
+            ))
+            .unwrap();
+        let response = router.clone().oneshot(without_id).await.unwrap();
+        let body = to_bytes(response.into_body(), 65536).await.unwrap();
+        let response: ProcessOrderResponse = serde_json::from_slice(&body).unwrap();
+        assert!(Uuid::parse_str(&response.order_id.unwrap()).is_ok());
         for body in [
             "invalid",
             r#"{"items":[]}"#,
             r#"{"items":[{"item_id":"one","sku":"SKU-001","quantity":0}]}"#,
+            r#"{"items":[{"item_id":"","sku":"SKU-001","quantity":1}]}"#,
+            r#"{"items":[{"item_id":"one","sku":"SKU-001","quantity":1},{"item_id":"one","sku":"SKU-001","quantity":1}]}"#,
         ] {
             let response = router
                 .clone()
@@ -465,7 +521,12 @@ mod tests {
             assert_eq!(response.status(), StatusCode::BAD_REQUEST);
         }
         let body=serde_json::json!({"customer_id":"cancel","items":[{"item_id":"item-1","sku":"SKU-001","quantity":2,"unit_price":12.5}]}).to_string();
+        let errors = crate::internal::functions::test_support::RecordedErrors::default();
+        let _subscriber = tracing::subscriber::set_default(errors.clone());
         let response = router.oneshot(request(body)).await.unwrap();
         assert_eq!(response.status(), StatusCode::INTERNAL_SERVER_ERROR);
+        let body = to_bytes(response.into_body(), 65536).await.unwrap();
+        assert_eq!(&body[..], br#"{"error":"internal server error"}"#);
+        assert!(!errors.take().is_empty());
     }
 }

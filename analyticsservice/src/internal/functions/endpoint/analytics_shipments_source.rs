@@ -16,6 +16,8 @@ use servicelib::{
 
 use crate::internal::types::AnalyticsEvent;
 
+/// Produce two shipment analytics events for the multi-way join example: key high-value with
+/// value 30 and key standard with value 3.
 #[derive(Clone, Default)]
 pub struct AnalyticsShipmentsSource;
 #[async_trait]

@@ -16,6 +16,8 @@ use servicelib::{
 
 use crate::internal::types::AnalyticsEvent;
 
+/// Produce one analytics event with key substream and value 7 for the service-local SubStream
+/// example.
 #[derive(Clone, Default)]
 pub struct SubstreamAnalyticsInputSource;
 

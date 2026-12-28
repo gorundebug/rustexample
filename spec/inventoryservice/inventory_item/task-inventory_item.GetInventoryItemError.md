@@ -15,7 +15,7 @@ Paths and commands below are relative to the generated project root.
 ## Behaviour
 
 When inventory processing fails, return an OUT_OF_STOCK result with the available quantity reported by the inventory check.
-Preserve the order and item identity, requested quantity, unit price, and failure message.
+Preserve the order and item identity, requested quantity and unit price, and add the message that inventory is out of stock.
 
 
 
@@ -35,7 +35,10 @@ Preserve the order and item identity, requested quantity, unit price, and failur
 - [x] Implement the Rust function without changing its generated trait contract
 - [x] Preserve `MessageContext` and await collector, sender and result operations
 - [x] Add meaningful `#[cfg(test)]` coverage in the user-owned function module
-- [ ] Run `make test`
+- [x] Run `make test`
+- [x] Find the existing tests of this function and of the code you change; update those whose behaviour changed and delete those of removed behaviour
+- [x] Implement meaningful assertions for this function in an existing test file that fits, or in a new one
+- [x] If the function works with a database, broker, storage or another service, cover that with an integration test and run `make integration-test`
 - [x] Re-read this checklist
 - [x] Answer the current review units via `make architecture-check ARCHITECTURE_CHECK_ARGS="--review-queue --task inventoryservice/rust/inventoryItem/GetInventoryItemError/operator"` and record answers through the checker (task ledger `review-inventory_item.GetInventoryItemError.md`, model ledgers per subject)
 - [x] Append to `spec/progress.md`: `- [x] inventoryservice/inventory_item/task-inventory_item.GetInventoryItemError.md — GetInventoryItemError — Rust — done`

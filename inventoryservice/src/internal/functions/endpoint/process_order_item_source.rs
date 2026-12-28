@@ -14,6 +14,11 @@ use inventory_service_api::inventoryserviceapi::processorderitem::{
     ProcessOrderItemRequest, ProcessOrderItemResponse,
 };
 
+/// Reserve inventory for one order item using its order ID, item ID, SKU, and quantity.
+/// Return the available quantity, reservation outcome, and status. The caller combines this
+/// response with the original identity, requested quantity, and unit price.
+/// If the inventory call fails, the caller returns a non-reserved PROCESSING_ERROR result with
+/// the failure message.
 #[derive(Clone, Default)]
 pub struct ProcessOrderItemSource;
 
@@ -59,7 +64,7 @@ impl
             Arc::new(
                 move |context, _stream, _state, value: Payload<OrderItemResult>, sender| {
                     Box::pin(async move {
-                        sender
+                        let sent = sender
                             .send(
                                 context,
                                 ProcessOrderItemResponse {
@@ -68,8 +73,14 @@ impl
                                     status: value.status.clone(),
                                 },
                             )
-                            .await
-                            .is_ok()
+                            .await;
+                        if let Err(error) = sent {
+                            tracing::error!(
+                                error = error.as_ref() as &(dyn std::error::Error + 'static),
+                                "failed to send order item response"
+                            );
+                        }
+                        true
                     })
                 },
             ),
@@ -116,7 +127,14 @@ impl
     ) -> HandlerResult {
         match result {
             Ok(()) => Ok(()),
-            Err(error) => Err(error.to_string().into()),
+            Err(error) => {
+                // The borrowed error cannot be returned, so the log keeps the complete cause.
+                tracing::error!(
+                    error = error.as_ref() as &(dyn std::error::Error + 'static),
+                    "order item request failed"
+                );
+                Err(error.to_string().into())
+            }
         }
     }
 }
@@ -157,6 +175,23 @@ mod tests {
                 .await,
             "item-1"
         );
+    }
+
+    #[tokio::test]
+    async fn failed_request_is_logged_and_returned() {
+        let stream = input(Arc::new(Recording::default()));
+        let logged = RecordedErrors::default();
+        let _guard = tracing::subscriber::set_default(logged.clone());
+        let result = ProcessOrderItemSource
+            .end_request(
+                context(),
+                stream,
+                &Err("client disconnected".into()),
+                Arc::new(Mutex::new(())),
+            )
+            .await;
+        assert_eq!(result.unwrap_err().to_string(), "client disconnected");
+        assert_eq!(logged.take(), ["client disconnected"]);
     }
 
     #[tokio::test]

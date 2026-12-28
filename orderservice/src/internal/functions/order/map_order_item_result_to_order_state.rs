@@ -12,6 +12,9 @@ use servicelib::{
 use crate::internal::types::OrderState;
 use example_model::types::OrderItemResult;
 
+/// Produce an order result containing one inventory result and preserving its order ID.
+/// Mark it CONFIRMED when the item was reserved; otherwise mark it PARTIALLY_CONFIRMED.
+/// Record the time when this result is produced.
 #[derive(Default)]
 pub struct MapOrderItemResultToOrderState;
 
@@ -80,6 +83,7 @@ mod tests {
             );
             assert_eq!(results[0].confirmed_items[0].item_id, item.item_id);
             assert_eq!(results[0].confirmed_items[0].reserved, reserved);
+            assert!((Utc::now() - results[0].processed_at).num_seconds() < 60);
         }
     }
 }

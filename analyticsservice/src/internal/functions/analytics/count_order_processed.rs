@@ -1,32 +1,53 @@
 use std::collections::{HashSet, VecDeque};
-use std::sync::{
-    Arc, Mutex,
-    atomic::{AtomicU64, Ordering},
-};
+use std::sync::{Arc, Mutex};
 
 use servicelib::{
     MessageContext,
     operators::ProcessFunction,
     runtime::{
         common::Stream,
-        environment::{RuntimeResult, ServiceEnvironment},
+        environment::{
+            RuntimeResult, ServiceEnvironment,
+            metrics::{Int64Counter, Labels, Metrics},
+        },
     },
 };
 
 use example_model::types::OrderProcessed;
 
-/// Count distinct result events within a 65536-ID instance-local FIFO window.
-/// Eviction, restart or partition reassignment may recount older events.
-#[derive(Default)]
+/// Count successful and unsuccessful order result events using the event ID to recognize
+/// redelivery, then return every event unchanged for acknowledgement.
+///
+/// Identities are kept in a local FIFO window of 65536; eviction, restart or partition
+/// reassignment may recount older events.
 pub struct CountOrderProcessed {
     counters: Arc<Counters>,
 }
 
-#[derive(Default)]
 struct Counters {
-    successful: AtomicU64,
-    unsuccessful: AtomicU64,
+    successful: Int64Counter,
+    unsuccessful: Int64Counter,
     seen: Mutex<(HashSet<String>, VecDeque<String>)>,
+}
+
+impl CountOrderProcessed {
+    fn new(metrics: &Metrics) -> RuntimeResult<Self> {
+        let scope = metrics.scope("analytics", Labels::new());
+        let counter = |result: &str| {
+            scope.counter(
+                "orders_total",
+                "Distinct order result events observed by result (recent ID window)",
+                Labels::from([("result".to_owned(), result.to_owned())]),
+            )
+        };
+        Ok(Self {
+            counters: Arc::new(Counters {
+                successful: counter("successful")?,
+                unsuccessful: counter("unsuccessful")?,
+                seen: Mutex::default(),
+            }),
+        })
+    }
 }
 
 impl ProcessFunction<OrderProcessed, OrderProcessed, String> for CountOrderProcessed {
@@ -57,7 +78,7 @@ impl ProcessFunction<OrderProcessed, OrderProcessed, String> for CountOrderProce
                 } else {
                     &self.counters.unsuccessful
                 };
-                counter.fetch_add(1, Ordering::Relaxed);
+                counter.inc();
             }
         }
         out.collect(context, value.clone()).await;
@@ -70,10 +91,10 @@ pub struct CountOrderProcessedDependencies {}
 pub async fn make_count_order_processed(
     _context: MessageContext,
     _config: servicelib::runtime::config::ProcessStreamConfig,
-    _environment: std::sync::Arc<dyn ServiceEnvironment>,
+    environment: std::sync::Arc<dyn ServiceEnvironment>,
     _dependencies: Option<CountOrderProcessedDependencies>,
 ) -> RuntimeResult<CountOrderProcessed> {
-    Ok(CountOrderProcessed::default())
+    CountOrderProcessed::new(environment.metrics())
 }
 
 #[cfg(test)]
@@ -83,7 +104,8 @@ mod tests {
 
     #[tokio::test]
     async fn counts_confirmed_and_failed_orders_and_forwards_them() {
-        let function = CountOrderProcessed::default();
+        let metrics = Metrics::default();
+        let function = CountOrderProcessed::new(&metrics).unwrap();
         let out = Recording::default();
         let errors = Recording::default();
         let stream = stream();
@@ -122,8 +144,14 @@ mod tests {
             (&results[1].order_id[..], &results[1].status[..]),
             ("order-1", "FAILED")
         );
-        assert_eq!(function.counters.successful.load(Ordering::Relaxed), 1);
-        assert_eq!(function.counters.unsuccessful.load(Ordering::Relaxed), 1);
+        // The redelivered first event is forwarded but not counted again.
+        let exported = metrics.render_prometheus();
+        for result in ["successful", "unsuccessful"] {
+            assert!(
+                exported.contains(&format!("analytics_orders_total{{result=\"{result}\"}} 1")),
+                "{exported}"
+            );
+        }
         assert!(errors.take().is_empty());
     }
 }

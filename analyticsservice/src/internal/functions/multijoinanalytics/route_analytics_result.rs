@@ -6,6 +6,8 @@ use servicelib::{
 
 use crate::internal::types::AnalyticsResult;
 
+/// Route analytics results with a total of at least 50 to the first branch and all others to the
+/// second branch.
 #[derive(Clone, Default)]
 pub struct RouteAnalyticsResult;
 impl BuildSwitchFunction<AnalyticsResult> for RouteAnalyticsResult {

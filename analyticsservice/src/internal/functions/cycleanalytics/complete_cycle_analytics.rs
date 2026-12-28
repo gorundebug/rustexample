@@ -9,6 +9,7 @@ use servicelib::{
 
 use crate::internal::types::AnalyticsEvent;
 
+/// Keep the terminal analytics event once its cycle counter reaches three.
 #[derive(Clone, Default)]
 pub struct CompleteCycleAnalytics;
 

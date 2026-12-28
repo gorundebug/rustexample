@@ -16,6 +16,7 @@ use servicelib::{
 
 use crate::internal::types::AnalyticsEvent;
 
+/// Produce one analytics event with key cycle and value 0 that starts the finite feedback cycle.
 #[derive(Clone, Default)]
 pub struct CycleAnalyticsInputSource;
 

@@ -12,6 +12,8 @@ use servicelib::{
 
 use crate::internal::types::AnalyticsEvent;
 
+/// Accept only the terminal event of the feedback cycle, with key cycle and value 3; return an
+/// error for any other event.
 #[derive(Clone, Default)]
 pub struct CycleAnalyticsResultSink;
 

@@ -9,6 +9,7 @@ use servicelib::{
 
 use crate::internal::types::AnalyticsEvent;
 
+/// Increment the cycle counter while preserving the analytics event identity.
 #[derive(Clone, Default)]
 pub struct AdvanceCycleAnalytics;
 

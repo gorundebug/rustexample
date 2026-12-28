@@ -14,6 +14,12 @@ use servicelib::{
 
 use example_model::types::OrderProcessed;
 
+/// Exchange at-least-once OrderProcessed events keyed by order ID for partitioning. Include a
+/// stable event ID so consumers can recognize redelivery of the same result.
+/// Producers include the final status, processing time, total and confirmed item counts, and a
+/// failure reason for unsuccessful orders.
+/// Consumers decode the event and mark its Kafka message processed only after the pipeline
+/// handles it successfully.
 #[derive(Clone, Default)]
 pub struct OrderProcessedEndpointSource;
 
@@ -34,6 +40,11 @@ impl EndpointHandler<(), OrderProcessed, OrderProcessed, String> for OrderProces
         stream: StreamContext<OrderProcessed, OrderProcessed, String>,
         error: HandlerError,
     ) {
+        // The error stream carries only text, so the log keeps the complete cause.
+        tracing::error!(
+            error = error.as_ref() as &(dyn std::error::Error + 'static),
+            "order processed event failed"
+        );
         stream.error_collect(context, error.to_string()).await;
     }
 
@@ -60,10 +71,7 @@ impl EndpointHandler<(), OrderProcessed, OrderProcessed, String> for OrderProces
         message: ConsumerMessage,
         result: Arc<ResultContext<(), OrderProcessed, OrderProcessed, String>>,
     ) -> HandlerResult {
-        let value: OrderProcessed = serde_json::from_slice(&message.value)?;
-        if value.event_id.is_empty() {
-            return Err("order processed event ID is required".into());
-        }
+        let value = decode_event(&message.value)?;
         let message_id = value.event_id.clone();
         let done = Arc::clone(&result);
         let callback: ResultCallback<(), OrderProcessed, OrderProcessed, String> =
@@ -99,6 +107,30 @@ impl EndpointHandler<(), OrderProcessed, OrderProcessed, String> for OrderProces
         _state: Arc<Mutex<()>>,
     ) {
     }
+}
+
+/// A Kafka message that is not an OrderProcessed event.
+#[derive(Debug)]
+struct DecodeError(serde_json::Error);
+
+impl std::fmt::Display for DecodeError {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(formatter, "decode OrderProcessed message: {}", self.0)
+    }
+}
+
+impl std::error::Error for DecodeError {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        Some(&self.0)
+    }
+}
+
+fn decode_event(payload: &[u8]) -> Result<OrderProcessed, HandlerError> {
+    let value: OrderProcessed = serde_json::from_slice(payload).map_err(DecodeError)?;
+    if value.event_id.is_empty() {
+        return Err("order processed event ID is required".into());
+    }
+    Ok(value)
 }
 
 #[derive(Default)]
@@ -149,5 +181,57 @@ mod tests {
         OrderProcessedEndpointSource
             .end_request(ctx, stream, &Ok(()), state)
             .await;
+    }
+
+    #[test]
+    fn decodes_a_complete_event_and_rejects_malformed_ones() {
+        let mut event = serde_json::json!({
+            "order_id": "order-1",
+            "event_id": "event-1",
+            "status": "PARTIALLY_CONFIRMED",
+            "processed_at": "2026-01-02T03:04:05Z",
+            "total_items": 2,
+            "confirmed_items": 1,
+            "failure_reason": "PARTIALLY_CONFIRMED",
+        });
+        let value = decode_event(event.to_string().as_bytes()).unwrap();
+        assert_eq!(serde_json::to_value(&value).unwrap(), event);
+
+        event["event_id"] = "".into();
+        let error = decode_event(event.to_string().as_bytes()).unwrap_err();
+        assert_eq!(error.to_string(), "order processed event ID is required");
+        let error = decode_event(b"not json").unwrap_err();
+        assert!(
+            error
+                .to_string()
+                .starts_with("decode OrderProcessed message: ")
+        );
+        assert!(error.source().unwrap().is::<serde_json::Error>());
+        assert!(decode_event(b"").is_err());
+    }
+
+    #[tokio::test]
+    async fn transport_errors_reach_the_error_stream() {
+        let input =
+            servicelib::operators::InputStream::<OrderProcessed, OrderProcessed, String>::new(
+                &servicelib::runtime::config::InputStreamConfig {
+                    stream: servicelib::runtime::config::StreamConfig::new(1, "input"),
+                    endpoint_id: 1,
+                },
+                servicelib::runtime::environment::RuntimeEnvironment::default(),
+            );
+        let errors = Arc::new(Recording::<String>::default());
+        input.error_stream().set_consumer(errors.clone(), 2);
+        let logged = RecordedErrors::default();
+        let _guard = tracing::subscriber::set_default(logged.clone());
+        OrderProcessedEndpointSource
+            .on_error(
+                context(),
+                StreamContext::new(input),
+                "broker unavailable".into(),
+            )
+            .await;
+        assert_eq!(errors.take(), ["broker unavailable"]);
+        assert_eq!(logged.take(), ["broker unavailable"]);
     }
 }

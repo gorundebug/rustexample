@@ -10,6 +10,11 @@ use servicelib::{
 use crate::internal::types::OrderState;
 use example_model::types::OrderProcessed;
 
+/// Create an OrderProcessed event from each order result or timeout.
+/// Give each result a deterministic event ID derived from the order ID, result kind and sorted
+/// item IDs. The same logical result retains its identity on replay.
+/// Preserve the order ID, status, and processing time. Count all item results and reserved items;
+/// for unsuccessful orders use the final status as the failure reason.
 #[derive(Default)]
 pub struct MapToOrderProcessed;
 
@@ -113,5 +118,45 @@ mod tests {
         assert_eq!(results[0].event_id, "7:order-15:items3:one3:two");
         assert_eq!(results[0].failure_reason, "PARTIALLY_CONFIRMED");
         assert_eq!(results[0].processed_at, state.processed_at.to_rfc3339());
+    }
+
+    async fn event(status: &str, item_ids: &[&str]) -> OrderProcessed {
+        let state = OrderState {
+            order_id: "order-1".into(),
+            status: status.into(),
+            confirmed_items: item_ids
+                .iter()
+                .map(|item_id| example_model::types::OrderItemResult {
+                    item_id: (*item_id).into(),
+                    reserved: true,
+                    ..Default::default()
+                })
+                .collect(),
+            total_amount: 0.0,
+            processed_at: chrono::Utc::now(),
+        };
+        let out = Recording::default();
+        MapToOrderProcessed
+            .map(context(), &stream(), &state, &out)
+            .await;
+        out.take().remove(0)
+    }
+
+    #[tokio::test]
+    async fn confirmed_order_keeps_its_event_id_on_replay() {
+        let first = event("CONFIRMED", &["item-2", "item-1"]).await;
+        let replay = event("CONFIRMED", &["item-1", "item-2"]).await;
+        assert_eq!(first.event_id, "7:order-15:items6:item-16:item-2");
+        assert_eq!(replay.event_id, first.event_id);
+        assert_eq!((first.total_items, first.confirmed_items), (2, 2));
+        assert_eq!(first.failure_reason, "");
+    }
+
+    #[tokio::test]
+    async fn timeout_is_a_different_result_of_the_same_order() {
+        let timeout = event("TIMED_OUT", &[]).await;
+        assert_eq!(timeout.event_id, "7:order-17:timeout");
+        assert_eq!((timeout.total_items, timeout.confirmed_items), (0, 0));
+        assert_eq!(timeout.failure_reason, "TIMED_OUT");
     }
 }

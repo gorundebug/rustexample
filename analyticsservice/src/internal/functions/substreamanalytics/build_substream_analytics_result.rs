@@ -9,6 +9,8 @@ use servicelib::{
 
 use crate::internal::types::{AnalyticsEvent, AnalyticsResult};
 
+/// Return a substream analytics result that keeps the event key and has twice the event value as
+/// its total.
 #[derive(Clone, Default)]
 pub struct BuildSubstreamAnalyticsResult;
 

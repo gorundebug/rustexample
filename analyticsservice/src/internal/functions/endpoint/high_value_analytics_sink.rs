@@ -12,6 +12,8 @@ use servicelib::{
 
 use crate::internal::types::AnalyticsResult;
 
+/// Accept only the multi-way join result with key high-value and total 60; return an error for
+/// any other result.
 #[derive(Clone, Default)]
 pub struct HighValueAnalyticsSink;
 #[async_trait]

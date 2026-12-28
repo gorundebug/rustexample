@@ -15,6 +15,11 @@ use inventory_service_api::inventoryserviceapi::processorderitem::{
     ProcessOrderItemRequest, ProcessOrderItemResponse,
 };
 
+/// Reserve inventory for one order item using its order ID, item ID, SKU, and quantity.
+/// Return the available quantity, reservation outcome, and status. The caller combines this
+/// response with the original identity, requested quantity, and unit price.
+/// If the inventory call fails, the caller returns a non-reserved PROCESSING_ERROR result with
+/// the failure message.
 #[derive(Default)]
 pub struct ProcessOrderItemSink;
 
@@ -111,6 +116,10 @@ impl
         let Err(error) = result else {
             return;
         };
+        tracing::error!(
+            error = error.as_ref() as &(dyn std::error::Error + 'static),
+            "order item request failed"
+        );
         let state = state.lock().await;
         stream
             .collect(
@@ -241,6 +250,17 @@ mod tests {
             ("order-1", "item-1", 12.5)
         );
         assert!(results[0].reserved);
+        assert_eq!(
+            (
+                &results[0].sku[..],
+                results[0].requested_qty,
+                results[0].available_qty,
+                &results[0].status[..]
+            ),
+            ("SKU", 2, 3, "CONFIRMED")
+        );
+        let errors = RecordedErrors::default();
+        let _subscriber = tracing::subscriber::set_default(errors.clone());
         let error: HandlerResult = Err("inventory unavailable".into());
         ProcessOrderItemSink
             .end_request(ctx, stream, &error, state)
@@ -254,5 +274,6 @@ mod tests {
         assert!(!failure.reserved);
         assert_eq!(failure.status, "PROCESSING_ERROR");
         assert_eq!(failure.error, "inventory unavailable");
+        assert_eq!(errors.take(), ["inventory unavailable"]);
     }
 }

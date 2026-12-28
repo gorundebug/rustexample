@@ -11,6 +11,7 @@ use servicelib::{
 
 use crate::internal::types::{AnalyticsEvent, AnalyticsResult};
 
+/// Invoke the service-local analytics SubStream and emit its returned result.
 #[derive(Clone)]
 pub struct InvokeAnalyticsSubstream {
     substream: Arc<dyn CallableSubStream<AnalyticsEvent, AnalyticsResult>>,
@@ -156,5 +157,35 @@ mod tests {
             (&results[0].key[..], results[0].total, &results[0].kind[..]),
             ("substream", 14, "substream")
         );
+    }
+
+    struct FailingSubstream;
+    #[async_trait]
+    impl CallableSubStream<AnalyticsEvent, AnalyticsResult> for FailingSubstream {
+        async fn consume(
+            &self,
+            _context: MessageContext,
+            _value: AnalyticsEvent,
+            _out: Arc<dyn SubStreamCollector<AnalyticsResult>>,
+        ) -> RuntimeResult<()> {
+            Err(
+                servicelib::runtime::environment::RuntimeError::InvalidConfiguration(
+                    "substream unavailable".into(),
+                ),
+            )
+        }
+    }
+
+    #[tokio::test]
+    #[should_panic(expected = "substream unavailable")]
+    async fn substream_failure_is_not_lost() {
+        let value = AnalyticsEvent {
+            key: "substream".into(),
+            value: 7,
+            kind: "input".into(),
+        };
+        InvokeAnalyticsSubstream::new(Arc::new(FailingSubstream))
+            .map(context(), &stream(), &value, &Recording::default())
+            .await;
     }
 }

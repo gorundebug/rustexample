@@ -9,6 +9,7 @@ use servicelib::{
 
 use crate::internal::types::AnalyticsEvent;
 
+/// Keep intermediate analytics events whose cycle counter is below three.
 #[derive(Clone, Default)]
 pub struct ContinueCycleAnalytics;
 

@@ -10,6 +10,7 @@ use servicelib::{
 
 use crate::internal::types::AnalyticsEvent;
 
+/// Key the payment analytics event for the multi-way join.
 #[derive(Clone, Default)]
 pub struct KeyPaymentsForMultiJoin;
 impl KeyByFunction<AnalyticsEvent, String, AnalyticsEvent> for KeyPaymentsForMultiJoin {

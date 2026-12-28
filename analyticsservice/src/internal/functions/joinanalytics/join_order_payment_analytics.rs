@@ -9,6 +9,7 @@ use servicelib::{
 
 use crate::internal::types::{AnalyticsEvent, AnalyticsResult};
 
+/// Join matching order and payment analytics events and emit their combined total.
 #[derive(Clone, Default)]
 pub struct JoinOrderPaymentAnalytics;
 
@@ -25,7 +26,11 @@ impl JoinFunction<String, AnalyticsEvent, AnalyticsEvent, AnalyticsResult>
         out: &impl servicelib::runtime::collector::Collect<AnalyticsResult>,
         error: Option<servicelib::runtime::environment::RuntimeError>,
     ) -> bool {
-        if error.is_some() {
+        if let Some(error) = error {
+            tracing::error!(
+                error = &error as &(dyn std::error::Error + 'static),
+                "join of order and payment failed"
+            );
             return false;
         }
         let (Some(order), Some(payment)) = (left.first(), right.first()) else {
@@ -108,5 +113,31 @@ mod tests {
             (&results[0].key[..], results[0].total, &results[0].kind[..]),
             ("order-1", 30, "join")
         );
+    }
+
+    #[tokio::test]
+    async fn logs_a_storage_failure_and_emits_nothing() {
+        let out = Recording::default();
+        let errors = RecordedErrors::default();
+        let _subscriber = tracing::subscriber::set_default(errors.clone());
+        let failure = servicelib::runtime::environment::RuntimeError::InvalidConfiguration(
+            "join storage is unavailable".into(),
+        );
+        let expected = failure.to_string();
+        assert!(
+            !JoinOrderPaymentAnalytics
+                .join(
+                    context(),
+                    &stream(),
+                    "order-1".into(),
+                    vec![],
+                    vec![],
+                    &out,
+                    Some(failure)
+                )
+                .await
+        );
+        assert!(out.take().is_empty());
+        assert_eq!(errors.take(), [expected]);
     }
 }

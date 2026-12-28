@@ -11,6 +11,10 @@ use servicelib::{
 
 use crate::internal::types::{Order, OrderState};
 
+/// Produce a TIMED_OUT order result that preserves the order ID and submitted total.
+/// Do not add item results at this stage; results received before the timeout are included in the
+/// final response.
+/// Record the time when this result is produced.
 #[derive(Default)]
 pub struct MapToOrderState;
 
@@ -75,5 +79,6 @@ mod tests {
         );
         assert_eq!(results[0].total_amount, 24.0);
         assert!(results[0].confirmed_items.is_empty());
+        assert!((Utc::now() - results[0].processed_at).num_seconds() < 60);
     }
 }

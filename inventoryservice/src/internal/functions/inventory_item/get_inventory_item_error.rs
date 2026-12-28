@@ -9,6 +9,10 @@ use servicelib::{
 
 use crate::internal::types::InventoryFailure;
 use example_model::types::OrderItemResult;
+/// When inventory processing fails, return an OUT_OF_STOCK result with the available quantity
+/// reported by the inventory check.
+/// Preserve the order and item identity, requested quantity and unit price, and add the message
+/// that inventory is out of stock.
 pub struct GetInventoryItemError;
 
 impl MapFunction<InventoryFailure, OrderItemResult> for GetInventoryItemError {
@@ -85,5 +89,6 @@ mod tests {
         );
         assert_eq!(result.status, "OUT_OF_STOCK");
         assert_eq!(result.unit_price, 12.5);
+        assert_eq!(result.error, "inventory is out of stock");
     }
 }

@@ -16,6 +16,8 @@ use servicelib::{
 
 use crate::internal::types::AnalyticsEvent;
 
+/// Produce two order analytics events for the join examples: key high-value with value 10 and key
+/// standard with value 1.
 #[derive(Clone, Default)]
 pub struct AnalyticsOrdersSource;
 #[async_trait]

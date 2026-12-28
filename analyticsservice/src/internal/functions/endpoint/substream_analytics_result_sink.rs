@@ -12,6 +12,8 @@ use servicelib::{
 
 use crate::internal::types::AnalyticsResult;
 
+/// Accept only the SubStream result with key substream and total 14; return an error for any
+/// other result.
 #[derive(Clone, Default)]
 pub struct SubstreamAnalyticsResultSink;
 

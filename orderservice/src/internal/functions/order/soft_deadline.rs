@@ -4,13 +4,18 @@ use servicelib::{
     MessageContext,
     operators::DelayFunction,
     runtime::{
+        collector::Collect,
         common::Stream,
-        environment::{RuntimeResult, ServiceEnvironment},
+        environment::{RuntimeError, RuntimeResult, ServiceEnvironment},
     },
 };
 
 use crate::internal::types::Order;
 
+/// Trigger the timeout branch shortly before the request deadline, leaving the configured
+/// duration to assemble a response.
+/// When no request deadline exists, use the configured duration itself. Never wait past an
+/// existing deadline.
 #[derive(Default)]
 pub struct SoftDeadline {
     margin: std::sync::Arc<std::sync::atomic::AtomicU64>,
@@ -29,6 +34,21 @@ impl DelayFunction<Order> for SoftDeadline {
                 .saturating_duration_since(tokio::time::Instant::now())
                 .saturating_sub(margin)
         })
+    }
+
+    async fn delay_error(
+        &self,
+        _context: MessageContext,
+        _stream: &dyn Stream,
+        _value: &Order,
+        error: RuntimeError,
+        _out: &impl Collect<Order>,
+    ) {
+        // The value is dropped: its delay did not complete.
+        tracing::error!(
+            error = &error as &(dyn std::error::Error + 'static),
+            "soft deadline failed"
+        );
     }
 }
 
@@ -101,5 +121,82 @@ mod tests {
             function.duration(expired, &stream(), &order).await,
             Duration::ZERO
         );
+    }
+
+    #[tokio::test]
+    async fn logs_a_failed_delay_and_emits_nothing() {
+        let out = Recording::default();
+        let errors = RecordedErrors::default();
+        let _subscriber = tracing::subscriber::set_default(errors.clone());
+        let order = Order {
+            id: "order-1".into(),
+            customer_id: String::new(),
+            items: vec![],
+            total_amount: 0.0,
+            created_at: chrono::Utc::now(),
+            trace_id: String::new(),
+        };
+        let failure = RuntimeError::InvalidConfiguration("timer failed".into());
+        let expected = failure.to_string();
+        SoftDeadline::default()
+            .delay_error(context(), &stream(), &order, failure, &out)
+            .await;
+        assert!(out.take().is_empty());
+        assert_eq!(errors.take(), [expected]);
+    }
+
+    #[tokio::test]
+    async fn leaves_the_margin_before_the_deadline_and_follows_configuration_reloads() {
+        use servicelib::runtime::{
+            config::{CallSemantics, DelayStreamConfig, RuntimeConfig, StreamConfig},
+            environment::RuntimeEnvironment,
+        };
+        let config = |millis| DelayStreamConfig {
+            stream: StreamConfig::new(7, "soft deadline"),
+            duration: Duration::from_millis(millis),
+        };
+        let environment = RuntimeEnvironment::default();
+        let function = make_soft_deadline(
+            context(),
+            config(10_000),
+            std::sync::Arc::new(environment.clone()),
+            None,
+        )
+        .await
+        .unwrap();
+        let order = Order {
+            id: "order-1".into(),
+            customer_id: String::new(),
+            items: vec![],
+            total_amount: 0.0,
+            created_at: chrono::Utc::now(),
+            trace_id: String::new(),
+        };
+        let deadline = tokio::time::Instant::now() + Duration::from_secs(60);
+        let delay = function
+            .duration(MessageContext::with_deadline(deadline), &stream(), &order)
+            .await;
+        assert!(delay > Duration::from_secs(40) && delay <= Duration::from_secs(50));
+
+        let publish = |streams: Vec<DelayStreamConfig>| {
+            environment.publish_runtime_config(std::sync::Arc::new(
+                RuntimeConfig::from_parts(
+                    CallSemantics::FunctionCall,
+                    [],
+                    streams.into_iter().map(Into::into),
+                    [],
+                    [],
+                    [],
+                    [],
+                )
+                .unwrap(),
+            ))
+        };
+        publish(vec![config(400)]).unwrap();
+        let updated = function.duration(context(), &stream(), &order).await;
+        assert_eq!(updated, Duration::from_millis(400));
+        assert!(publish(vec![]).is_err());
+        let kept = function.duration(context(), &stream(), &order).await;
+        assert_eq!(kept, Duration::from_millis(400));
     }
 }

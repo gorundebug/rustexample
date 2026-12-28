@@ -10,6 +10,7 @@ use servicelib::{
 
 use crate::internal::types::AnalyticsEvent;
 
+/// Key the order analytics event for the multi-way join.
 #[derive(Clone, Default)]
 pub struct KeyOrdersForMultiJoin;
 impl KeyByFunction<AnalyticsEvent, String, AnalyticsEvent> for KeyOrdersForMultiJoin {
