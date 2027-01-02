@@ -116,7 +116,7 @@ dependencies = [
 
 [[package]]
 name = "analytics_service"
-version = "0.2.224"
+version = "0.2.225"
 dependencies = [
  "async-trait",
  "croner",
@@ -142,9 +142,9 @@ dependencies = [
 
 [[package]]
 name = "anyhow"
-version = "1.0.106"
+version = "1.0.107"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a5b13bfb3f64e9155c470b8d0b16e1dd2d18bb800d6733af3e0eb9815c32edc2"
+checksum = "12af172ee5656e51f33162e634a41a7db8a55e48108da58621a9ae7d6cba28d2"
 
 [[package]]
 name = "arc-swap"
@@ -1531,7 +1531,7 @@ dependencies = [
 
 [[package]]
 name = "example-model"
-version = "0.2.224"
+version = "0.2.225"
 dependencies = [
  "serde",
  "servicelib-gorundebug",
@@ -2336,7 +2336,7 @@ dependencies = [
 
 [[package]]
 name = "inventory-service-api"
-version = "0.2.224"
+version = "0.2.225"
 dependencies = [
  "prost 0.13.5",
  "protoc-bin-vendored",
@@ -2347,7 +2347,7 @@ dependencies = [
 
 [[package]]
 name = "inventory_service"
-version = "0.2.224"
+version = "0.2.225"
 dependencies = [
  "async-trait",
  "example-model",
@@ -3031,7 +3031,7 @@ dependencies = [
 
 [[package]]
 name = "order-service-api"
-version = "0.2.224"
+version = "0.2.225"
 dependencies = [
  "ammonia",
  "async-trait",
@@ -3056,7 +3056,7 @@ dependencies = [
 
 [[package]]
 name = "order_service"
-version = "0.2.224"
+version = "0.2.225"
 dependencies = [
  "async-trait",
  "axum 0.8.9",
@@ -4247,7 +4247,7 @@ dependencies = [
 
 [[package]]
 name = "servicelib-gorundebug"
-version = "0.2.224"
+version = "0.2.225"
 dependencies = [
  "aerospike",
  "arc-swap",
